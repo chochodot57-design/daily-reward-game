@@ -174,7 +174,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -308,69 +308,177 @@
       white-space: nowrap;
     }
 
-    /* Modal Iklan Check-In */
-    .modal-backdrop {
+    /* Layar / Modal Iklan dengan Progress Bar & Timer */
+    .ad-screen {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.84);
+      background: #0b1120;
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 60;
     }
 
-    .modal-backdrop.open {
+    .ad-screen.open {
       display: flex;
     }
 
-    .modal-box {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+    .ad-top-strip {
+      padding: 12px 14px 10px;
+      background: #111a2e;
+      border-bottom: 1px solid #1e293b;
     }
 
-    .modal-box h3 {
-      margin: 0 0 6px;
-      font-size: 18px;
+    .ad-seg-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
-    .modal-box p {
-      margin: 0 0 12px;
+    .ad-seg {
+      height: 3px;
+      border-radius: 999px;
+      background: #334155;
+      overflow: hidden;
+    }
+
+    .ad-seg-fill {
+      height: 100%;
+      width: 0%;
+      background: #f8fafc;
+      transition: width 0.2s linear;
+    }
+
+    .ad-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ad-back-btn {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid #334155;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
       font-size: 13px;
-      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ad-clock-pill {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .ad-body {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .ad-banner-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid #38bdf8;
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .ad-badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .ad-headline {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin: 0 0 8px;
+      color: #ffffff;
+    }
+
+    .ad-desc {
+      margin: 0;
+      font-size: 13px;
+      color: #cbd5e1;
       line-height: 1.5;
     }
 
-    .ad-slot {
-      background: var(--card-2);
-      border: 1px dashed var(--accent);
-      border-radius: 12px;
-      padding: 18px 14px;
-      text-align: center;
-      margin-bottom: 14px;
+    .ad-meta-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
     }
 
-    .ad-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-      padding: 3px 8px;
-      border-radius: 999px;
+    .ad-footer {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+      background: #111a2e;
+      border-top: 1px solid #1e293b;
+    }
+
+    .ad-progress-wrap {
+      position: relative;
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      overflow: hidden;
       margin-bottom: 8px;
     }
 
-    .ad-timer {
-      font-size: 20px;
+    .ad-progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.2s linear;
+    }
+
+    .ad-progress-label {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
       font-weight: 800;
-      color: #fde047;
-      margin-top: 6px;
+      color: #ffffff;
     }
 
     .bottom-nav {
@@ -432,7 +540,7 @@
     <section id="page-daily" class="page">
       <div class="card">
         <h2>Check-In Harian</h2>
-        <p>Tekan Check-In dan selesaikan sesi iklan terlebih dahulu agar poin harian masuk ke akun Anda.</p>
+        <p>Tekan Check-In dan tunggu progres iklan selesai agar poin harian masuk ke akun Anda.</p>
         <div class="reward-amount">+50 Poin / Hari</div>
         <button id="claimDailyBtn" class="btn btn-warning" type="button">Check-In &amp; Tonton Iklan</button>
         <div id="dailyStatus" class="status-msg"></div>
@@ -472,18 +580,40 @@
     </section>
   </div>
 
-  <!-- MODAL IKLAN SEBELUM POIN CHECK-IN MASUK -->
-  <div id="adModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
-    <div class="modal-box">
-      <h3 id="adModalTitle">Selesaikan Iklan Check-In</h3>
-      <p>Poin +50 akan masuk setelah waktu iklan selesai.</p>
-      <div class="ad-slot" id="adSlot">
-        <span class="ad-tag">SLOT IKLAN</span>
-        <div>Area Iklan / Partner Ad</div>
-        <div class="ad-timer" id="adTimerText">Tunggu 6 detik...</div>
+  <!-- LAYAR IKLAN DENGAN PROGRESS BAR & TIMER -->
+  <div id="adScreen" class="ad-screen" role="dialog" aria-modal="true" aria-label="Sesi Iklan Check-In">
+    <div class="ad-top-strip">
+      <div class="ad-seg-bar" aria-hidden="true">
+        <div class="ad-seg"><div class="ad-seg-fill" id="segFill0"></div></div>
+        <div class="ad-seg"><div class="ad-seg-fill" id="segFill1"></div></div>
+        <div class="ad-seg"><div class="ad-seg-fill" id="segFill2"></div></div>
+        <div class="ad-seg"><div class="ad-seg-fill" id="segFill3"></div></div>
+      </div>
+      <div class="ad-header-row">
+        <button id="adBackBtn" class="ad-back-btn" type="button">← Kembali</button>
+        <div id="adClockPill" class="ad-clock-pill">00:08</div>
+      </div>
+    </div>
+
+    <div class="ad-body">
+      <div class="ad-banner-card" id="adSlot">
+        <span class="ad-badge">SPONSOR / SLOT IKLAN</span>
+        <h3 class="ad-headline">BONUS CHECK-IN HARIAN +50 POIN</h3>
+        <p class="ad-desc">Tunggu hingga timer dan bar progres selesai untuk mengklaim hadiah check-in hari ini. Area ini dapat diisi skrip atau banner iklan mitra Anda.</p>
+      </div>
+
+      <div class="ad-meta-box">
+        <span>Status Iklan</span>
+        <strong id="adStatusLabel">Sedang berjalan...</strong>
+      </div>
+    </div>
+
+    <div class="ad-footer">
+      <div class="ad-progress-wrap" aria-live="polite">
+        <div id="adProgressFill" class="ad-progress-fill"></div>
+        <div id="adProgressLabel" class="ad-progress-label">0%</div>
       </div>
       <button id="finishAdClaimBtn" class="btn btn-success" type="button" disabled>Selesaikan &amp; Klaim +50 Poin</button>
-      <button id="cancelAdBtn" class="btn btn-secondary" type="button">Batal</button>
     </div>
   </div>
 
@@ -511,7 +641,7 @@
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
     const DAILY_REWARD_POINTS = 50;
-    const AD_REQUIRED_SECONDS = 6;
+    const AD_DURATION_MS = 8000;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
     const SAMPLE_PLAYERS = [
@@ -583,10 +713,19 @@
     const refCountTextEl = document.getElementById("refCountText");
     const leaderboardListEl = document.getElementById("leaderboardList");
 
-    const adModalEl = document.getElementById("adModal");
-    const adTimerTextEl = document.getElementById("adTimerText");
+    const adScreenEl = document.getElementById("adScreen");
+    const adBackBtn = document.getElementById("adBackBtn");
+    const adClockPillEl = document.getElementById("adClockPill");
+    const adStatusLabelEl = document.getElementById("adStatusLabel");
+    const adProgressFillEl = document.getElementById("adProgressFill");
+    const adProgressLabelEl = document.getElementById("adProgressLabel");
     const finishAdClaimBtn = document.getElementById("finishAdClaimBtn");
-    const cancelAdBtn = document.getElementById("cancelAdBtn");
+    const segFills = [
+      document.getElementById("segFill0"),
+      document.getElementById("segFill1"),
+      document.getElementById("segFill2"),
+      document.getElementById("segFill3")
+    ];
 
     playerNameEl.textContent = playerName;
     refIdTextEl.textContent = playerId;
@@ -594,7 +733,8 @@
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     inviteLinkBoxEl.textContent = inviteUrl;
 
-    let adCountdownInterval = null;
+    let adRafId = null;
+    let adStartTime = 0;
     let adCompleted = false;
 
     function formatDuration(ms) {
@@ -603,6 +743,26 @@
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
       return `${String(hours).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
+    }
+
+    function formatClockSec(sec) {
+      const safeSec = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(safeSec / 60);
+      const s = safeSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateAdVisual(progressRatio, remainingSec) {
+      const pct = Math.min(100, Math.max(0, Math.round(progressRatio * 100)));
+      adProgressFillEl.style.width = `${pct}%`;
+      adProgressLabelEl.textContent = `${pct}%`;
+      adClockPillEl.textContent = formatClockSec(remainingSec);
+
+      segFills.forEach((el, idx) => {
+        const segStart = idx * 0.25;
+        const segPct = Math.min(100, Math.max(0, ((progressRatio - segStart) / 0.25) * 100));
+        el.style.width = `${segPct}%`;
+      });
     }
 
     function renderLeaderboard() {
@@ -660,14 +820,31 @@
       targetEl.style.top = `${y}px`;
     }
 
-    function closeAdModal() {
-      if (adCountdownInterval) {
-        clearInterval(adCountdownInterval);
-        adCountdownInterval = null;
+    function closeAdScreen() {
+      if (adRafId) {
+        cancelAnimationFrame(adRafId);
+        adRafId = null;
       }
       adCompleted = false;
       finishAdClaimBtn.disabled = true;
-      adModalEl.classList.remove("open");
+      adScreenEl.classList.remove("open");
+    }
+
+    function stepAdProgress(now) {
+      const elapsed = now - adStartTime;
+      const ratio = Math.min(1, elapsed / AD_DURATION_MS);
+      const remainingSec = Math.max(0, (AD_DURATION_MS - elapsed) / 1000);
+      updateAdVisual(ratio, remainingSec);
+
+      if (ratio >= 1) {
+        adCompleted = true;
+        adStatusLabelEl.textContent = "Selesai! Siap diklaim";
+        finishAdClaimBtn.disabled = false;
+        adRafId = null;
+        return;
+      }
+
+      adRafId = requestAnimationFrame(stepAdProgress);
     }
 
     function startAdFlowForCheckIn() {
@@ -679,24 +856,13 @@
 
       adCompleted = false;
       finishAdClaimBtn.disabled = true;
-      let leftSec = AD_REQUIRED_SECONDS;
-      adTimerTextEl.textContent = `Tunggu ${leftSec} detik...`;
-      dailyStatusEl.textContent = "Selesaikan iklan di jendela pop-up untuk mendapatkan poin.";
-      adModalEl.classList.add("open");
+      adStatusLabelEl.textContent = "Sedang berjalan...";
+      updateAdVisual(0, AD_DURATION_MS / 1000);
+      adScreenEl.classList.add("open");
 
-      if (adCountdownInterval) clearInterval(adCountdownInterval);
-      adCountdownInterval = setInterval(() => {
-        leftSec -= 1;
-        if (leftSec > 0) {
-          adTimerTextEl.textContent = `Tunggu ${leftSec} detik...`;
-        } else {
-          clearInterval(adCountdownInterval);
-          adCountdownInterval = null;
-          adCompleted = true;
-          adTimerTextEl.textContent = "Iklan selesai! Silakan klaim poin.";
-          finishAdClaimBtn.disabled = false;
-        }
-      }, 1000);
+      adStartTime = performance.now();
+      if (adRafId) cancelAnimationFrame(adRafId);
+      adRafId = requestAnimationFrame(stepAdProgress);
     }
 
     targetEl.addEventListener("pointerdown", (e) => {
@@ -711,16 +877,16 @@
       startAdFlowForCheckIn();
     });
 
-    cancelAdBtn.addEventListener("click", () => {
-      dailyStatusEl.textContent = "Check-in dibatalkan karena iklan belum selesai. Poin belum masuk.";
-      closeAdModal();
+    adBackBtn.addEventListener("click", () => {
+      dailyStatusEl.textContent = "Sesi iklan ditutup sebelum selesai. Poin belum masuk.";
+      closeAdScreen();
     });
 
     finishAdClaimBtn.addEventListener("click", () => {
       if (!adCompleted) return;
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
       if (remaining > 0) {
-        closeAdModal();
+        closeAdScreen();
         renderAll();
         return;
       }
@@ -728,7 +894,7 @@
       state.lastClaimAt = Date.now();
       state.points += DAILY_REWARD_POINTS;
       dailyStatusEl.textContent = `Iklan selesai! +${DAILY_REWARD_POINTS} poin check-in telah masuk.`;
-      closeAdModal();
+      closeAdScreen();
       renderAll();
     });
 
