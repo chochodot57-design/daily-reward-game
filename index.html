@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Daily Reward Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -382,13 +381,6 @@
       color: #271500;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      margin-top: 8px;
-    }
-
     .btn-secondary {
       background: #283652;
       color: var(--text);
@@ -475,6 +467,30 @@
       font-size: 12.5px;
       color: #7dd3fc;
       word-break: break-all;
+    }
+
+    .wallet-input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .wallet-input:focus {
+      border-color: var(--accent);
+    }
+
+    .wallet-actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
     }
 
     .convert-rate-pill {
@@ -578,6 +594,30 @@
       color: var(--muted);
       word-break: break-all;
       margin-bottom: 6px;
+    }
+
+    .lb-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lb-switch-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lb-switch-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #e0f2fe;
     }
 
     .lb-list {
@@ -934,30 +974,47 @@
       </div>
     </section>
 
-    <!-- TAB 4: PAPAN PERINGKAT -->
+    <!-- TAB 4: PAPAN PERINGKAT (IKLAN & UNDANG TEMAN) -->
     <section id="page-leaderboard" class="page">
       <div class="card">
-        <h2>Papan Peringkat</h2>
-        <p>Urutan pemain berdasarkan total poin terkumpul. Kumpulkan poin untuk naik peringkat!</p>
+        <h2 id="lbTitle">Papan Peringkat Menonton Iklan</h2>
+        <p id="lbDesc">Urutan pemain berdasarkan jumlah iklan/video yang diselesaikan.</p>
+
+        <div class="lb-switch-row" role="tablist" aria-label="Kategori papan peringkat">
+          <button id="lbTabAdsBtn" class="lb-switch-btn active" type="button">🎬 Menonton Iklan</button>
+          <button id="lbTabInviteBtn" class="lb-switch-btn" type="button">👥 Undang Teman</button>
+        </div>
+
         <div id="leaderboardList" class="lb-list"></div>
       </div>
     </section>
 
-    <!-- TAB 5: WALLET TON, CONVERT POIN & WD -->
+    <!-- TAB 5: WALLET TON (TEMPEL ALAMAT), CONVERT POIN & WD -->
     <section id="page-wallet" class="page">
       <div class="card">
-        <h2>Tautkan Wallet TON</h2>
-        <p>Hubungkan akun game Anda dengan <strong>Tonkeeper</strong> atau <strong>Wallet di Telegram</strong> untuk tujuan penarikan.</p>
+        <h2>Alamat Wallet TON</h2>
+        <p>Tempelkan alamat wallet TON tujuan penarikan (misalnya dari Tonkeeper atau Wallet Telegram).</p>
 
         <div class="wallet-status-card">
-          <small>Status Koneksi Wallet</small>
-          <div id="walletStatusBadge" style="font-weight:800; color:#fde047; margin-bottom:6px;">Belum Terhubung</div>
-          <small>Alamat Wallet Tujuan WD</small>
-          <div id="walletAddressText" class="wallet-address">-</div>
+          <small>Alamat Wallet Tersimpan</small>
+          <div id="walletAddressText" class="wallet-address">Belum ditempelkan</div>
         </div>
 
-        <button id="connectWalletBtn" class="btn btn-primary" type="button">Tautkan Tonkeeper / Wallet Telegram</button>
-        <button id="disconnectWalletBtn" class="btn btn-danger" type="button" style="display:none;">Putuskan Wallet</button>
+        <label for="walletPasteInput" style="display:block; font-size:12px; color:#94a3b8; margin-bottom:6px;">
+          Tempelkan Alamat Wallet TON
+        </label>
+        <input
+          id="walletPasteInput"
+          class="wallet-input"
+          type="text"
+          placeholder="Tempel alamat wallet (EQ... / UQ... / 0:...)"
+          autocomplete="off"
+        />
+
+        <div class="wallet-actions-row">
+          <button id="saveWalletBtn" class="btn btn-primary" type="button">Simpan Alamat Wallet</button>
+          <button id="clearWalletBtn" class="btn-mini" type="button">Hapus</button>
+        </div>
         <div id="walletStatusMsg" class="status-msg"></div>
       </div>
 
@@ -1003,693 +1060,4 @@
       </div>
       <div class="ad-header-row">
         <button id="adBackBtn" class="ad-back-btn" type="button">← Kembali</button>
-        <div id="adClockPill" class="ad-clock-pill">00:06</div>
-      </div>
-    </div>
-
-    <div class="ad-body">
-      <div class="ad-banner-card" id="adSlot">
-        <span class="ad-badge" id="adBadgeText">VIDEO IKLAN</span>
-        <h3 class="ad-headline" id="adHeadlineText">TONTON VIDEO UNTUK LANJUT</h3>
-        <p class="ad-desc" id="adDescText">Tunggu hingga timer dan bar progres selesai untuk melanjutkan permainan atau mengklaim hadiah.</p>
-      </div>
-
-      <div class="ad-meta-box">
-        <span>Status Sesi</span>
-        <strong id="adStatusLabel">Sedang berjalan...</strong>
-      </div>
-    </div>
-
-    <div class="ad-footer">
-      <div class="ad-progress-wrap" aria-live="polite">
-        <div id="adProgressFill" class="ad-progress-fill"></div>
-        <div id="adProgressLabel" class="ad-progress-label">0%</div>
-      </div>
-      <button id="finishAdClaimBtn" class="btn btn-success" type="button" disabled>Selesai &amp; Lanjutkan</button>
-    </div>
-  </div>
-
-  <!-- MENU NAVIGASI BAWAH -->
-  <nav class="bottom-nav" aria-label="Menu utama">
-    <button class="nav-btn active" data-tab="page-game" type="button">
-      <span>🎯</span>
-      <span>Game</span>
-    </button>
-    <button class="nav-btn" data-tab="page-daily" type="button">
-      <span>🎁</span>
-      <span>Harian</span>
-    </button>
-    <button class="nav-btn" data-tab="page-invite" type="button">
-      <span>👥</span>
-      <span>Undang</span>
-    </button>
-    <button class="nav-btn" data-tab="page-leaderboard" type="button">
-      <span>🏆</span>
-      <span>Peringkat</span>
-    </button>
-    <button class="nav-btn" data-tab="page-wallet" type="button">
-      <span>💎</span>
-      <span>Wallet</span>
-    </button>
-  </nav>
-
-  <script>
-    const BOT_USERNAME = "DailyRewardGameBot";
-    const APP_SHORT_NAME = "daily_reward";
-    const MANIFEST_URL = "https://chochodot57-design.github.io/daily-reward-game/tonconnect-manifest.json";
-    const CLICKS_PER_AD_CYCLE = 100;
-    const DAILY_REWARDS = [50, 75, 100, 125, 150, 200, 300];
-    const AD_DURATION_MS = 6000;
-    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
-
-    // Aturan Convert Poin -> TON / Gram & Minimal WD
-    const POINTS_PER_UNIT = 10000; // 10.000 Poin = 0.01 TON / Gram
-    const TON_PER_UNIT = 0.01;
-    const MIN_WD_POINTS = 10000;
-
-    const SAMPLE_PLAYERS = [
-      { name: "Raka Tapper", points: 180, tag: "Pemain" },
-      { name: "Nadia Spin", points: 120, tag: "Pemain" },
-      { name: "Dimas Pro", points: 75, tag: "Pemain" },
-      { name: "Salsa", points: 35, tag: "Pemain" }
-    ];
-
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const playerName = "daily-reward-game";
-    const playerId = tgUser && tgUser.id ? String(tgUser.id) : "guest";
-
-    const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
-    const defaultState = {
-      cycleClicks: 0,
-      totalClicks: 0,
-      adRequiredForClicks: false,
-      points: 0,
-      streakIndex: 0,
-      lastClaimAt: 0,
-      invitedCount: 0,
-      claimedFromRef: null,
-      walletAddress: "",
-      wdHistory: []
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          ...defaultState,
-          ...parsed,
-          wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
-        };
-      } catch (e) {
-        return { ...defaultState };
-      }
-    }
-
-    const state = loadState();
-    if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
-      state.cycleClicks = CLICKS_PER_AD_CYCLE;
-      state.adRequiredForClicks = true;
-    }
-
-    const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
-      ? String(tg.initDataUnsafe.start_param)
-      : "";
-    if (startParam && startParam !== playerId && state.claimedFromRef !== startParam) {
-      state.claimedFromRef = startParam;
-      state.points += 25;
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    // Elemen UI
-    const avatarInitialEl = document.getElementById("avatarInitial");
-    const playerNameEl = document.getElementById("playerName");
-    const totalPointsBadgeEl = document.getElementById("totalPointsBadge");
-    const cycleCountValueEl = document.getElementById("cycleCountValue");
-    const totalClicksValueEl = document.getElementById("totalClicksValue");
-    const cycleRemainTextEl = document.getElementById("cycleRemainText");
-    const cycleFillEl = document.getElementById("cycleFill");
-    const arenaEl = document.getElementById("arena");
-    const targetEl = document.getElementById("target");
-    const arenaLockOverlayEl = document.getElementById("arenaLockOverlay");
-    const openClickAdBtn = document.getElementById("openClickAdBtn");
-
-    const streakGridEl = document.getElementById("streakGrid");
-    const claimDailyBtn = document.getElementById("claimDailyBtn");
-    const dailyStatusEl = document.getElementById("dailyStatus");
-    const inviteLinkBoxEl = document.getElementById("inviteLinkBox");
-    const shareInviteBtn = document.getElementById("shareInviteBtn");
-    const copyInviteBtn = document.getElementById("copyInviteBtn");
-    const inviteStatusEl = document.getElementById("inviteStatus");
-    const refIdTextEl = document.getElementById("refIdText");
-    const refCountTextEl = document.getElementById("refCountText");
-    const leaderboardListEl = document.getElementById("leaderboardList");
-
-    const walletStatusBadgeEl = document.getElementById("walletStatusBadge");
-    const walletAddressTextEl = document.getElementById("walletAddressText");
-    const connectWalletBtn = document.getElementById("connectWalletBtn");
-    const disconnectWalletBtn = document.getElementById("disconnectWalletBtn");
-    const walletStatusMsgEl = document.getElementById("walletStatusMsg");
-
-    const wdPointsInputEl = document.getElementById("wdPointsInput");
-    const maxPointsBtn = document.getElementById("maxPointsBtn");
-    const previewTonValueEl = document.getElementById("previewTonValue");
-    const previewGramValueEl = document.getElementById("previewGramValue");
-    const submitWdBtn = document.getElementById("submitWdBtn");
-    const wdStatusMsgEl = document.getElementById("wdStatusMsg");
-    const wdHistoryListEl = document.getElementById("wdHistoryList");
-
-    const adScreenEl = document.getElementById("adScreen");
-    const adBackBtn = document.getElementById("adBackBtn");
-    const adClockPillEl = document.getElementById("adClockPill");
-    const adBadgeTextEl = document.getElementById("adBadgeText");
-    const adHeadlineTextEl = document.getElementById("adHeadlineText");
-    const adDescTextEl = document.getElementById("adDescText");
-    const adStatusLabelEl = document.getElementById("adStatusLabel");
-    const adProgressFillEl = document.getElementById("adProgressFill");
-    const adProgressLabelEl = document.getElementById("adProgressLabel");
-    const finishAdClaimBtn = document.getElementById("finishAdClaimBtn");
-    const segFills = [
-      document.getElementById("segFill0"),
-      document.getElementById("segFill1"),
-      document.getElementById("segFill2"),
-      document.getElementById("segFill3")
-    ];
-
-    playerNameEl.textContent = playerName;
-    avatarInitialEl.textContent = (playerName.trim()[0] || "D").toUpperCase();
-    refIdTextEl.textContent = playerId;
-
-    const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
-    inviteLinkBoxEl.textContent = inviteUrl;
-
-    let adRafId = null;
-    let adStartTime = 0;
-    let adCompleted = false;
-    let currentAdPurpose = null; // "daily" | "click_cycle"
-
-    function formatDuration(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const hours = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      return `${String(hours).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
-    }
-
-    function formatClockSec(sec) {
-      const safeSec = Math.max(0, Math.ceil(sec));
-      const m = Math.floor(safeSec / 60);
-      const s = safeSec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function pointsToTon(pts) {
-      return (pts / POINTS_PER_UNIT) * TON_PER_UNIT;
-    }
-
-    function updateConvertPreview() {
-      const rawVal = Number(wdPointsInputEl.value || 0);
-      const validPts = Number.isFinite(rawVal) && rawVal > 0 ? Math.floor(rawVal) : 0;
-      const tonVal = pointsToTon(validPts);
-      previewTonValueEl.textContent = `${tonVal.toFixed(4)} TON`;
-      previewGramValueEl.textContent = `${tonVal.toFixed(4)} GRAM`;
-    }
-
-    function renderWdHistory() {
-      if (!state.wdHistory.length) {
-        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">Belum ada pengajuan WD. Kumpulkan minimal ${MIN_WD_POINTS.toLocaleString("id-ID")} poin lalu ajukan ke wallet TON Anda.</div>`;
-        return;
-      }
-
-      wdHistoryListEl.innerHTML = state.wdHistory
-        .map((item, idx) => {
-          const shortAddr = item.address.length > 22
-            ? `${item.address.slice(0, 10)}...${item.address.slice(-10)}`
-            : item.address;
-          return `
-            <div class="wd-item">
-              <div class="wd-item-top">
-                <strong>${item.points.toLocaleString("id-ID")} Poin → ${item.tonAmount} TON</strong>
-                <span class="wd-badge">${item.status}</span>
-              </div>
-              <div class="wd-addr-short">Tujuan: ${shortAddr} • ${item.dateText}</div>
-              <button class="btn-mini copy-wd-btn" data-wd-index="${idx}" type="button">Salin Detail WD</button>
-            </div>
-          `;
-        })
-        .join("");
-
-      document.querySelectorAll(".copy-wd-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const i = Number(btn.getAttribute("data-wd-index"));
-          const rec = state.wdHistory[i];
-          if (!rec) return;
-          const summary = `WD Daily Reward Game | Pemain: ${playerName} (${playerId}) | Poin: ${rec.points} | Jumlah: ${rec.tonAmount} TON | Wallet: ${rec.address} | Waktu: ${rec.dateText}`;
-          try {
-            await navigator.clipboard.writeText(summary);
-            wdStatusMsgEl.classList.remove("err");
-            wdStatusMsgEl.textContent = "Detail WD berhasil disalin ke clipboard.";
-          } catch (e) {
-            wdStatusMsgEl.classList.add("err");
-            wdStatusMsgEl.textContent = "Gagal menyalin otomatis. Salin manual dari riwayat.";
-          }
-        });
-      });
-    }
-
-    function getCurrentDayReward() {
-      const idx = Math.max(0, Math.min(DAILY_REWARDS.length - 1, state.streakIndex % DAILY_REWARDS.length));
-      return { dayNumber: idx + 1, amount: DAILY_REWARDS[idx] };
-    }
-
-    function renderStreakGrid() {
-      const canClaimNow = COOLDOWN_MS - (Date.now() - state.lastClaimAt) <= 0;
-      const activeIdx = state.streakIndex % DAILY_REWARDS.length;
-
-      streakGridEl.innerHTML = DAILY_REWARDS.map((pts, idx) => {
-        const isDone = !canClaimNow ? idx <= activeIdx : idx < activeIdx;
-        const isNext = canClaimNow && idx === activeIdx;
-        const cls = isDone ? "done" : isNext ? "next" : "";
-        return `
-          <div class="streak-day ${cls}">
-            <small>Hari ${idx + 1}</small>
-            <strong>+${pts}</strong>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function updateAdVisual(progressRatio, remainingSec) {
-      const pct = Math.min(100, Math.max(0, Math.round(progressRatio * 100)));
-      adProgressFillEl.style.width = `${pct}%`;
-      adProgressLabelEl.textContent = `${pct}%`;
-      adClockPillEl.textContent = formatClockSec(remainingSec);
-
-      segFills.forEach((el, idx) => {
-        const segStart = idx * 0.25;
-        const segPct = Math.min(100, Math.max(0, ((progressRatio - segStart) / 0.25) * 100));
-        el.style.width = `${segPct}%`;
-      });
-    }
-
-    function renderLeaderboard() {
-      const rows = [
-        ...SAMPLE_PLAYERS.map((p) => ({ ...p, isMe: false })),
-        { name: playerName, points: state.points, tag: "Anda", isMe: true }
-      ].sort((a, b) => b.points - a.points);
-
-      leaderboardListEl.innerHTML = rows
-        .map((row, idx) => {
-          const rank = idx + 1;
-          const topClass = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
-          return `
-            <div class="lb-item ${row.isMe ? "me" : ""}">
-              <div class="lb-left">
-                <div class="lb-rank ${topClass}">#${rank}</div>
-                <div>
-                  <div class="lb-name">${row.name}</div>
-                  <div class="lb-sub">${row.tag}</div>
-                </div>
-              </div>
-              <div class="lb-pts">${row.points.toLocaleString("id-ID")} Poin</div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderWalletUI() {
-      if (state.walletAddress) {
-        walletStatusBadgeEl.textContent = "Terhubung (TON)";
-        walletStatusBadgeEl.style.color = "#86efac";
-        walletAddressTextEl.textContent = state.walletAddress;
-        connectWalletBtn.textContent = "Ganti Wallet TON";
-        disconnectWalletBtn.style.display = "block";
-      } else {
-        walletStatusBadgeEl.textContent = "Belum Terhubung";
-        walletStatusBadgeEl.style.color = "#fde047";
-        walletAddressTextEl.textContent = "-";
-        connectWalletBtn.textContent = "Tautkan Tonkeeper / Wallet Telegram";
-        disconnectWalletBtn.style.display = "none";
-      }
-      updateConvertPreview();
-      renderWdHistory();
-    }
-
-    function renderAll() {
-      totalPointsBadgeEl.textContent = `Poin: ${state.points.toLocaleString("id-ID")}`;
-      cycleCountValueEl.textContent = `${state.cycleClicks} / ${CLICKS_PER_AD_CYCLE}`;
-      totalClicksValueEl.textContent = state.totalClicks.toLocaleString("id-ID");
-
-      const remain = Math.max(0, CLICKS_PER_AD_CYCLE - state.cycleClicks);
-      cycleRemainTextEl.textContent = state.adRequiredForClicks
-        ? "Wajib tonton video iklan!"
-        : `Sisa ${remain} klik`;
-      cycleFillEl.style.width = `${Math.min(100, (state.cycleClicks / CLICKS_PER_AD_CYCLE) * 100)}%`;
-
-      if (state.adRequiredForClicks) {
-        arenaLockOverlayEl.classList.add("open");
-      } else {
-        arenaLockOverlayEl.classList.remove("open");
-      }
-
-      refCountTextEl.textContent = state.invitedCount;
-
-      const currentReward = getCurrentDayReward();
-      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-      if (remaining > 0) {
-        claimDailyBtn.disabled = true;
-        claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
-      } else {
-        claimDailyBtn.disabled = false;
-        claimDailyBtn.textContent = `Check-In Hari ${currentReward.dayNumber} (+${currentReward.amount} Poin)`;
-      }
-
-      renderStreakGrid();
-      renderLeaderboard();
-      renderWalletUI();
-      saveState();
-    }
-
-    function spawnPopText(x, y, text) {
-      const pop = document.createElement("div");
-      pop.className = "pop-score";
-      pop.textContent = text;
-      pop.style.left = `${x}px`;
-      pop.style.top = `${y}px`;
-      arenaEl.appendChild(pop);
-      setTimeout(() => pop.remove(), 680);
-    }
-
-    function moveTarget() {
-      const arenaRect = arenaEl.getBoundingClientRect();
-      const size = targetEl.offsetWidth || 68;
-      const maxX = Math.max(8, arenaRect.width - size - 14);
-      const maxY = Math.max(8, arenaRect.height - size - 26);
-      const x = Math.floor(Math.random() * maxX) + 7;
-      const y = Math.floor(Math.random() * maxY) + 7;
-      targetEl.style.left = `${x}px`;
-      targetEl.style.top = `${y}px`;
-    }
-
-    function closeAdScreen() {
-      if (adRafId) {
-        cancelAnimationFrame(adRafId);
-        adRafId = null;
-      }
-      adCompleted = false;
-      currentAdPurpose = null;
-      finishAdClaimBtn.disabled = true;
-      adScreenEl.classList.remove("open");
-    }
-
-    function stepAdProgress(now) {
-      const elapsed = now - adStartTime;
-      const ratio = Math.min(1, elapsed / AD_DURATION_MS);
-      const remainingSec = Math.max(0, (AD_DURATION_MS - elapsed) / 1000);
-      updateAdVisual(ratio, remainingSec);
-
-      if (ratio >= 1) {
-        adCompleted = true;
-        adStatusLabelEl.textContent = "Selesai! Siap dilanjutkan";
-        finishAdClaimBtn.disabled = false;
-        adRafId = null;
-        return;
-      }
-
-      adRafId = requestAnimationFrame(stepAdProgress);
-    }
-
-    function openAdSession(purpose) {
-      currentAdPurpose = purpose;
-      adCompleted = false;
-      finishAdClaimBtn.disabled = true;
-      adStatusLabelEl.textContent = "Sedang berjalan...";
-
-      if (purpose === "click_cycle") {
-        adBadgeTextEl.textContent = "VIDEO IKLAN SIKLUS 100 KLIK";
-        adHeadlineTextEl.textContent = "TONTON VIDEO UNTUK RESET KE 0/100";
-        adDescTextEl.textContent = "Setelah video selesai, penghitung klik kembali ke 0 sehingga Anda bisa bermain lagi.";
-        finishAdClaimBtn.textContent = "Selesai & Ulang Klik dari 0";
-      } else {
-        const currentReward = getCurrentDayReward();
-        adBadgeTextEl.textContent = "CHECK-IN HARIAN";
-        adHeadlineTextEl.textContent = `CHECK-IN HARI ${currentReward.dayNumber} (+${currentReward.amount} POIN)`;
-        adDescTextEl.textContent = "Tunggu hingga timer dan bar progres selesai untuk mengklaim hadiah check-in hari ini.";
-        finishAdClaimBtn.textContent = `Selesai & Klaim +${currentReward.amount} Poin`;
-      }
-
-      updateAdVisual(0, AD_DURATION_MS / 1000);
-      adScreenEl.classList.add("open");
-
-      adStartTime = performance.now();
-      if (adRafId) cancelAnimationFrame(adRafId);
-      adRafId = requestAnimationFrame(stepAdProgress);
-    }
-
-    targetEl.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (state.adRequiredForClicks) {
-        openAdSession("click_cycle");
-        return;
-      }
-
-      state.cycleClicks += 1;
-      state.totalClicks += 1;
-      state.points += 1;
-
-      const arenaRect = arenaEl.getBoundingClientRect();
-      const px = e.clientX ? e.clientX - arenaRect.left : (targetEl.offsetLeft + 34);
-      const py = e.clientY ? e.clientY - arenaRect.top : (targetEl.offsetTop + 12);
-      spawnPopText(px, py, "+1");
-
-      if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
-        state.cycleClicks = CLICKS_PER_AD_CYCLE;
-        state.adRequiredForClicks = true;
-        renderAll();
-        openAdSession("click_cycle");
-        return;
-      }
-
-      renderAll();
-      moveTarget();
-    });
-
-    openClickAdBtn.addEventListener("click", () => {
-      openAdSession("click_cycle");
-    });
-
-    claimDailyBtn.addEventListener("click", () => {
-      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-      if (remaining > 0) {
-        dailyStatusEl.textContent = "Check-in harian belum tersedia.";
-        return;
-      }
-      openAdSession("daily");
-    });
-
-    adBackBtn.addEventListener("click", () => {
-      if (currentAdPurpose === "daily") {
-        dailyStatusEl.textContent = "Sesi check-in ditutup sebelum selesai. Poin belum masuk.";
-      }
-      closeAdScreen();
-      renderAll();
-    });
-
-    finishAdClaimBtn.addEventListener("click", () => {
-      if (!adCompleted) return;
-
-      if (currentAdPurpose === "click_cycle") {
-        state.cycleClicks = 0;
-        state.adRequiredForClicks = false;
-        closeAdScreen();
-        renderAll();
-        requestAnimationFrame(moveTarget);
-        return;
-      }
-
-      if (currentAdPurpose === "daily") {
-        const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-        if (remaining <= 0) {
-          const currentReward = getCurrentDayReward();
-          state.lastClaimAt = Date.now();
-          state.points += currentReward.amount;
-          state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
-          dailyStatusEl.textContent = `Check-in Hari ${currentReward.dayNumber} selesai! +${currentReward.amount} poin masuk.`;
-        }
-        closeAdScreen();
-        renderAll();
-      }
-    });
-
-    shareInviteBtn.addEventListener("click", () => {
-      const shareText = `Main Daily Reward Game di Telegram dan kumpulkan poin bareng!`;
-      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(shareText)}`;
-
-      state.invitedCount += 1;
-      inviteStatusEl.textContent = "Membuka menu bagikan Telegram...";
-      renderAll();
-
-      if (tg && typeof tg.openTelegramLink === "function") {
-        tg.openTelegramLink(tgShareUrl);
-      } else {
-        window.open(tgShareUrl, "_blank");
-      }
-    });
-
-    copyInviteBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(inviteUrl);
-        inviteStatusEl.textContent = "Link undangan berhasil disalin.";
-      } catch (e) {
-        inviteStatusEl.textContent = "Salin manual link pada kotak di atas.";
-      }
-    });
-
-    // Event Convert Poin & Pengajuan WD
-    wdPointsInputEl.addEventListener("input", updateConvertPreview);
-
-    maxPointsBtn.addEventListener("click", () => {
-      wdPointsInputEl.value = state.points;
-      updateConvertPreview();
-    });
-
-    submitWdBtn.addEventListener("click", () => {
-      wdStatusMsgEl.classList.remove("err");
-
-      if (!state.walletAddress) {
-        wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = "Tautkan Tonkeeper atau Wallet Telegram terlebih dahulu sebelum WD.";
-        return;
-      }
-
-      const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
-      if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
-        wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = `Minimal penarikan adalah ${MIN_WD_POINTS.toLocaleString("id-ID")} poin.`;
-        return;
-      }
-
-      if (reqPoints > state.points) {
-        wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = "Saldo poin Anda tidak mencukupi.";
-        return;
-      }
-
-      const tonAmount = pointsToTon(reqPoints).toFixed(4);
-      const nowText = new Date().toLocaleString("id-ID", {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-
-      state.points -= reqPoints;
-      state.wdHistory.unshift({
-        points: reqPoints,
-        tonAmount,
-        address: state.walletAddress,
-        status: "Menunggu Proses",
-        dateText: nowText
-      });
-
-      wdPointsInputEl.value = "";
-      wdStatusMsgEl.textContent = `Pengajuan WD ${reqPoints.toLocaleString("id-ID")} poin (${tonAmount} TON) dicatat ke alamat wallet Anda!`;
-      renderAll();
-    });
-
-    // TON Connect (Tonkeeper & Wallet Telegram)
-    let tonConnectUI = null;
-    try {
-      if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
-        tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-          manifestUrl: MANIFEST_URL
-        });
-
-        tonConnectUI.onStatusChange((wallet) => {
-          if (wallet && wallet.account && wallet.account.address) {
-            state.walletAddress = wallet.account.address;
-            walletStatusMsgEl.textContent = "Wallet TON berhasil ditautkan!";
-          } else {
-            state.walletAddress = "";
-          }
-          renderWalletUI();
-          saveState();
-        });
-      }
-    } catch (err) {
-      walletStatusMsgEl.textContent = "TON Connect sedang dimuat atau tidak didukung di browser ini.";
-    }
-
-    connectWalletBtn.addEventListener("click", async () => {
-      if (!tonConnectUI) {
-        walletStatusMsgEl.textContent = "TON Connect belum siap. Coba muat ulang halaman di Telegram.";
-        return;
-      }
-      try {
-        await tonConnectUI.openModal();
-      } catch (e) {
-        walletStatusMsgEl.textContent = "Gagal membuka pilihan wallet TON.";
-      }
-    });
-
-    disconnectWalletBtn.addEventListener("click", async () => {
-      try {
-        if (tonConnectUI) {
-          await tonConnectUI.disconnect();
-        }
-      } catch (e) {}
-      state.walletAddress = "";
-      walletStatusMsgEl.textContent = "Tautan wallet diputuskan.";
-      renderWalletUI();
-      saveState();
-    });
-
-    const navButtons = document.querySelectorAll(".nav-btn");
-    const pages = document.querySelectorAll(".page");
-    navButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const targetPageId = btn.getAttribute("data-tab");
-        navButtons.forEach((b) => b.classList.remove("active"));
-        pages.forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        const activePage = document.getElementById(targetPageId);
-        if (activePage) activePage.classList.add("active");
-        if (targetPageId === "page-game") {
-          requestAnimationFrame(moveTarget);
-        } else if (targetPageId === "page-leaderboard") {
-          renderLeaderboard();
-        } else if (targetPageId === "page-daily") {
-          renderStreakGrid();
-        } else if (targetPageId === "page-wallet") {
-          renderWalletUI();
-        }
-      });
-    });
-
-    setInterval(() => {
-      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-      if (remaining > 0) {
-        claimDailyBtn.disabled = true;
-        claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
-      } else if (claimDailyBtn.disabled) {
-        renderAll();
-      }
-    }, 1000);
-
-    renderAll();
-    requestAnimationFrame(moveTarget);
-  </script>
-</body>
-</html>
+        <div id="adClockPill" class="ad-clock-
