@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -70,7 +70,7 @@
 
     .lang-btns {
       display: flex;
-      gap: 5px;
+      gap: 6px;
     }
 
     .lang-btn {
@@ -78,7 +78,7 @@
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 9px;
-      padding: 5px 10px;
+      padding: 5px 12px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
@@ -1021,10 +1021,9 @@
 <body>
   <div class="app">
     <div class="lang-strip" aria-label="Language selector">
-      <span class="lang-label" id="langLabel">🌐 Bahasa</span>
+      <span class="lang-label" id="langLabel">🌐 Language</span>
       <div class="lang-btns" role="group">
-        <button class="lang-btn active" data-lang="id" type="button">🇮🇩 ID</button>
-        <button class="lang-btn" data-lang="en" type="button">🇺🇸 EN</button>
+        <button class="lang-btn active" data-lang="en" type="button">🇺🇸 EN</button>
         <button class="lang-btn" data-lang="ru" type="button">🇷🇺 RU</button>
       </div>
     </div>
@@ -1033,30 +1032,30 @@
       <div class="player-wrap">
         <div class="avatar-circle" id="avatarInitial">D</div>
         <div class="player-info">
-          <span id="playerLabel">Pemain</span>
+          <span id="playerLabel">Player</span>
           <strong id="playerName">daily-reward-game</strong>
         </div>
       </div>
-      <div class="points-badge" id="totalPointsBadge">Poin: 0</div>
+      <div class="points-badge" id="totalPointsBadge">Points: 0</div>
     </div>
 
     <!-- TAB 1: GAME TAP-TAP -->
     <section id="page-game" class="page active">
       <div class="game-hud">
         <div class="hud-box cycle">
-          <span id="cycleTapLabel">Siklus Tap</span>
+          <span id="cycleTapLabel">Tap Cycle</span>
           <strong id="cycleCountValue">0 / 100</strong>
         </div>
         <div class="hud-box">
-          <span id="totalTapLabel">Total Tap</span>
+          <span id="totalTapLabel">Total Taps</span>
           <strong id="totalClicksValue">0</strong>
         </div>
       </div>
 
       <div class="cycle-bar-wrap">
         <div class="cycle-bar-head">
-          <span id="cycleBarLabel">Progres Menuju Video Iklan</span>
-          <strong id="cycleRemainText">Sisa 100 tap</strong>
+          <span id="cycleBarLabel">Progress to Video Ad</span>
+          <strong id="cycleRemainText">100 taps left</strong>
         </div>
         <div class="cycle-track">
           <div id="cycleFill" class="cycle-fill"></div>
@@ -1064,144 +1063,144 @@
       </div>
 
       <div class="arena" id="arena">
-        <div class="tap-coin" id="target" role="button" aria-label="Tap tombol merah">
+        <div class="tap-coin" id="target" role="button" aria-label="Tap button">
           <span class="tap-coin-label" id="tapCoinMainLabel">TAP</span>
-          <span class="tap-coin-sub" id="tapCoinSubLabel">+0,2 Poin</span>
+          <span class="tap-coin-sub" id="tapCoinSubLabel">+0.2 Pts</span>
         </div>
-        <div class="arena-hint" id="arenaHintText">Tap-tap tombol di tengah • Setiap 100 tap tonton video (+20 Poin)</div>
+        <div class="arena-hint" id="arenaHintText">Tap the center button • Every 100 taps watch ad (+20 Pts)</div>
 
         <div id="arenaLockOverlay" class="arena-lock-overlay">
-          <h3 id="lockTitleText">100 Tap Tercapai!</h3>
-          <p id="lockDescText">Tonton video iklan untuk klaim <strong>+20 Poin</strong>, mereset siklus tap kembali ke 0/100, dan lanjut tap-tap.</p>
-          <button id="openClickAdBtn" class="btn btn-warning" type="button">Tonton Video (+20 Poin) &amp; Ulang dari 0</button>
+          <h3 id="lockTitleText">100 Taps Reached!</h3>
+          <p id="lockDescText">Watch a video ad to claim <strong>+20 Points</strong>, reset the tap cycle back to 0/100, and keep tapping.</p>
+          <button id="openClickAdBtn" class="btn btn-warning" type="button">Watch Video (+20 Pts) &amp; Reset to 0</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: REWARD HARIAN / CHECK-IN & BUKA BOX -->
+    <!-- TAB 2: DAILY CHECK-IN & GIFT BOX -->
     <section id="page-daily" class="page">
       <div class="card">
-        <h2 id="dailyTitleText">Check-In Harian (7 Hari)</h2>
-        <p id="dailyDescText">Selesaikan sesi check-in harian untuk mengumpulkan poin beruntun setiap hari.</p>
+        <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
+        <p id="dailyDescText">Complete daily check-in sessions to collect streak points every day.</p>
         <div id="streakGrid" class="streak-grid"></div>
-        <button id="claimDailyBtn" class="btn btn-warning" type="button">Mulai Check-In Hari Ini</button>
+        <button id="claimDailyBtn" class="btn btn-warning" type="button">Day 1 Check-In (+25 Pts)</button>
         <div id="dailyStatus" class="status-msg"></div>
       </div>
 
       <div class="card">
-        <h2 id="boxTitleText">Buka Box Hadiah</h2>
-        <p id="boxDescText">Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+40 Poin</strong>.</p>
+        <h2 id="boxTitleText">Open Gift Box</h2>
+        <p id="boxDescText">Watch an ad first to open the box and get <strong>+40 Points</strong>.</p>
         <div class="box-stage">
           <div class="box-icon" id="boxVisualIcon">🎁</div>
-          <div><span class="box-reward-tag" id="boxRewardTag">HADIAH: +40 POIN</span></div>
-          <div class="box-sub" id="boxSubText">Box siap dibuka setelah menonton iklan</div>
+          <div><span class="box-reward-tag" id="boxRewardTag">REWARD: +40 PTS</span></div>
+          <div class="box-sub" id="boxSubText">Watch the ad until finished to open the box (+40 Pts)</div>
         </div>
-        <button id="openBoxBtn" class="btn btn-primary" type="button">Tonton Iklan &amp; Buka Box (+40 Poin)</button>
+        <button id="openBoxBtn" class="btn btn-primary" type="button">Watch Ad &amp; Open Box (+40 Pts)</button>
         <div id="boxStatus" class="status-msg"></div>
       </div>
     </section>
 
-    <!-- TAB 3: UNDANG TEMAN (KOMISI 10% PENDAPATAN POIN) -->
+    <!-- TAB 3: INVITE FRIENDS (10% REFERRAL COMMISSION) -->
     <section id="page-invite" class="page">
       <div class="card">
-        <h2 id="inviteTitleText">Undang Teman</h2>
-        <p id="inviteDescText">Bagikan tautan undangan Telegram ini ke teman Anda untuk mendapatkan <strong>10% bonus pendapatan poin</strong> dari aktivitas teman.</p>
-        <div id="inviteLinkBox" class="link-box">Memuat link undangan...</div>
-        <button id="shareInviteBtn" class="btn btn-primary" type="button">Bagikan Link Undangan</button>
-        <button id="copyInviteBtn" class="btn btn-secondary" type="button">Salin Link</button>
+        <h2 id="inviteTitleText">Invite Friends</h2>
+        <p id="inviteDescText">Share this Telegram invite link with friends to earn a <strong>10% point earnings bonus</strong> from your friends' activity.</p>
+        <div id="inviteLinkBox" class="link-box">Loading invite link...</div>
+        <button id="shareInviteBtn" class="btn btn-primary" type="button">Share Invite Link</button>
+        <button id="copyInviteBtn" class="btn btn-secondary" type="button">Copy Link</button>
         <div id="inviteStatus" class="status-msg"></div>
 
         <div class="ref-info-banner" id="refCommissionBanner">
-          Komisi Undang Teman: <strong>10% dari pendapatan poin</strong> teman yang bergabung lewat link Anda.
+          Referral Commission: <strong>10% of point earnings</strong> from friends who join via your link.
         </div>
 
         <div class="stats-row">
           <div class="stat-box">
-            <span id="refIdLabel">Kode / ID Anda</span>
+            <span id="refIdLabel">Your Code / ID</span>
             <strong id="refIdText">-</strong>
           </div>
           <div class="stat-box">
-            <span id="refCountLabel">Undangan Terdeteksi</span>
+            <span id="refCountLabel">Detected Invites</span>
             <strong id="refCountText">0</strong>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: PAPAN PERINGKAT (IKLAN & UNDANG TEMAN) -->
+    <!-- TAB 4: LEADERBOARD (ADS & INVITES) -->
     <section id="page-leaderboard" class="page">
       <div class="card">
-        <h2 id="lbTitle">Papan Peringkat Menonton Iklan</h2>
-        <p id="lbDesc">Urutan pemain berdasarkan jumlah iklan/video yang diselesaikan.</p>
+        <h2 id="lbTitle">Ad Watchers Leaderboard</h2>
+        <p id="lbDesc">Player rankings based on completed ads/videos.</p>
 
         <div class="lb-switch-row" role="tablist" aria-label="Leaderboard category">
-          <button id="lbTabAdsBtn" class="lb-switch-btn active" type="button">🎬 Menonton Iklan</button>
-          <button id="lbTabInviteBtn" class="lb-switch-btn" type="button">👥 Undang Teman</button>
+          <button id="lbTabAdsBtn" class="lb-switch-btn active" type="button">🎬 Ad Watchers</button>
+          <button id="lbTabInviteBtn" class="lb-switch-btn" type="button">👥 Top Inviters</button>
         </div>
 
         <div id="leaderboardList" class="lb-list"></div>
       </div>
     </section>
 
-    <!-- TAB 5: WALLET TON, CONVERT POIN KE USD/TON & MINIMAL WD $1.00 -->
+    <!-- TAB 5: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD $1.00 -->
     <section id="page-wallet" class="page">
       <div class="card">
-        <h2 id="walletTitleText">Alamat Wallet TON</h2>
-        <p id="walletDescText">Tempelkan alamat wallet TON tujuan penarikan (misalnya dari Tonkeeper atau Wallet Telegram).</p>
+        <h2 id="walletTitleText">TON Wallet Address</h2>
+        <p id="walletDescText">Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).</p>
 
         <div class="wallet-status-card">
-          <small id="savedWalletLabel">Alamat Wallet Tersimpan</small>
-          <div id="walletAddressText" class="wallet-address">Belum ditempelkan</div>
+          <small id="savedWalletLabel">Saved Wallet Address</small>
+          <div id="walletAddressText" class="wallet-address">Not pasted yet</div>
         </div>
 
-        <label class="field-label" for="walletPasteInput" id="pasteWalletLabel">Tempelkan Alamat Wallet TON</label>
+        <label class="field-label" for="walletPasteInput" id="pasteWalletLabel">Paste TON Wallet Address</label>
         <input
           id="walletPasteInput"
           class="wallet-input"
           type="text"
-          placeholder="Tempel alamat wallet (EQ... / UQ... / 0:...)"
+          placeholder="Paste wallet address (EQ... / UQ... / 0:...)"
           autocomplete="off"
         />
 
         <div class="wallet-actions-row">
-          <button id="saveWalletBtn" class="btn btn-primary" type="button">Simpan Alamat Wallet</button>
-          <button id="clearWalletBtn" class="btn-mini" type="button">Hapus</button>
+          <button id="saveWalletBtn" class="btn btn-primary" type="button">Save Wallet Address</button>
+          <button id="clearWalletBtn" class="btn-mini" type="button">Clear</button>
         </div>
         <div id="walletStatusMsg" class="status-msg"></div>
       </div>
 
       <div class="card">
-        <h3 id="convertTitleText">Convert Poin &amp; Ajukan WD ($1.00 Min)</h3>
-        <div class="convert-rate-pill" id="rateInfoPill">Kurs: 100.000 Poin = $1.00 USD (TON) • Min WD $1.00</div>
+        <h3 id="convertTitleText">Convert Points &amp; Request WD ($1.00 Min)</h3>
+        <div class="convert-rate-pill" id="rateInfoPill">Rate: 100,000 Pts = $1.00 USD (TON) • Min WD $1.00</div>
 
         <div class="input-row">
-          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 100.000 poin ($1)..." />
-          <button id="maxPointsBtn" class="btn-mini" type="button">MAKS</button>
+          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 100,000 pts ($1)..." />
+          <button id="maxPointsBtn" class="btn-mini" type="button">MAX</button>
         </div>
 
         <div class="convert-preview">
           <div class="preview-box">
-            <span id="previewUsdLabel">Nilai USD</span>
+            <span id="previewUsdLabel">USD Value</span>
             <strong id="previewUsdValue">$0.00 USD</strong>
           </div>
           <div class="preview-box">
-            <span id="previewTonLabel">Estimasi TON</span>
+            <span id="previewTonLabel">Est. TON</span>
             <strong id="previewTonValue">0.0000 TON</strong>
           </div>
         </div>
 
-        <button id="submitWdBtn" class="btn btn-success" type="button">Convert &amp; Ajukan WD ke Wallet TON</button>
+        <button id="submitWdBtn" class="btn btn-success" type="button">Convert &amp; Request WD to TON Wallet</button>
         <div id="wdStatusMsg" class="status-msg"></div>
       </div>
 
       <div class="card">
-        <h3 id="wdHistoryTitleText">Riwayat Penarikan (WD)</h3>
+        <h3 id="wdHistoryTitleText">Withdrawal History (WD)</h3>
         <div id="wdHistoryList" class="wd-history-list"></div>
       </div>
     </section>
   </div>
 
-  <!-- LAYAR VIDEO / IKLAN DENGAN PROGRESS BAR & TIMER -->
+  <!-- VIDEO / AD SESSION OVERLAY -->
   <div id="adScreen" class="ad-screen" role="dialog" aria-modal="true" aria-label="Ad Session">
     <div class="ad-top-strip">
       <div class="ad-seg-bar" aria-hidden="true">
@@ -1211,21 +1210,21 @@
         <div class="ad-seg"><div class="ad-seg-fill" id="segFill3"></div></div>
       </div>
       <div class="ad-header-row">
-        <button id="adBackBtn" class="ad-back-btn" type="button">← Kembali</button>
+        <button id="adBackBtn" class="ad-back-btn" type="button">← Back</button>
         <div id="adClockPill" class="ad-clock-pill">00:06</div>
       </div>
     </div>
 
     <div class="ad-body">
       <div class="ad-banner-card" id="adSlot">
-        <span class="ad-badge" id="adBadgeText">VIDEO IKLAN</span>
-        <h3 class="ad-headline" id="adHeadlineText">TONTON VIDEO UNTUK LANJUT</h3>
-        <p class="ad-desc" id="adDescText">Tunggu hingga timer dan bar progres selesai untuk melanjutkan permainan atau mengklaim hadiah.</p>
+        <span class="ad-badge" id="adBadgeText">VIDEO AD</span>
+        <h3 class="ad-headline" id="adHeadlineText">WATCH VIDEO TO CONTINUE</h3>
+        <p class="ad-desc" id="adDescText">Wait until the timer and progress bar finish to continue playing or claim your reward.</p>
       </div>
 
       <div class="ad-meta-box">
-        <span id="adSessionStatusTitle">Status Sesi</span>
-        <strong id="adStatusLabel">Sedang berjalan...</strong>
+        <span id="adSessionStatusTitle">Session Status</span>
+        <strong id="adStatusLabel">In progress...</strong>
       </div>
     </div>
 
@@ -1234,11 +1233,11 @@
         <div id="adProgressFill" class="ad-progress-fill"></div>
         <div id="adProgressLabel" class="ad-progress-label">0%</div>
       </div>
-      <button id="finishAdClaimBtn" class="btn btn-success" type="button" disabled>Selesai &amp; Lanjutkan</button>
+      <button id="finishAdClaimBtn" class="btn btn-success" type="button" disabled>Finish &amp; Continue</button>
     </div>
   </div>
 
-  <!-- MENU NAVIGASI BAWAH -->
+  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn active" data-tab="page-game" type="button">
       <span>🎯</span>
@@ -1246,15 +1245,15 @@
     </button>
     <button class="nav-btn" data-tab="page-daily" type="button">
       <span>🎁</span>
-      <span class="nav-label" data-i18n="navDaily">Harian</span>
+      <span class="nav-label" data-i18n="navDaily">Daily</span>
     </button>
     <button class="nav-btn" data-tab="page-invite" type="button">
       <span>👥</span>
-      <span class="nav-label" data-i18n="navInvite">Undang</span>
+      <span class="nav-label" data-i18n="navInvite">Invite</span>
     </button>
     <button class="nav-btn" data-tab="page-leaderboard" type="button">
       <span>🏆</span>
-      <span class="nav-label" data-i18n="navLb">Peringkat</span>
+      <span class="nav-label" data-i18n="navLb">Ranks</span>
     </button>
     <button class="nav-btn" data-tab="page-wallet" type="button">
       <span>💎</span>
@@ -1266,135 +1265,40 @@
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
 
-    // Skema Poin untuk Pembagian 60% Pengelola : 40% Pengguna (Estimasi CPM $1.00 = $0.001/iklan)
-    // 100.000 Poin = $1.00 USD -> 40% dari $0.001 = $0.0004/iklan = 40 Poin/sesi iklan (~2.500 iklan = $1 WD)
+    // Point scheme for 60% Operator : 40% User split (Est. CPM $1.00 = $0.001/ad)
     const CLICKS_PER_AD_CYCLE = 100;
-    const POINTS_PER_CLICK = 0.2;       // 100 tap = 20 poin
-    const CLICK_CYCLE_AD_BONUS = 20;    // +20 poin setelah tonton iklan siklus 100 tap (total 40 poin/siklus)
+    const POINTS_PER_CLICK = 0.2;           // 100 taps = 20 points
+    const CLICK_CYCLE_AD_BONUS = 20;        // +20 points after 100-tap cycle ad (40 points/cycle)
     const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
-    const BOX_REWARD_POINTS = 40;       // +40 poin per buka box (wajib tonton iklan)
-    const BOX_COOLDOWN_MS = 60 * 60 * 1000; // 1 jam
+    const BOX_REWARD_POINTS = 40;           // +40 points per gift box ad
+    const BOX_COOLDOWN_MS = 60 * 1000;      // 1 minute cooldown
     const AD_DURATION_MS = 6000;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-    // Komisi Undang Teman: 10% dari pendapatan poin
+    // Referral commission: 10% of friend's point earnings
     const REF_COMMISSION_RATE = 0.10;
 
-    // Aturan Convert Poin -> USD & Estimasi TON (Minimal WD $1.00 = 100.000 Poin)
-    const POINTS_PER_USD = 100000;      // 100.000 Poin = $1.00 USD
-    const MIN_WD_USD = 1.00;            // Minimal WD $1.00
-    const MIN_WD_POINTS = POINTS_PER_USD * MIN_WD_USD; // 100.000 Poin
-    const TON_PRICE_USD = 5.00;         // Estimasi 1 TON = $5.00 USD ($1.00 = 0.2000 TON)
+    // Point conversion & Min WD $1.00 = 100,000 Points
+    const POINTS_PER_USD = 100000;
+    const MIN_WD_USD = 1.00;
+    const MIN_WD_POINTS = POINTS_PER_USD * MIN_WD_USD;
+    const TON_PRICE_USD = 5.00;
+
+    const SAMPLE_ADS_PLAYERS = [
+      { name: "Raka Tapper", ads: 24 },
+      { name: "Nadia Spin", ads: 18 },
+      { name: "Dimas Pro", ads: 11 },
+      { name: "Salsa", ads: 6 }
+    ];
+
+    const SAMPLE_INVITE_PLAYERS = [
+      { name: "Raka Tapper", invites: 12 },
+      { name: "Nadia Spin", invites: 8 },
+      { name: "Dimas Pro", invites: 4 },
+      { name: "Salsa", invites: 2 }
+    ];
 
     const I18N = {
-      id: {
-        locale: "id-ID",
-        langLabel: "🌐 Bahasa",
-        playerLabel: "Pemain",
-        pointsPrefix: "Poin",
-        navGame: "Game",
-        navDaily: "Harian",
-        navInvite: "Undang",
-        navLb: "Peringkat",
-        navWallet: "Wallet",
-        cycleTapLabel: "Siklus Tap",
-        totalTapLabel: "Total Tap",
-        cycleBarLabel: "Progres Menuju Video Iklan",
-        cycleRemain: (n) => `Sisa ${n} tap`,
-        cycleAdRequired: "Wajib tonton video iklan!",
-        tapCoinMain: "TAP",
-        tapCoinSub: (pts) => `+${pts} Poin`,
-        arenaHint: (pts, bonus) => `Tap-tap tombol di tengah • Setiap 100 tap tonton video (+${bonus} Poin)`,
-        lockTitle: "100 Tap Tercapai!",
-        lockDesc: (bonus) => `Tonton video iklan untuk klaim <strong>+${bonus} Poin</strong>, mereset siklus tap kembali ke 0/100, dan lanjut tap-tap.`,
-        openClickAdBtn: (bonus) => `Tonton Video (+${bonus} Poin) & Ulang dari 0`,
-        dailyTitle: "Check-In Harian (7 Hari)",
-        dailyDesc: "Selesaikan sesi check-in harian untuk mengumpulkan poin beruntun setiap hari.",
-        dayLabel: (d) => `Hari ${d}`,
-        claimDailyBtn: (d, pts) => `Check-In Hari ${d} (+${pts} Poin)`,
-        availableIn: (dur) => `Tersedia dalam ${dur}`,
-        dailyNotReady: "Check-in harian belum tersedia.",
-        dailyClosedMsg: "Sesi check-in ditutup sebelum selesai. Poin belum masuk.",
-        dailySuccessMsg: (d, pts) => `Check-in Hari ${d} selesai! +${pts} poin masuk.`,
-        boxTitle: "Buka Box Hadiah",
-        boxDesc: (pts) => `Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+${pts} Poin</strong>.`,
-        boxRewardTag: (pts) => `HADIAH: +${pts} POIN`,
-        boxSubReady: (pts) => `Tonton iklan hingga selesai untuk membuka box (+${pts} Poin)`,
-        boxSubWait: (dur) => `Box berikutnya tersedia dalam ${dur}`,
-        openBoxBtn: (pts) => `Tonton Iklan & Buka Box (+${pts} Poin)`,
-        boxWaitBtn: (dur) => `Box Tersedia dalam ${dur}`,
-        boxNotReady: "Box masih dalam masa tunggu.",
-        boxClosedMsg: "Iklan ditutup sebelum selesai. Box belum terbuka.",
-        boxSuccessMsg: (pts) => `Box berhasil dibuka! +${pts} poin masuk.`,
-        inviteTitle: "Undang Teman",
-        inviteDesc: (pct) => `Bagikan tautan undangan Telegram ini ke teman Anda untuk mendapatkan <strong>${pct}% bonus pendapatan poin</strong> dari aktivitas teman.`,
-        shareInviteBtn: "Bagikan Link Undangan",
-        copyInviteBtn: "Salin Link",
-        shareOpening: "Membuka menu bagikan Telegram...",
-        linkCopied: "Link undangan berhasil disalin.",
-        copyManual: "Salin manual link pada kotak di atas.",
-        refBanner: (pct) => `Komisi Undang Teman: <strong>${pct}% dari pendapatan poin</strong> teman yang bergabung lewat link Anda.`,
-        refIdLabel: "Kode / ID Anda",
-        refCountLabel: "Undangan Terdeteksi",
-        lbTabAds: "🎬 Menonton Iklan",
-        lbTabInvite: "👥 Undang Teman",
-        lbAdsTitle: "Papan Peringkat Menonton Iklan",
-        lbAdsDesc: "Urutan pemain berdasarkan jumlah iklan/video yang diselesaikan.",
-        lbInviteTitle: "Papan Peringkat Undang Teman",
-        lbInviteDesc: "Urutan pemain berdasarkan jumlah teman yang diundang.",
-        lbAdsUnit: "Iklan",
-        lbInviteUnit: "Teman",
-        lbAdsTag: "Penonton Iklan",
-        lbInviteTag: "Pengundang",
-        lbMeTag: "Anda",
-        walletTitle: "Alamat Wallet TON",
-        walletDesc: "Tempelkan alamat wallet TON tujuan penarikan (misalnya dari Tonkeeper atau Wallet Telegram).",
-        savedWalletLabel: "Alamat Wallet Tersimpan",
-        walletNotSet: "Belum ditempelkan",
-        pasteWalletLabel: "Tempelkan Alamat Wallet TON",
-        walletPlaceholder: "Tempel alamat wallet (EQ... / UQ... / 0:...)",
-        saveWalletBtn: "Simpan Alamat Wallet",
-        clearWalletBtn: "Hapus",
-        walletEmptyErr: "Tempelkan alamat wallet TON terlebih dahulu.",
-        walletInvalidErr: "Format alamat wallet TON tidak valid (gunakan EQ..., UQ..., atau 0:...).",
-        walletSavedMsg: "Alamat wallet TON berhasil disimpan!",
-        walletClearedMsg: "Alamat wallet dihapus.",
-        convertTitle: (minUsd) => `Convert Poin & Ajukan WD ($${minUsd.toFixed(2)} Min)`,
-        ratePill: (ptsRate, usdRate, minUsd) => `Kurs: ${ptsRate} Poin = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
-        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} poin ($${Math.round(minUsd)})...`,
-        maxBtn: "MAKS",
-        previewUsdLabel: "Nilai USD",
-        previewTonLabel: "Estimasi TON",
-        submitWdBtn: "Convert & Ajukan WD ke Wallet TON",
-        wdHistoryTitle: "Riwayat Penarikan (WD)",
-        wdEmptyHistory: (minPts, minUsd) => `Belum ada pengajuan WD. Kumpulkan minimal ${minPts} poin ($${minUsd.toFixed(2)}) lalu ajukan ke wallet TON Anda.`,
-        wdPendingStatus: "Menunggu Proses",
-        wdDestPrefix: "Tujuan",
-        copyWdBtn: "Salin Detail WD",
-        wdCopiedMsg: "Detail WD berhasil disalin ke clipboard.",
-        wdCopyErrMsg: "Gagal menyalin otomatis. Salin manual dari riwayat.",
-        wdNeedWalletErr: "Tempel dan simpan alamat wallet TON terlebih dahulu sebelum WD.",
-        wdMinErr: (minPts, minUsd) => `Minimal penarikan adalah ${minPts} poin ($${minUsd.toFixed(2)} USD).`,
-        wdLowBalanceErr: "Saldo poin Anda tidak mencukupi.",
-        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Pengajuan WD ${ptsStr} poin ($${usdStr} / ${tonStr} TON) dicatat ke alamat wallet Anda!`,
-        adBackBtn: "← Kembali",
-        adRunning: "Sedang berjalan...",
-        adDone: "Selesai! Siap dilanjutkan",
-        adSessionTitle: "Status Sesi",
-        adClickBadge: "VIDEO IKLAN SIKLUS 100 TAP",
-        adClickHeadline: (bonus) => `TONTON VIDEO (+${bonus} POIN) & RESET 0/100`,
-        adClickDesc: (bonus) => `Setelah video selesai, Anda mendapat +${bonus} poin dan penghitung tap kembali ke 0.`,
-        adClickFinish: (bonus) => `Selesai (+${bonus} Poin) & Ulang Tap`,
-        adBoxBadge: "IKLAN BUKA BOX HADIAH",
-        adBoxHeadline: (pts) => `TONTON IKLAN UNTUK BUKA BOX (+${pts} POIN)`,
-        adBoxDesc: (pts) => `Tunggu hingga timer dan bar progres selesai untuk membuka box dan menerima +${pts} poin.`,
-        adBoxFinish: (pts) => `Selesai & Buka Box (+${pts} Poin)`,
-        adDailyBadge: "CHECK-IN HARIAN",
-        adDailyHeadline: (d, pts) => `CHECK-IN HARI ${d} (+${pts} POIN)`,
-        adDailyDesc: "Tunggu hingga timer dan bar progres selesai untuk mengklaim hadiah check-in hari ini.",
-        adDailyFinish: (pts) => `Selesai & Klaim +${pts} Poin`,
-        shareText: "Main Daily Reward Game di Telegram dan kumpulkan poin bareng!"
-      },
       en: {
         locale: "en-US",
         langLabel: "🌐 Language",
@@ -1626,15 +1530,14 @@
     function detectInitialLang() {
       const savedLang = localStorage.getItem("daily_reward_game_lang");
       if (savedLang && I18N[savedLang]) return savedLang;
-      const tgLang = (tgUser && tgUser.language_code ? tgUser.language_code : navigator.language || "id").toLowerCase();
+      const tgLang = (tgUser && tgUser.language_code ? tgUser.language_code : navigator.language || "en").toLowerCase();
       if (tgLang.startsWith("ru")) return "ru";
-      if (tgLang.startsWith("en")) return "en";
-      return "id";
+      return "en";
     }
 
     let currentLang = detectInitialLang();
     function t() {
-      return I18N[currentLang] || I18N.id;
+      return I18N[currentLang] || I18N.en;
     }
 
     const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
@@ -1666,6 +1569,8 @@
           ...defaultState,
           ...parsed,
           points: roundPts(parsed.points || 0),
+          adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
+          invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           walletAddress: fallbackTon,
           wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
         };
@@ -1829,13 +1734,10 @@
       const hours = Math.floor(totalSec / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
-      if (currentLang === "en") {
-        return `${String(hours).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
-      }
       if (currentLang === "ru") {
         return `${String(hours).padStart(2, "0")}ч ${String(mins).padStart(2, "0")}м ${String(secs).padStart(2, "0")}с`;
       }
-      return `${String(hours).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
+      return `${String(hours).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
     }
 
     function formatClockSec(sec) {
@@ -2047,7 +1949,7 @@
           })),
           {
             name: playerName,
-            score: state.adsWatched,
+            score: Number(state.adsWatched) || 0,
             tag: tr.lbMeTag,
             unitLabel: tr.lbAdsUnit,
             isMe: true
@@ -2086,7 +1988,7 @@
           })),
           {
             name: playerName,
-            score: state.invitedCount,
+            score: Number(state.invitedCount) || 0,
             tag: tr.lbMeTag,
             unitLabel: tr.lbInviteUnit,
             isMe: true
@@ -2269,8 +2171,7 @@
       const jitterX = (Math.random() - 0.5) * 34;
       const px = e.clientX ? e.clientX - arenaRect.left : (arenaRect.width / 2 + jitterX);
       const py = e.clientY ? e.clientY - arenaRect.top - 10 : (arenaRect.height / 2 - 40);
-      const decSep = currentLang === "en" ? "." : ",";
-      spawnPopText(px, py, `+${POINTS_PER_CLICK.toString().replace(".", decSep)}`);
+      spawnPopText(px, py, `+${POINTS_PER_CLICK.toString()}`);
 
       if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
         state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -2329,7 +2230,7 @@
         state.cycleClicks = 0;
         state.adRequiredForClicks = false;
         state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
-        state.adsWatched += 1;
+        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
         closeAdScreen();
         renderAll();
         return;
@@ -2340,7 +2241,7 @@
         if (boxRemaining <= 0) {
           state.lastBoxClaimAt = Date.now();
           state.points = roundPts(state.points + BOX_REWARD_POINTS);
-          state.adsWatched += 1;
+          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
           boxStatusEl.classList.remove("err");
           boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
         }
@@ -2355,7 +2256,7 @@
           const currentReward = getCurrentDayReward();
           state.lastClaimAt = Date.now();
           state.points = roundPts(state.points + currentReward.amount);
-          state.adsWatched += 1;
+          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
           state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
           dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount);
         }
@@ -2368,7 +2269,7 @@
       const tr = t();
       const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(tr.shareText)}`;
 
-      state.invitedCount += 1;
+      state.invitedCount = (Number(state.invitedCount) || 0) + 1;
       inviteStatusEl.textContent = tr.shareOpening;
       renderAll();
 
