@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Daily Reward Game</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #161829;
+      color: #ffffff;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    #header {
+      position: absolute;
+      top: 16px;
+      text-align: center;
+    }
+    #game-area {
+      position: relative;
+      width: 90vw;
+      height: 65vh;
+      border: 2px solid #00d2ff;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+    }
+    #target {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      background: #ff4757;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 14px #ff4757;
+      transition: transform 0.08s;
+    }
+    #target:active {
+      transform: scale(0.85);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <div id="player-name">Halo, Pemain!</div>
+    <h2>Skor: <span id="score">0</span></h2>
+  </div>
+
+  <div id="game-area">
+    <div id="target"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    if (user) {
+      document.getElementById('player-name').innerText = `Pemain: ${user.first_name}`;
+    }
+
+    let score = 0;
+    const scoreEl = document.getElementById('score');
+    const target = document.getElementById('target');
+    const gameArea = document.getElementById('game-area');
+
+    function moveTarget() {
+      const maxX = gameArea.clientWidth - target.clientWidth;
+      const maxY = gameArea.clientHeight - target.clientHeight;
+      target.style.left = Math.floor(Math.random() * maxX) + 'px';
+      target.style.top = Math.floor(Math.random() * maxY) + 'px';
+    }
+
+    target.addEventListener('pointerdown', () => {
+      score++;
+      scoreEl.innerText = score;
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+      moveTarget();
+    });
+
+    moveTarget();
+  </script>
+</body>
+</html>
