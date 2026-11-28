@@ -383,6 +383,107 @@
       line-height: 1.5;
     }
 
+    .wheel-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wheel-quota-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 256px;
+      height: 256px;
+      margin: 6px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #fbbf24;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+      z-index: 6;
+    }
+
+    .wheel-rim {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      border-radius: 50%;
+      padding: 8px;
+      background: linear-gradient(145deg, #cbd5e1, #475569);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 20px rgba(99, 102, 241, 0.25);
+    }
+
+    .wheel-spinner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.2, 1);
+      will-change: transform;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #fde047, #f59e0b 65%, #b45309);
+      border: 4px solid #fffbeb;
+      color: #1f1300;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .wheel-last-win {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .wheel-last-win strong {
+      color: #fde047;
+    }
+
     .box-stage {
       background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), var(--card-2));
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -1077,7 +1178,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: DAILY CHECK-IN & GIFT BOX -->
+    <!-- TAB 2: DAILY CHECK-IN, GIFT BOX & 10X LUCKY ROLL -->
     <section id="page-daily" class="page">
       <div class="card">
         <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
@@ -1097,6 +1198,31 @@
         </div>
         <button id="openBoxBtn" class="btn btn-primary" type="button">Watch Ad &amp; Open Box (+40 Pts)</button>
         <div id="boxStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="wheel-header-row">
+          <h2 id="wheelTitleText" style="margin:0;">Daily Lucky Roll</h2>
+          <span class="wheel-quota-pill" id="wheelQuotaPill">10 / 10 Rolls Left</span>
+        </div>
+        <p id="wheelDescText">10 rolls per day. Watch 1 ad per roll to spin the wheel and win points (1 roll = 1 ad).</p>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div class="wheel-rim">
+            <div id="wheelSpinner" class="wheel-spinner">
+              <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="wheel-hub" id="wheelHubLabel">SPIN</div>
+        </div>
+
+        <div class="wheel-last-win" id="wheelLastWinBox">
+          <span id="wheelLastWinLabel">Last Roll Reward:</span> <strong id="wheelLastWinVal">-</strong>
+        </div>
+
+        <button id="spinWheelBtn" class="btn btn-warning" type="button">Watch Ad &amp; Roll (10 Left)</button>
+        <div id="wheelStatus" class="status-msg"></div>
       </div>
     </section>
 
@@ -1272,8 +1398,22 @@
     const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
     const BOX_REWARD_POINTS = 40;           // +40 points per gift box ad
     const BOX_COOLDOWN_MS = 60 * 1000;      // 1 minute cooldown
+    const DAILY_MAX_ROLLS = 10;             // 10 rolls per day (1 roll = 1 ad)
+    const WHEEL_RESET_MS = 24 * 60 * 60 * 1000;
     const AD_DURATION_MS = 6000;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    // 8 wheel segments with point rewards & weighted probability
+    const WHEEL_SEGMENTS = [
+      { points: 10, color: "#7c3aed", weight: 24 },
+      { points: 15, color: "#0284c7", weight: 22 },
+      { points: 20, color: "#6d28d9", weight: 18 },
+      { points: 25, color: "#0369a1", weight: 14 },
+      { points: 35, color: "#5b21b6", weight: 10 },
+      { points: 50, color: "#0ea5e9", weight: 7 },
+      { points: 75, color: "#4c1d95", weight: 3.5 },
+      { points: 120, color: "#2563eb", weight: 1.5 }
+    ];
 
     // Referral commission: 10% of friend's point earnings
     const REF_COMMISSION_RATE = 0.10;
@@ -1338,6 +1478,17 @@
         boxNotReady: "Box is still on cooldown.",
         boxClosedMsg: "Ad closed before completion. Box did not open.",
         boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
+        wheelTitle: "Daily Lucky Roll",
+        wheelDesc: (maxRolls) => `${maxRolls} rolls per day. Watch 1 ad per roll to spin the wheel and win points (${maxRolls} rolls = ${maxRolls} ads).`,
+        wheelQuotaLeft: (left, maxRolls) => `${left} / ${maxRolls} Rolls Left`,
+        wheelHubLabel: "ROLL",
+        wheelLastWinLabel: "Last Roll Reward:",
+        wheelSpinBtn: (left) => `Watch Ad & Roll (${left} Left)`,
+        wheelNoRollsBtn: (dur) => `Reset in ${dur}`,
+        wheelSpinningBtn: "Rolling...",
+        wheelNoRollsMsg: "Daily 10/10 rolls used up. Come back after reset.",
+        wheelClosedMsg: "Ad closed before completion. Roll not granted.",
+        wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
         inviteTitle: "Invite Friends",
         inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
         shareInviteBtn: "Share Invite Link",
@@ -1401,6 +1552,10 @@
         adBoxHeadline: (pts) => `WATCH AD TO OPEN BOX (+${pts} PTS)`,
         adBoxDesc: (pts) => `Wait until the timer and progress bar finish to open the box and claim +${pts} points.`,
         adBoxFinish: (pts) => `Finish & Open Box (+${pts} Pts)`,
+        adWheelBadge: "LUCKY ROLL AD (1 ROLL = 1 AD)",
+        adWheelHeadline: "WATCH AD TO UNLOCK 1 ROLL",
+        adWheelDesc: "Finish this ad to spin the Lucky Wheel and win a point reward.",
+        adWheelFinish: "Finish & Spin Wheel",
         adDailyBadge: "DAILY CHECK-IN",
         adDailyHeadline: (d, pts) => `DAY ${d} CHECK-IN (+${pts} PTS)`,
         adDailyDesc: "Wait until the timer and progress bar finish to claim today's check-in reward.",
@@ -1446,6 +1601,17 @@
         boxNotReady: "Бокс ещё на перезарядке.",
         boxClosedMsg: "Реклама закрыта раньше времени. Бокс не открыт.",
         boxSuccessMsg: (pts) => `Бокс открыт! Начислено +${pts} очков.`,
+        wheelTitle: "Ежедневная рулетка",
+        wheelDesc: (maxRolls) => `${maxRolls} вращений в день. 1 реклама = 1 вращение (${maxRolls} круток = ${maxRolls} реклам).`,
+        wheelQuotaLeft: (left, maxRolls) => `Осталось ${left} / ${maxRolls}`,
+        wheelHubLabel: "КРУТИТЬ",
+        wheelLastWinLabel: "Последний выигрыш:",
+        wheelSpinBtn: (left) => `Реклама и крутка (осталось ${left})`,
+        wheelNoRollsBtn: (dur) => `Сброс через ${dur}`,
+        wheelSpinningBtn: "Крутится...",
+        wheelNoRollsMsg: "Лимит 10/10 вращений на сегодня исчерпан.",
+        wheelClosedMsg: "Реклама закрыта до конца. Вращение не начислено.",
+        wheelWinMsg: (pts) => `Выигрыш в рулетке: +${pts} очков!`,
         inviteTitle: "Пригласить друзей",
         inviteDesc: (pct) => `Поделитесь ссылкой Telegram с друзьями, чтобы получать <strong>${pct}% бонусных очков</strong> от их активности.`,
         shareInviteBtn: "Поделиться ссылкой",
@@ -1509,6 +1675,10 @@
         adBoxHeadline: (pts) => `СМОТРИТЕ РЕКЛАМУ ДЛЯ БОКСА (+${pts} ОЧК.)`,
         adBoxDesc: (pts) => `Дождитесь окончания таймера и шкалы прогресса, чтобы открыть бокс и получить +${pts} очков.`,
         adBoxFinish: (pts) => `Завершить и открыть бокс (+${pts} очк.)`,
+        adWheelBadge: "РЕКЛАМА ЗА КРУТКУ (1 КРУТКА = 1 РЕКЛАМА)",
+        adWheelHeadline: "СМОТРИТЕ РЕКЛАМУ ДЛЯ ВРАЩЕНИЯ",
+        adWheelDesc: "Досмотрите рекламу до конца, чтобы крутить рулетку и выиграть очки.",
+        adWheelFinish: "Завершить и крутить",
         adDailyBadge: "ЕЖЕДНЕВНЫЙ ВХОД",
         adDailyHeadline: (d, pts) => `ВХОД — ДЕНЬ ${d} (+${pts} ОЧК.)`,
         adDailyDesc: "Дождитесь окончания таймера и шкалы прогресса, чтобы забрать награду за вход.",
@@ -1550,6 +1720,9 @@
       streakIndex: 0,
       lastClaimAt: 0,
       lastBoxClaimAt: 0,
+      rollsUsedToday: 0,
+      rollWindowStartAt: 0,
+      lastWheelWin: null,
       invitedCount: 0,
       claimedFromRef: null,
       walletAddress: "",
@@ -1571,6 +1744,9 @@
           points: roundPts(parsed.points || 0),
           adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
+          rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
+          rollWindowStartAt: Number(parsed.rollWindowStartAt) || 0,
+          lastWheelWin: parsed.lastWheelWin !== undefined && parsed.lastWheelWin !== null ? Number(parsed.lastWheelWin) : null,
           walletAddress: fallbackTon,
           wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
         };
@@ -1584,6 +1760,15 @@
       state.cycleClicks = CLICKS_PER_AD_CYCLE;
       state.adRequiredForClicks = true;
     }
+
+    function syncRollWindow() {
+      const now = Date.now();
+      if (!state.rollWindowStartAt || (now - state.rollWindowStartAt) >= WHEEL_RESET_MS) {
+        state.rollWindowStartAt = now;
+        state.rollsUsedToday = 0;
+      }
+    }
+    syncRollWindow();
 
     const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
       ? String(tg.initDataUnsafe.start_param)
@@ -1637,6 +1822,17 @@
     const boxSubTextEl = document.getElementById("boxSubText");
     const openBoxBtn = document.getElementById("openBoxBtn");
     const boxStatusEl = document.getElementById("boxStatus");
+
+    const wheelTitleTextEl = document.getElementById("wheelTitleText");
+    const wheelQuotaPillEl = document.getElementById("wheelQuotaPill");
+    const wheelDescTextEl = document.getElementById("wheelDescText");
+    const wheelSvgEl = document.getElementById("wheelSvg");
+    const wheelSpinnerEl = document.getElementById("wheelSpinner");
+    const wheelHubLabelEl = document.getElementById("wheelHubLabel");
+    const wheelLastWinLabelEl = document.getElementById("wheelLastWinLabel");
+    const wheelLastWinValEl = document.getElementById("wheelLastWinVal");
+    const spinWheelBtn = document.getElementById("spinWheelBtn");
+    const wheelStatusEl = document.getElementById("wheelStatus");
 
     const inviteTitleTextEl = document.getElementById("inviteTitleText");
     const inviteDescTextEl = document.getElementById("inviteDescText");
@@ -1708,7 +1904,66 @@
     let adRafId = null;
     let adStartTime = 0;
     let adCompleted = false;
-    let currentAdPurpose = null; // "daily" | "click_cycle" | "open_box"
+    let currentAdPurpose = null; // "daily" | "click_cycle" | "open_box" | "wheel_roll"
+    let wheelRotationDeg = 0;
+    let isWheelSpinning = false;
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function buildWheelSvg() {
+      const n = WHEEL_SEGMENTS.length;
+      const step = 360 / n;
+      const cx = 100;
+      const cy = 100;
+      const r = 98;
+      let html = "";
+
+      WHEEL_SEGMENTS.forEach((seg, idx) => {
+        const startAngle = idx * step;
+        const endAngle = startAngle + step;
+        const p1 = polarToCartesian(cx, cy, r, startAngle);
+        const p2 = polarToCartesian(cx, cy, r, endAngle);
+        const midAngle = startAngle + step / 2;
+        const labelPos = polarToCartesian(cx, cy, 66, midAngle);
+
+        html += `
+          <path
+            d="M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z"
+            fill="${seg.color}"
+            stroke="rgba(255,255,255,0.28)"
+            stroke-width="1.2"
+          />
+          <text
+            x="${labelPos.x.toFixed(2)}"
+            y="${labelPos.y.toFixed(2)}"
+            fill="#ffffff"
+            font-size="11.5"
+            font-weight="900"
+            text-anchor="middle"
+            dominant-baseline="middle"
+            transform="rotate(${midAngle.toFixed(2)} ${labelPos.x.toFixed(2)} ${labelPos.y.toFixed(2)})"
+          >+${seg.points}</text>
+        `;
+      });
+
+      wheelSvgEl.innerHTML = html;
+    }
+
+    function pickWeightedSegmentIndex() {
+      const totalWeight = WHEEL_SEGMENTS.reduce((acc, s) => acc + s.weight, 0);
+      let r = Math.random() * totalWeight;
+      for (let i = 0; i < WHEEL_SEGMENTS.length; i++) {
+        r -= WHEEL_SEGMENTS[i].weight;
+        if (r <= 0) return i;
+      }
+      return 0;
+    }
 
     function formatInt(num) {
       return Number(num || 0).toLocaleString(t().locale);
@@ -1795,6 +2050,14 @@
       boxDescTextEl.innerHTML = tr.boxDesc(BOX_REWARD_POINTS);
       boxRewardTagEl.textContent = tr.boxRewardTag(BOX_REWARD_POINTS);
 
+      wheelTitleTextEl.textContent = tr.wheelTitle;
+      wheelDescTextEl.textContent = tr.wheelDesc(DAILY_MAX_ROLLS);
+      wheelHubLabelEl.textContent = tr.wheelHubLabel;
+      wheelLastWinLabelEl.textContent = tr.wheelLastWinLabel;
+      wheelLastWinValEl.textContent = state.lastWheelWin !== null
+        ? `+${formatPoints(state.lastWheelWin)} ${tr.pointsPrefix}`
+        : "-";
+
       const pctRef = Math.round(REF_COMMISSION_RATE * 100);
       inviteTitleTextEl.textContent = tr.inviteTitle;
       inviteDescTextEl.innerHTML = tr.inviteDesc(pctRef);
@@ -1827,6 +2090,63 @@
       adBackBtn.textContent = tr.adBackBtn;
       adSessionStatusTitleEl.textContent = tr.adSessionTitle;
       adStatusLabelEl.textContent = adCompleted ? tr.adDone : tr.adRunning;
+    }
+
+    function renderWheelUI() {
+      syncRollWindow();
+      const tr = t();
+      const rollsLeft = Math.max(0, DAILY_MAX_ROLLS - state.rollsUsedToday);
+      const resetRemaining = WHEEL_RESET_MS - (Date.now() - state.rollWindowStartAt);
+
+      wheelQuotaPillEl.textContent = tr.wheelQuotaLeft(rollsLeft, DAILY_MAX_ROLLS);
+      wheelLastWinValEl.textContent = state.lastWheelWin !== null
+        ? `+${formatPoints(state.lastWheelWin)} ${tr.pointsPrefix}`
+        : "-";
+
+      if (isWheelSpinning) {
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelSpinningBtn;
+      } else if (rollsLeft > 0) {
+        spinWheelBtn.disabled = false;
+        spinWheelBtn.textContent = tr.wheelSpinBtn(rollsLeft);
+      } else {
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelNoRollsBtn(formatDuration(resetRemaining));
+      }
+    }
+
+    function startWheelSpinAfterAd() {
+      syncRollWindow();
+      const tr = t();
+      const rollsLeft = Math.max(0, DAILY_MAX_ROLLS - state.rollsUsedToday);
+      if (rollsLeft <= 0 || isWheelSpinning) return;
+
+      isWheelSpinning = true;
+      state.rollsUsedToday += 1;
+      state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+      renderWheelUI();
+      saveState();
+
+      const segIdx = pickWeightedSegmentIndex();
+      const chosenSeg = WHEEL_SEGMENTS[segIdx];
+      const step = 360 / WHEEL_SEGMENTS.length;
+      const segCenter = segIdx * step + step / 2;
+      const jitter = (Math.random() - 0.5) * (step * 0.45);
+      const targetAngleMod = (360 - ((segCenter + jitter) % 360)) % 360;
+      const currentMod = ((wheelRotationDeg % 360) + 360) % 360;
+      const deltaToTarget = (targetAngleMod - currentMod + 360) % 360;
+
+      wheelRotationDeg += 360 * 5 + deltaToTarget;
+      wheelSpinnerEl.style.transform = `rotate(${wheelRotationDeg}deg)`;
+
+      setTimeout(() => {
+        state.points = roundPts(state.points + chosenSeg.points);
+        state.lastWheelWin = chosenSeg.points;
+        isWheelSpinning = false;
+        wheelStatusEl.classList.remove("err");
+        wheelStatusEl.textContent = tr.wheelWinMsg(formatPoints(chosenSeg.points));
+        renderAll();
+      }, 3850);
     }
 
     function renderWdHistory() {
@@ -2031,6 +2351,7 @@
     }
 
     function renderAll() {
+      syncRollWindow();
       const tr = t();
       applyStaticTranslations();
 
@@ -2064,6 +2385,7 @@
 
       renderStreakGrid();
       renderBoxUI();
+      renderWheelUI();
       renderLeaderboard();
       renderWalletUI();
       saveState();
@@ -2125,6 +2447,11 @@
         adHeadlineTextEl.textContent = tr.adBoxHeadline(BOX_REWARD_POINTS);
         adDescTextEl.textContent = tr.adBoxDesc(BOX_REWARD_POINTS);
         finishAdClaimBtn.textContent = tr.adBoxFinish(BOX_REWARD_POINTS);
+      } else if (purpose === "wheel_roll") {
+        adBadgeTextEl.textContent = tr.adWheelBadge;
+        adHeadlineTextEl.textContent = tr.adWheelHeadline;
+        adDescTextEl.textContent = tr.adWheelDesc;
+        finishAdClaimBtn.textContent = tr.adWheelFinish;
       } else {
         const currentReward = getCurrentDayReward();
         adBadgeTextEl.textContent = tr.adDailyBadge;
@@ -2210,6 +2537,19 @@
       openAdSession("open_box");
     });
 
+    spinWheelBtn.addEventListener("click", () => {
+      syncRollWindow();
+      const tr = t();
+      if (isWheelSpinning) return;
+      if (state.rollsUsedToday >= DAILY_MAX_ROLLS) {
+        wheelStatusEl.classList.add("err");
+        wheelStatusEl.textContent = tr.wheelNoRollsMsg;
+        return;
+      }
+      wheelStatusEl.classList.remove("err");
+      openAdSession("wheel_roll");
+    });
+
     adBackBtn.addEventListener("click", () => {
       const tr = t();
       if (currentAdPurpose === "daily") {
@@ -2217,6 +2557,9 @@
       } else if (currentAdPurpose === "open_box") {
         boxStatusEl.classList.add("err");
         boxStatusEl.textContent = tr.boxClosedMsg;
+      } else if (currentAdPurpose === "wheel_roll") {
+        wheelStatusEl.classList.add("err");
+        wheelStatusEl.textContent = tr.wheelClosedMsg;
       }
       closeAdScreen();
       renderAll();
@@ -2247,6 +2590,12 @@
         }
         closeAdScreen();
         renderAll();
+        return;
+      }
+
+      if (currentAdPurpose === "wheel_roll") {
+        closeAdScreen();
+        startWheelSpinAfterAd();
         return;
       }
 
@@ -2402,6 +2751,7 @@
         } else if (targetPageId === "page-daily") {
           renderStreakGrid();
           renderBoxUI();
+          renderWheelUI();
         } else if (targetPageId === "page-wallet") {
           renderWalletUI();
         }
@@ -2427,8 +2777,13 @@
       } else if (openBoxBtn.disabled) {
         renderBoxUI();
       }
+
+      if (!isWheelSpinning) {
+        renderWheelUI();
+      }
     }, 1000);
 
+    buildWheelSvg();
     renderAll();
   </script>
 </body>
