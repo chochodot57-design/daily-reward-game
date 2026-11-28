@@ -23,6 +23,11 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
     }
 
     body {
@@ -179,15 +184,19 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #38bdf8, #22c55e);
-      transition: width 0.12s ease;
+      transition: width 0.1s ease;
     }
 
     .arena {
       position: relative;
       width: 100%;
       height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       background:
-        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.08), transparent 65%),
+        radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.14), transparent 62%),
         var(--card-2);
       border: 2px solid rgba(56, 189, 248, 0.65);
       border-radius: 18px;
@@ -199,17 +208,18 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 10px;
+      bottom: 12px;
       text-align: center;
       font-size: 12px;
-      color: rgba(148, 163, 184, 0.78);
+      color: rgba(148, 163, 184, 0.85);
       pointer-events: none;
+      padding: 0 12px;
     }
 
     .arena-lock-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 17, 32, 0.9);
+      background: rgba(11, 17, 32, 0.92);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -236,49 +246,73 @@
       line-height: 1.5;
     }
 
-    @keyframes pulseTarget {
-      0%, 100% { box-shadow: 0 0 18px rgba(255, 77, 90, 0.72); }
-      50% { box-shadow: 0 0 28px rgba(255, 77, 90, 0.98); }
+    @keyframes pulseTapCoin {
+      0%, 100% { box-shadow: 0 0 28px rgba(255, 77, 90, 0.65), inset 0 6px 16px rgba(255, 255, 255, 0.25); }
+      50% { box-shadow: 0 0 42px rgba(255, 77, 90, 0.95), inset 0 6px 20px rgba(255, 255, 255, 0.35); }
     }
 
-    .target {
-      position: absolute;
-      width: 68px;
-      height: 68px;
+    .tap-coin {
+      position: relative;
+      width: 162px;
+      height: 162px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #ff9aa2, var(--danger) 62%, #991b1b);
-      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: radial-gradient(circle at 32% 28%, #ff9aa2, var(--danger) 58%, #991b1b);
+      border: 4px solid rgba(255, 255, 255, 0.55);
       cursor: pointer;
-      animation: pulseTarget 1.5s infinite ease-in-out;
-      transition: transform 0.08s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: pulseTapCoin 1.8s infinite ease-in-out;
+      transition: transform 0.06s ease;
+      touch-action: manipulation;
     }
 
-    .target::after {
+    .tap-coin::before {
       content: "";
       position: absolute;
       inset: 14px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      border: 2px dashed rgba(255, 255, 255, 0.42);
+      pointer-events: none;
     }
 
-    .target:active {
-      transform: scale(0.9);
+    .tap-coin-label {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .tap-coin-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 4px;
+      pointer-events: none;
+    }
+
+    .tap-coin.tapped,
+    .tap-coin:active {
+      transform: scale(0.92);
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
-      100% { opacity: 0; transform: translate(-50%, -42px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(1.15); }
     }
 
     .pop-score {
       position: absolute;
       pointer-events: none;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 18px;
       color: #fde047;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
       animation: floatUp 0.65s ease-out forwards;
-      z-index: 5;
+      z-index: 6;
     }
 
     .card {
@@ -955,15 +989,15 @@
       <div class="points-badge" id="totalPointsBadge">Poin: 0</div>
     </div>
 
-    <!-- TAB 1: GAME -->
+    <!-- TAB 1: GAME TAP-TAP -->
     <section id="page-game" class="page active">
       <div class="game-hud">
         <div class="hud-box cycle">
-          <span>Siklus Klik</span>
+          <span>Siklus Tap</span>
           <strong id="cycleCountValue">0 / 100</strong>
         </div>
         <div class="hud-box">
-          <span>Total Klik</span>
+          <span>Total Tap</span>
           <strong id="totalClicksValue">0</strong>
         </div>
       </div>
@@ -971,7 +1005,7 @@
       <div class="cycle-bar-wrap">
         <div class="cycle-bar-head">
           <span>Progres Menuju Video Iklan</span>
-          <strong id="cycleRemainText">Sisa 100 klik</strong>
+          <strong id="cycleRemainText">Sisa 100 tap</strong>
         </div>
         <div class="cycle-track">
           <div id="cycleFill" class="cycle-fill"></div>
@@ -979,12 +1013,15 @@
       </div>
 
       <div class="arena" id="arena">
-        <div class="target" id="target" role="button" aria-label="Target merah"></div>
-        <div class="arena-hint">Setiap 100 klik wajib tonton video (+20 Poin) lalu ulang dari 0</div>
+        <div class="tap-coin" id="target" role="button" aria-label="Tap tombol merah">
+          <span class="tap-coin-label">TAP</span>
+          <span class="tap-coin-sub">+0,2 Poin</span>
+        </div>
+        <div class="arena-hint">Tap-tap tombol di tengah • Setiap 100 tap tonton video (+20 Poin)</div>
 
         <div id="arenaLockOverlay" class="arena-lock-overlay">
-          <h3>100 Klik Tercapai!</h3>
-          <p>Tonton video iklan untuk klaim <strong>+20 Poin</strong>, mereset siklus klik kembali ke 0/100, dan lanjut bermain.</p>
+          <h3>100 Tap Tercapai!</h3>
+          <p>Tonton video iklan untuk klaim <strong>+20 Poin</strong>, mereset siklus tap kembali ke 0/100, dan lanjut tap-tap.</p>
           <button id="openClickAdBtn" class="btn btn-warning" type="button">Tonton Video (+20 Poin) &amp; Ulang dari 0</button>
         </div>
       </div>
@@ -1181,8 +1218,8 @@
     // Skema Poin untuk Pembagian 60% Pengelola : 40% Pengguna (Estimasi CPM $1.00 = $0.001/iklan)
     // 100.000 Poin = $1.00 USD -> 40% dari $0.001 = $0.0004/iklan = 40 Poin/sesi iklan (~2.500 iklan = $1 WD)
     const CLICKS_PER_AD_CYCLE = 100;
-    const POINTS_PER_CLICK = 0.2;       // 100 klik = 20 poin
-    const CLICK_CYCLE_AD_BONUS = 20;    // +20 poin setelah tonton iklan siklus 100 klik (total 40 poin/siklus)
+    const POINTS_PER_CLICK = 0.2;       // 100 tap = 20 poin
+    const CLICK_CYCLE_AD_BONUS = 20;    // +20 poin setelah tonton iklan siklus 100 tap (total 40 poin/siklus)
     const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
     const BOX_REWARD_POINTS = 40;       // +40 poin per buka box (wajib tonton iklan)
     const BOX_COOLDOWN_MS = 60 * 60 * 1000; // 1 jam
@@ -1611,7 +1648,7 @@
       const remain = Math.max(0, CLICKS_PER_AD_CYCLE - state.cycleClicks);
       cycleRemainTextEl.textContent = state.adRequiredForClicks
         ? "Wajib tonton video iklan!"
-        : `Sisa ${remain} klik`;
+        : `Sisa ${remain} tap`;
       cycleFillEl.style.width = `${Math.min(100, (state.cycleClicks / CLICKS_PER_AD_CYCLE) * 100)}%`;
 
       if (state.adRequiredForClicks) {
@@ -1649,17 +1686,6 @@
       setTimeout(() => pop.remove(), 680);
     }
 
-    function moveTarget() {
-      const arenaRect = arenaEl.getBoundingClientRect();
-      const size = targetEl.offsetWidth || 68;
-      const maxX = Math.max(8, arenaRect.width - size - 14);
-      const maxY = Math.max(8, arenaRect.height - size - 26);
-      const x = Math.floor(Math.random() * maxX) + 7;
-      const y = Math.floor(Math.random() * maxY) + 7;
-      targetEl.style.left = `${x}px`;
-      targetEl.style.top = `${y}px`;
-    }
-
     function closeAdScreen() {
       if (adRafId) {
         cancelAnimationFrame(adRafId);
@@ -1695,10 +1721,10 @@
       adStatusLabelEl.textContent = "Sedang berjalan...";
 
       if (purpose === "click_cycle") {
-        adBadgeTextEl.textContent = "VIDEO IKLAN SIKLUS 100 KLIK";
+        adBadgeTextEl.textContent = "VIDEO IKLAN SIKLUS 100 TAP";
         adHeadlineTextEl.textContent = `TONTON VIDEO (+${CLICK_CYCLE_AD_BONUS} POIN) & RESET 0/100`;
-        adDescTextEl.textContent = `Setelah video selesai, Anda mendapat +${CLICK_CYCLE_AD_BONUS} poin dan penghitung klik kembali ke 0.`;
-        finishAdClaimBtn.textContent = `Selesai (+${CLICK_CYCLE_AD_BONUS} Poin) & Ulang Klik`;
+        adDescTextEl.textContent = `Setelah video selesai, Anda mendapat +${CLICK_CYCLE_AD_BONUS} poin dan penghitung tap kembali ke 0.`;
+        finishAdClaimBtn.textContent = `Selesai (+${CLICK_CYCLE_AD_BONUS} Poin) & Ulang Tap`;
       } else if (purpose === "open_box") {
         adBadgeTextEl.textContent = "IKLAN BUKA BOX HADIAH";
         adHeadlineTextEl.textContent = `TONTON IKLAN UNTUK BUKA BOX (+${BOX_REWARD_POINTS} POIN)`;
@@ -1727,13 +1753,17 @@
         return;
       }
 
+      targetEl.classList.add("tapped");
+      setTimeout(() => targetEl.classList.remove("tapped"), 70);
+
       state.cycleClicks += 1;
       state.totalClicks += 1;
       state.points = roundPts(state.points + POINTS_PER_CLICK);
 
       const arenaRect = arenaEl.getBoundingClientRect();
-      const px = e.clientX ? e.clientX - arenaRect.left : (targetEl.offsetLeft + 34);
-      const py = e.clientY ? e.clientY - arenaRect.top : (targetEl.offsetTop + 12);
+      const jitterX = (Math.random() - 0.5) * 34;
+      const px = e.clientX ? e.clientX - arenaRect.left : (arenaRect.width / 2 + jitterX);
+      const py = e.clientY ? e.clientY - arenaRect.top - 10 : (arenaRect.height / 2 - 40);
       spawnPopText(px, py, `+${POINTS_PER_CLICK.toString().replace(".", ",")}`);
 
       if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
@@ -1745,7 +1775,6 @@
       }
 
       renderAll();
-      moveTarget();
     });
 
     openClickAdBtn.addEventListener("click", () => {
@@ -1793,7 +1822,6 @@
         state.adsWatched += 1;
         closeAdScreen();
         renderAll();
-        requestAnimationFrame(moveTarget);
         return;
       }
 
@@ -1957,9 +1985,7 @@
         btn.classList.add("active");
         const activePage = document.getElementById(targetPageId);
         if (activePage) activePage.classList.add("active");
-        if (targetPageId === "page-game") {
-          requestAnimationFrame(moveTarget);
-        } else if (targetPageId === "page-leaderboard") {
+        if (targetPageId === "page-leaderboard") {
           renderLeaderboard();
         } else if (targetPageId === "page-daily") {
           renderStreakGrid();
@@ -1991,7 +2017,6 @@
     }, 1000);
 
     renderAll();
-    requestAnimationFrame(moveTarget);
   </script>
 </body>
 </html>
