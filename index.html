@@ -296,6 +296,11 @@
       font-size: 18px;
     }
 
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
     .card p {
       margin: 0 0 12px;
       font-size: 13.5px;
@@ -390,6 +395,18 @@
       margin-top: 8px;
     }
 
+    .btn-mini {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: #283652;
+      color: #bae6fd;
+      border: 1px solid #3b4f75;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .link-box {
       background: var(--card-2);
       border: 1px dashed #475569;
@@ -434,6 +451,10 @@
       min-height: 18px;
     }
 
+    .status-msg.err {
+      color: #fca5a5;
+    }
+
     .wallet-status-card {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -451,9 +472,112 @@
 
     .wallet-address {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #7dd3fc;
       word-break: break-all;
+    }
+
+    .convert-rate-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .wd-input {
+      flex: 1;
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 16px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .wd-input:focus {
+      border-color: var(--accent);
+    }
+
+    .convert-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preview-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .preview-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .preview-box strong {
+      display: block;
+      font-size: 16px;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    .wd-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wd-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+    }
+
+    .wd-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .wd-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde047;
+    }
+
+    .wd-addr-short {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 6px;
     }
 
     .lb-list {
@@ -819,22 +943,51 @@
       </div>
     </section>
 
-    <!-- TAB 5: WALLET TON -->
+    <!-- TAB 5: WALLET TON, CONVERT POIN & WD -->
     <section id="page-wallet" class="page">
       <div class="card">
         <h2>Tautkan Wallet TON</h2>
-        <p>Hubungkan akun game Anda dengan <strong>Tonkeeper</strong> atau <strong>Wallet di Telegram</strong>.</p>
+        <p>Hubungkan akun game Anda dengan <strong>Tonkeeper</strong> atau <strong>Wallet di Telegram</strong> untuk tujuan penarikan.</p>
 
         <div class="wallet-status-card">
           <small>Status Koneksi Wallet</small>
           <div id="walletStatusBadge" style="font-weight:800; color:#fde047; margin-bottom:6px;">Belum Terhubung</div>
-          <small>Alamat Wallet</small>
+          <small>Alamat Wallet Tujuan WD</small>
           <div id="walletAddressText" class="wallet-address">-</div>
         </div>
 
         <button id="connectWalletBtn" class="btn btn-primary" type="button">Tautkan Tonkeeper / Wallet Telegram</button>
         <button id="disconnectWalletBtn" class="btn btn-danger" type="button" style="display:none;">Putuskan Wallet</button>
         <div id="walletStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>Convert Poin &amp; Ajukan WD</h3>
+        <div class="convert-rate-pill" id="rateInfoPill">Kurs: 10.000 Poin = 0.01 TON / Gram • Min WD 10.000 Poin</div>
+
+        <div class="input-row">
+          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 10.000 poin..." />
+          <button id="maxPointsBtn" class="btn-mini" type="button">MAKS</button>
+        </div>
+
+        <div class="convert-preview">
+          <div class="preview-box">
+            <span>Estimasi TON</span>
+            <strong id="previewTonValue">0.0000 TON</strong>
+          </div>
+          <div class="preview-box">
+            <span>Setara Gram</span>
+            <strong id="previewGramValue">0.0000 GRAM</strong>
+          </div>
+        </div>
+
+        <button id="submitWdBtn" class="btn btn-success" type="button">Convert &amp; Ajukan WD ke Wallet</button>
+        <div id="wdStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat Penarikan (WD)</h3>
+        <div id="wdHistoryList" class="wd-history-list"></div>
       </div>
     </section>
   </div>
@@ -909,6 +1062,11 @@
     const AD_DURATION_MS = 6000;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
+    // Aturan Convert Poin -> TON / Gram & Minimal WD
+    const POINTS_PER_UNIT = 10000; // 10.000 Poin = 0.01 TON / Gram
+    const TON_PER_UNIT = 0.01;
+    const MIN_WD_POINTS = 10000;
+
     const SAMPLE_PLAYERS = [
       { name: "Raka Tapper", points: 180, tag: "Pemain" },
       { name: "Nadia Spin", points: 120, tag: "Pemain" },
@@ -936,14 +1094,19 @@
       lastClaimAt: 0,
       invitedCount: 0,
       claimedFromRef: null,
-      walletAddress: ""
+      walletAddress: "",
+      wdHistory: []
     };
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
-        return { ...defaultState, ...parsed };
+        return {
+          ...defaultState,
+          ...parsed,
+          wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
+        };
       } catch (e) {
         return { ...defaultState };
       }
@@ -999,6 +1162,14 @@
     const disconnectWalletBtn = document.getElementById("disconnectWalletBtn");
     const walletStatusMsgEl = document.getElementById("walletStatusMsg");
 
+    const wdPointsInputEl = document.getElementById("wdPointsInput");
+    const maxPointsBtn = document.getElementById("maxPointsBtn");
+    const previewTonValueEl = document.getElementById("previewTonValue");
+    const previewGramValueEl = document.getElementById("previewGramValue");
+    const submitWdBtn = document.getElementById("submitWdBtn");
+    const wdStatusMsgEl = document.getElementById("wdStatusMsg");
+    const wdHistoryListEl = document.getElementById("wdHistoryList");
+
     const adScreenEl = document.getElementById("adScreen");
     const adBackBtn = document.getElementById("adBackBtn");
     const adClockPillEl = document.getElementById("adClockPill");
@@ -1041,6 +1212,60 @@
       const m = Math.floor(safeSec / 60);
       const s = safeSec % 60;
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function pointsToTon(pts) {
+      return (pts / POINTS_PER_UNIT) * TON_PER_UNIT;
+    }
+
+    function updateConvertPreview() {
+      const rawVal = Number(wdPointsInputEl.value || 0);
+      const validPts = Number.isFinite(rawVal) && rawVal > 0 ? Math.floor(rawVal) : 0;
+      const tonVal = pointsToTon(validPts);
+      previewTonValueEl.textContent = `${tonVal.toFixed(4)} TON`;
+      previewGramValueEl.textContent = `${tonVal.toFixed(4)} GRAM`;
+    }
+
+    function renderWdHistory() {
+      if (!state.wdHistory.length) {
+        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">Belum ada pengajuan WD. Kumpulkan minimal ${MIN_WD_POINTS.toLocaleString("id-ID")} poin lalu ajukan ke wallet TON Anda.</div>`;
+        return;
+      }
+
+      wdHistoryListEl.innerHTML = state.wdHistory
+        .map((item, idx) => {
+          const shortAddr = item.address.length > 22
+            ? `${item.address.slice(0, 10)}...${item.address.slice(-10)}`
+            : item.address;
+          return `
+            <div class="wd-item">
+              <div class="wd-item-top">
+                <strong>${item.points.toLocaleString("id-ID")} Poin → ${item.tonAmount} TON</strong>
+                <span class="wd-badge">${item.status}</span>
+              </div>
+              <div class="wd-addr-short">Tujuan: ${shortAddr} • ${item.dateText}</div>
+              <button class="btn-mini copy-wd-btn" data-wd-index="${idx}" type="button">Salin Detail WD</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".copy-wd-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const i = Number(btn.getAttribute("data-wd-index"));
+          const rec = state.wdHistory[i];
+          if (!rec) return;
+          const summary = `WD Daily Reward Game | Pemain: ${playerName} (${playerId}) | Poin: ${rec.points} | Jumlah: ${rec.tonAmount} TON | Wallet: ${rec.address} | Waktu: ${rec.dateText}`;
+          try {
+            await navigator.clipboard.writeText(summary);
+            wdStatusMsgEl.classList.remove("err");
+            wdStatusMsgEl.textContent = "Detail WD berhasil disalin ke clipboard.";
+          } catch (e) {
+            wdStatusMsgEl.classList.add("err");
+            wdStatusMsgEl.textContent = "Gagal menyalin otomatis. Salin manual dari riwayat.";
+          }
+        });
+      });
     }
 
     function getCurrentDayReward() {
@@ -1097,7 +1322,7 @@
                   <div class="lb-sub">${row.tag}</div>
                 </div>
               </div>
-              <div class="lb-pts">${row.points} Poin</div>
+              <div class="lb-pts">${row.points.toLocaleString("id-ID")} Poin</div>
             </div>
           `;
         })
@@ -1118,12 +1343,14 @@
         connectWalletBtn.textContent = "Tautkan Tonkeeper / Wallet Telegram";
         disconnectWalletBtn.style.display = "none";
       }
+      updateConvertPreview();
+      renderWdHistory();
     }
 
     function renderAll() {
-      totalPointsBadgeEl.textContent = `Poin: ${state.points}`;
+      totalPointsBadgeEl.textContent = `Poin: ${state.points.toLocaleString("id-ID")}`;
       cycleCountValueEl.textContent = `${state.cycleClicks} / ${CLICKS_PER_AD_CYCLE}`;
-      totalClicksValueEl.textContent = state.totalClicks;
+      totalClicksValueEl.textContent = state.totalClicks.toLocaleString("id-ID");
 
       const remain = Math.max(0, CLICKS_PER_AD_CYCLE - state.cycleClicks);
       cycleRemainTextEl.textContent = state.adRequiredForClicks
@@ -1328,6 +1555,58 @@
       } catch (e) {
         inviteStatusEl.textContent = "Salin manual link pada kotak di atas.";
       }
+    });
+
+    // Event Convert Poin & Pengajuan WD
+    wdPointsInputEl.addEventListener("input", updateConvertPreview);
+
+    maxPointsBtn.addEventListener("click", () => {
+      wdPointsInputEl.value = state.points;
+      updateConvertPreview();
+    });
+
+    submitWdBtn.addEventListener("click", () => {
+      wdStatusMsgEl.classList.remove("err");
+
+      if (!state.walletAddress) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = "Tautkan Tonkeeper atau Wallet Telegram terlebih dahulu sebelum WD.";
+        return;
+      }
+
+      const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
+      if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = `Minimal penarikan adalah ${MIN_WD_POINTS.toLocaleString("id-ID")} poin.`;
+        return;
+      }
+
+      if (reqPoints > state.points) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = "Saldo poin Anda tidak mencukupi.";
+        return;
+      }
+
+      const tonAmount = pointsToTon(reqPoints).toFixed(4);
+      const nowText = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      state.points -= reqPoints;
+      state.wdHistory.unshift({
+        points: reqPoints,
+        tonAmount,
+        address: state.walletAddress,
+        status: "Menunggu Proses",
+        dateText: nowText
+      });
+
+      wdPointsInputEl.value = "";
+      wdStatusMsgEl.textContent = `Pengajuan WD ${reqPoints.toLocaleString("id-ID")} poin (${tonAmount} TON) dicatat ke alamat wallet Anda!`;
+      renderAll();
     });
 
     // TON Connect (Tonkeeper & Wallet Telegram)
