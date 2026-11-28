@@ -49,6 +49,48 @@
       flex: 1;
     }
 
+    .lang-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+    }
+
+    .lang-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .lang-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .lang-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .lang-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -978,11 +1020,20 @@
 </head>
 <body>
   <div class="app">
+    <div class="lang-strip" aria-label="Language selector">
+      <span class="lang-label" id="langLabel">🌐 Bahasa</span>
+      <div class="lang-btns" role="group">
+        <button class="lang-btn active" data-lang="id" type="button">🇮🇩 ID</button>
+        <button class="lang-btn" data-lang="en" type="button">🇺🇸 EN</button>
+        <button class="lang-btn" data-lang="ru" type="button">🇷🇺 RU</button>
+      </div>
+    </div>
+
     <div class="top-bar">
       <div class="player-wrap">
         <div class="avatar-circle" id="avatarInitial">D</div>
         <div class="player-info">
-          Pemain
+          <span id="playerLabel">Pemain</span>
           <strong id="playerName">daily-reward-game</strong>
         </div>
       </div>
@@ -993,18 +1044,18 @@
     <section id="page-game" class="page active">
       <div class="game-hud">
         <div class="hud-box cycle">
-          <span>Siklus Tap</span>
+          <span id="cycleTapLabel">Siklus Tap</span>
           <strong id="cycleCountValue">0 / 100</strong>
         </div>
         <div class="hud-box">
-          <span>Total Tap</span>
+          <span id="totalTapLabel">Total Tap</span>
           <strong id="totalClicksValue">0</strong>
         </div>
       </div>
 
       <div class="cycle-bar-wrap">
         <div class="cycle-bar-head">
-          <span>Progres Menuju Video Iklan</span>
+          <span id="cycleBarLabel">Progres Menuju Video Iklan</span>
           <strong id="cycleRemainText">Sisa 100 tap</strong>
         </div>
         <div class="cycle-track">
@@ -1014,14 +1065,14 @@
 
       <div class="arena" id="arena">
         <div class="tap-coin" id="target" role="button" aria-label="Tap tombol merah">
-          <span class="tap-coin-label">TAP</span>
-          <span class="tap-coin-sub">+0,2 Poin</span>
+          <span class="tap-coin-label" id="tapCoinMainLabel">TAP</span>
+          <span class="tap-coin-sub" id="tapCoinSubLabel">+0,2 Poin</span>
         </div>
-        <div class="arena-hint">Tap-tap tombol di tengah • Setiap 100 tap tonton video (+20 Poin)</div>
+        <div class="arena-hint" id="arenaHintText">Tap-tap tombol di tengah • Setiap 100 tap tonton video (+20 Poin)</div>
 
         <div id="arenaLockOverlay" class="arena-lock-overlay">
-          <h3>100 Tap Tercapai!</h3>
-          <p>Tonton video iklan untuk klaim <strong>+20 Poin</strong>, mereset siklus tap kembali ke 0/100, dan lanjut tap-tap.</p>
+          <h3 id="lockTitleText">100 Tap Tercapai!</h3>
+          <p id="lockDescText">Tonton video iklan untuk klaim <strong>+20 Poin</strong>, mereset siklus tap kembali ke 0/100, dan lanjut tap-tap.</p>
           <button id="openClickAdBtn" class="btn btn-warning" type="button">Tonton Video (+20 Poin) &amp; Ulang dari 0</button>
         </div>
       </div>
@@ -1030,19 +1081,19 @@
     <!-- TAB 2: REWARD HARIAN / CHECK-IN & BUKA BOX -->
     <section id="page-daily" class="page">
       <div class="card">
-        <h2>Check-In Harian (7 Hari)</h2>
-        <p>Selesaikan sesi check-in harian untuk mengumpulkan poin beruntun setiap hari.</p>
+        <h2 id="dailyTitleText">Check-In Harian (7 Hari)</h2>
+        <p id="dailyDescText">Selesaikan sesi check-in harian untuk mengumpulkan poin beruntun setiap hari.</p>
         <div id="streakGrid" class="streak-grid"></div>
         <button id="claimDailyBtn" class="btn btn-warning" type="button">Mulai Check-In Hari Ini</button>
         <div id="dailyStatus" class="status-msg"></div>
       </div>
 
       <div class="card">
-        <h2>Buka Box Hadiah</h2>
-        <p>Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+40 Poin</strong>.</p>
+        <h2 id="boxTitleText">Buka Box Hadiah</h2>
+        <p id="boxDescText">Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+40 Poin</strong>.</p>
         <div class="box-stage">
           <div class="box-icon" id="boxVisualIcon">🎁</div>
-          <div><span class="box-reward-tag">HADIAH: +40 POIN</span></div>
+          <div><span class="box-reward-tag" id="boxRewardTag">HADIAH: +40 POIN</span></div>
           <div class="box-sub" id="boxSubText">Box siap dibuka setelah menonton iklan</div>
         </div>
         <button id="openBoxBtn" class="btn btn-primary" type="button">Tonton Iklan &amp; Buka Box (+40 Poin)</button>
@@ -1053,8 +1104,8 @@
     <!-- TAB 3: UNDANG TEMAN (KOMISI 10% PENDAPATAN POIN) -->
     <section id="page-invite" class="page">
       <div class="card">
-        <h2>Undang Teman</h2>
-        <p>Bagikan tautan undangan Telegram ini ke teman Anda untuk mendapatkan <strong>10% bonus pendapatan poin</strong> dari aktivitas teman.</p>
+        <h2 id="inviteTitleText">Undang Teman</h2>
+        <p id="inviteDescText">Bagikan tautan undangan Telegram ini ke teman Anda untuk mendapatkan <strong>10% bonus pendapatan poin</strong> dari aktivitas teman.</p>
         <div id="inviteLinkBox" class="link-box">Memuat link undangan...</div>
         <button id="shareInviteBtn" class="btn btn-primary" type="button">Bagikan Link Undangan</button>
         <button id="copyInviteBtn" class="btn btn-secondary" type="button">Salin Link</button>
@@ -1066,11 +1117,11 @@
 
         <div class="stats-row">
           <div class="stat-box">
-            <span>Kode / ID Anda</span>
+            <span id="refIdLabel">Kode / ID Anda</span>
             <strong id="refIdText">-</strong>
           </div>
           <div class="stat-box">
-            <span>Undangan Terdeteksi</span>
+            <span id="refCountLabel">Undangan Terdeteksi</span>
             <strong id="refCountText">0</strong>
           </div>
         </div>
@@ -1083,7 +1134,7 @@
         <h2 id="lbTitle">Papan Peringkat Menonton Iklan</h2>
         <p id="lbDesc">Urutan pemain berdasarkan jumlah iklan/video yang diselesaikan.</p>
 
-        <div class="lb-switch-row" role="tablist" aria-label="Kategori papan peringkat">
+        <div class="lb-switch-row" role="tablist" aria-label="Leaderboard category">
           <button id="lbTabAdsBtn" class="lb-switch-btn active" type="button">🎬 Menonton Iklan</button>
           <button id="lbTabInviteBtn" class="lb-switch-btn" type="button">👥 Undang Teman</button>
         </div>
@@ -1095,15 +1146,15 @@
     <!-- TAB 5: WALLET TON, CONVERT POIN KE USD/TON & MINIMAL WD $1.00 -->
     <section id="page-wallet" class="page">
       <div class="card">
-        <h2>Alamat Wallet TON</h2>
-        <p>Tempelkan alamat wallet TON tujuan penarikan (misalnya dari Tonkeeper atau Wallet Telegram).</p>
+        <h2 id="walletTitleText">Alamat Wallet TON</h2>
+        <p id="walletDescText">Tempelkan alamat wallet TON tujuan penarikan (misalnya dari Tonkeeper atau Wallet Telegram).</p>
 
         <div class="wallet-status-card">
-          <small>Alamat Wallet Tersimpan</small>
+          <small id="savedWalletLabel">Alamat Wallet Tersimpan</small>
           <div id="walletAddressText" class="wallet-address">Belum ditempelkan</div>
         </div>
 
-        <label class="field-label" for="walletPasteInput">Tempelkan Alamat Wallet TON</label>
+        <label class="field-label" for="walletPasteInput" id="pasteWalletLabel">Tempelkan Alamat Wallet TON</label>
         <input
           id="walletPasteInput"
           class="wallet-input"
@@ -1120,7 +1171,7 @@
       </div>
 
       <div class="card">
-        <h3>Convert Poin &amp; Ajukan WD ($1.00 Min)</h3>
+        <h3 id="convertTitleText">Convert Poin &amp; Ajukan WD ($1.00 Min)</h3>
         <div class="convert-rate-pill" id="rateInfoPill">Kurs: 100.000 Poin = $1.00 USD (TON) • Min WD $1.00</div>
 
         <div class="input-row">
@@ -1130,11 +1181,11 @@
 
         <div class="convert-preview">
           <div class="preview-box">
-            <span>Nilai USD</span>
+            <span id="previewUsdLabel">Nilai USD</span>
             <strong id="previewUsdValue">$0.00 USD</strong>
           </div>
           <div class="preview-box">
-            <span>Estimasi TON</span>
+            <span id="previewTonLabel">Estimasi TON</span>
             <strong id="previewTonValue">0.0000 TON</strong>
           </div>
         </div>
@@ -1144,14 +1195,14 @@
       </div>
 
       <div class="card">
-        <h3>Riwayat Penarikan (WD)</h3>
+        <h3 id="wdHistoryTitleText">Riwayat Penarikan (WD)</h3>
         <div id="wdHistoryList" class="wd-history-list"></div>
       </div>
     </section>
   </div>
 
   <!-- LAYAR VIDEO / IKLAN DENGAN PROGRESS BAR & TIMER -->
-  <div id="adScreen" class="ad-screen" role="dialog" aria-modal="true" aria-label="Sesi Video Iklan">
+  <div id="adScreen" class="ad-screen" role="dialog" aria-modal="true" aria-label="Ad Session">
     <div class="ad-top-strip">
       <div class="ad-seg-bar" aria-hidden="true">
         <div class="ad-seg"><div class="ad-seg-fill" id="segFill0"></div></div>
@@ -1173,7 +1224,7 @@
       </div>
 
       <div class="ad-meta-box">
-        <span>Status Sesi</span>
+        <span id="adSessionStatusTitle">Status Sesi</span>
         <strong id="adStatusLabel">Sedang berjalan...</strong>
       </div>
     </div>
@@ -1188,26 +1239,26 @@
   </div>
 
   <!-- MENU NAVIGASI BAWAH -->
-  <nav class="bottom-nav" aria-label="Menu utama">
+  <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn active" data-tab="page-game" type="button">
       <span>🎯</span>
-      <span>Game</span>
+      <span class="nav-label" data-i18n="navGame">Game</span>
     </button>
     <button class="nav-btn" data-tab="page-daily" type="button">
       <span>🎁</span>
-      <span>Harian</span>
+      <span class="nav-label" data-i18n="navDaily">Harian</span>
     </button>
     <button class="nav-btn" data-tab="page-invite" type="button">
       <span>👥</span>
-      <span>Undang</span>
+      <span class="nav-label" data-i18n="navInvite">Undang</span>
     </button>
     <button class="nav-btn" data-tab="page-leaderboard" type="button">
       <span>🏆</span>
-      <span>Peringkat</span>
+      <span class="nav-label" data-i18n="navLb">Peringkat</span>
     </button>
     <button class="nav-btn" data-tab="page-wallet" type="button">
       <span>💎</span>
-      <span>Wallet</span>
+      <span class="nav-label" data-i18n="navWallet">Wallet</span>
     </button>
   </nav>
 
@@ -1235,19 +1286,332 @@
     const MIN_WD_POINTS = POINTS_PER_USD * MIN_WD_USD; // 100.000 Poin
     const TON_PRICE_USD = 5.00;         // Estimasi 1 TON = $5.00 USD ($1.00 = 0.2000 TON)
 
-    const SAMPLE_ADS_PLAYERS = [
-      { name: "Raka Tapper", ads: 24, tag: "Penonton Iklan" },
-      { name: "Nadia Spin", ads: 18, tag: "Penonton Iklan" },
-      { name: "Dimas Pro", ads: 11, tag: "Penonton Iklan" },
-      { name: "Salsa", ads: 6, tag: "Penonton Iklan" }
-    ];
-
-    const SAMPLE_INVITE_PLAYERS = [
-      { name: "Raka Tapper", invites: 12, tag: "Pengundang" },
-      { name: "Nadia Spin", invites: 8, tag: "Pengundang" },
-      { name: "Dimas Pro", invites: 4, tag: "Pengundang" },
-      { name: "Salsa", invites: 2, tag: "Pengundang" }
-    ];
+    const I18N = {
+      id: {
+        locale: "id-ID",
+        langLabel: "🌐 Bahasa",
+        playerLabel: "Pemain",
+        pointsPrefix: "Poin",
+        navGame: "Game",
+        navDaily: "Harian",
+        navInvite: "Undang",
+        navLb: "Peringkat",
+        navWallet: "Wallet",
+        cycleTapLabel: "Siklus Tap",
+        totalTapLabel: "Total Tap",
+        cycleBarLabel: "Progres Menuju Video Iklan",
+        cycleRemain: (n) => `Sisa ${n} tap`,
+        cycleAdRequired: "Wajib tonton video iklan!",
+        tapCoinMain: "TAP",
+        tapCoinSub: (pts) => `+${pts} Poin`,
+        arenaHint: (pts, bonus) => `Tap-tap tombol di tengah • Setiap 100 tap tonton video (+${bonus} Poin)`,
+        lockTitle: "100 Tap Tercapai!",
+        lockDesc: (bonus) => `Tonton video iklan untuk klaim <strong>+${bonus} Poin</strong>, mereset siklus tap kembali ke 0/100, dan lanjut tap-tap.`,
+        openClickAdBtn: (bonus) => `Tonton Video (+${bonus} Poin) & Ulang dari 0`,
+        dailyTitle: "Check-In Harian (7 Hari)",
+        dailyDesc: "Selesaikan sesi check-in harian untuk mengumpulkan poin beruntun setiap hari.",
+        dayLabel: (d) => `Hari ${d}`,
+        claimDailyBtn: (d, pts) => `Check-In Hari ${d} (+${pts} Poin)`,
+        availableIn: (dur) => `Tersedia dalam ${dur}`,
+        dailyNotReady: "Check-in harian belum tersedia.",
+        dailyClosedMsg: "Sesi check-in ditutup sebelum selesai. Poin belum masuk.",
+        dailySuccessMsg: (d, pts) => `Check-in Hari ${d} selesai! +${pts} poin masuk.`,
+        boxTitle: "Buka Box Hadiah",
+        boxDesc: (pts) => `Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+${pts} Poin</strong>.`,
+        boxRewardTag: (pts) => `HADIAH: +${pts} POIN`,
+        boxSubReady: (pts) => `Tonton iklan hingga selesai untuk membuka box (+${pts} Poin)`,
+        boxSubWait: (dur) => `Box berikutnya tersedia dalam ${dur}`,
+        openBoxBtn: (pts) => `Tonton Iklan & Buka Box (+${pts} Poin)`,
+        boxWaitBtn: (dur) => `Box Tersedia dalam ${dur}`,
+        boxNotReady: "Box masih dalam masa tunggu.",
+        boxClosedMsg: "Iklan ditutup sebelum selesai. Box belum terbuka.",
+        boxSuccessMsg: (pts) => `Box berhasil dibuka! +${pts} poin masuk.`,
+        inviteTitle: "Undang Teman",
+        inviteDesc: (pct) => `Bagikan tautan undangan Telegram ini ke teman Anda untuk mendapatkan <strong>${pct}% bonus pendapatan poin</strong> dari aktivitas teman.`,
+        shareInviteBtn: "Bagikan Link Undangan",
+        copyInviteBtn: "Salin Link",
+        shareOpening: "Membuka menu bagikan Telegram...",
+        linkCopied: "Link undangan berhasil disalin.",
+        copyManual: "Salin manual link pada kotak di atas.",
+        refBanner: (pct) => `Komisi Undang Teman: <strong>${pct}% dari pendapatan poin</strong> teman yang bergabung lewat link Anda.`,
+        refIdLabel: "Kode / ID Anda",
+        refCountLabel: "Undangan Terdeteksi",
+        lbTabAds: "🎬 Menonton Iklan",
+        lbTabInvite: "👥 Undang Teman",
+        lbAdsTitle: "Papan Peringkat Menonton Iklan",
+        lbAdsDesc: "Urutan pemain berdasarkan jumlah iklan/video yang diselesaikan.",
+        lbInviteTitle: "Papan Peringkat Undang Teman",
+        lbInviteDesc: "Urutan pemain berdasarkan jumlah teman yang diundang.",
+        lbAdsUnit: "Iklan",
+        lbInviteUnit: "Teman",
+        lbAdsTag: "Penonton Iklan",
+        lbInviteTag: "Pengundang",
+        lbMeTag: "Anda",
+        walletTitle: "Alamat Wallet TON",
+        walletDesc: "Tempelkan alamat wallet TON tujuan penarikan (misalnya dari Tonkeeper atau Wallet Telegram).",
+        savedWalletLabel: "Alamat Wallet Tersimpan",
+        walletNotSet: "Belum ditempelkan",
+        pasteWalletLabel: "Tempelkan Alamat Wallet TON",
+        walletPlaceholder: "Tempel alamat wallet (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Simpan Alamat Wallet",
+        clearWalletBtn: "Hapus",
+        walletEmptyErr: "Tempelkan alamat wallet TON terlebih dahulu.",
+        walletInvalidErr: "Format alamat wallet TON tidak valid (gunakan EQ..., UQ..., atau 0:...).",
+        walletSavedMsg: "Alamat wallet TON berhasil disimpan!",
+        walletClearedMsg: "Alamat wallet dihapus.",
+        convertTitle: (minUsd) => `Convert Poin & Ajukan WD ($${minUsd.toFixed(2)} Min)`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Kurs: ${ptsRate} Poin = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
+        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} poin ($${Math.round(minUsd)})...`,
+        maxBtn: "MAKS",
+        previewUsdLabel: "Nilai USD",
+        previewTonLabel: "Estimasi TON",
+        submitWdBtn: "Convert & Ajukan WD ke Wallet TON",
+        wdHistoryTitle: "Riwayat Penarikan (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `Belum ada pengajuan WD. Kumpulkan minimal ${minPts} poin ($${minUsd.toFixed(2)}) lalu ajukan ke wallet TON Anda.`,
+        wdPendingStatus: "Menunggu Proses",
+        wdDestPrefix: "Tujuan",
+        copyWdBtn: "Salin Detail WD",
+        wdCopiedMsg: "Detail WD berhasil disalin ke clipboard.",
+        wdCopyErrMsg: "Gagal menyalin otomatis. Salin manual dari riwayat.",
+        wdNeedWalletErr: "Tempel dan simpan alamat wallet TON terlebih dahulu sebelum WD.",
+        wdMinErr: (minPts, minUsd) => `Minimal penarikan adalah ${minPts} poin ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Saldo poin Anda tidak mencukupi.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Pengajuan WD ${ptsStr} poin ($${usdStr} / ${tonStr} TON) dicatat ke alamat wallet Anda!`,
+        adBackBtn: "← Kembali",
+        adRunning: "Sedang berjalan...",
+        adDone: "Selesai! Siap dilanjutkan",
+        adSessionTitle: "Status Sesi",
+        adClickBadge: "VIDEO IKLAN SIKLUS 100 TAP",
+        adClickHeadline: (bonus) => `TONTON VIDEO (+${bonus} POIN) & RESET 0/100`,
+        adClickDesc: (bonus) => `Setelah video selesai, Anda mendapat +${bonus} poin dan penghitung tap kembali ke 0.`,
+        adClickFinish: (bonus) => `Selesai (+${bonus} Poin) & Ulang Tap`,
+        adBoxBadge: "IKLAN BUKA BOX HADIAH",
+        adBoxHeadline: (pts) => `TONTON IKLAN UNTUK BUKA BOX (+${pts} POIN)`,
+        adBoxDesc: (pts) => `Tunggu hingga timer dan bar progres selesai untuk membuka box dan menerima +${pts} poin.`,
+        adBoxFinish: (pts) => `Selesai & Buka Box (+${pts} Poin)`,
+        adDailyBadge: "CHECK-IN HARIAN",
+        adDailyHeadline: (d, pts) => `CHECK-IN HARI ${d} (+${pts} POIN)`,
+        adDailyDesc: "Tunggu hingga timer dan bar progres selesai untuk mengklaim hadiah check-in hari ini.",
+        adDailyFinish: (pts) => `Selesai & Klaim +${pts} Poin`,
+        shareText: "Main Daily Reward Game di Telegram dan kumpulkan poin bareng!"
+      },
+      en: {
+        locale: "en-US",
+        langLabel: "🌐 Language",
+        playerLabel: "Player",
+        pointsPrefix: "Points",
+        navGame: "Game",
+        navDaily: "Daily",
+        navInvite: "Invite",
+        navLb: "Ranks",
+        navWallet: "Wallet",
+        cycleTapLabel: "Tap Cycle",
+        totalTapLabel: "Total Taps",
+        cycleBarLabel: "Progress to Video Ad",
+        cycleRemain: (n) => `${n} taps left`,
+        cycleAdRequired: "Watch video ad required!",
+        tapCoinMain: "TAP",
+        tapCoinSub: (pts) => `+${pts} Pts`,
+        arenaHint: (pts, bonus) => `Tap the center button • Every 100 taps watch ad (+${bonus} Pts)`,
+        lockTitle: "100 Taps Reached!",
+        lockDesc: (bonus) => `Watch a video ad to claim <strong>+${bonus} Points</strong>, reset the tap cycle back to 0/100, and keep tapping.`,
+        openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
+        dailyTitle: "Daily Check-In (7 Days)",
+        dailyDesc: "Complete daily check-in sessions to collect streak points every day.",
+        dayLabel: (d) => `Day ${d}`,
+        claimDailyBtn: (d, pts) => `Day ${d} Check-In (+${pts} Pts)`,
+        availableIn: (dur) => `Available in ${dur}`,
+        dailyNotReady: "Daily check-in is not available yet.",
+        dailyClosedMsg: "Check-in closed before completion. Points were not added.",
+        dailySuccessMsg: (d, pts) => `Day ${d} check-in completed! +${pts} points added.`,
+        boxTitle: "Open Gift Box",
+        boxDesc: (pts) => `Watch an ad first to open the box and get <strong>+${pts} Points</strong>.`,
+        boxRewardTag: (pts) => `REWARD: +${pts} PTS`,
+        boxSubReady: (pts) => `Watch the ad until finished to open the box (+${pts} Pts)`,
+        boxSubWait: (dur) => `Next box available in ${dur}`,
+        openBoxBtn: (pts) => `Watch Ad & Open Box (+${pts} Pts)`,
+        boxWaitBtn: (dur) => `Box Available in ${dur}`,
+        boxNotReady: "Box is still on cooldown.",
+        boxClosedMsg: "Ad closed before completion. Box did not open.",
+        boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
+        inviteTitle: "Invite Friends",
+        inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
+        shareInviteBtn: "Share Invite Link",
+        copyInviteBtn: "Copy Link",
+        shareOpening: "Opening Telegram share menu...",
+        linkCopied: "Invite link copied to clipboard.",
+        copyManual: "Copy the link manually from the box above.",
+        refBanner: (pct) => `Referral Commission: <strong>${pct}% of point earnings</strong> from friends who join via your link.`,
+        refIdLabel: "Your Code / ID",
+        refCountLabel: "Detected Invites",
+        lbTabAds: "🎬 Ad Watchers",
+        lbTabInvite: "👥 Top Inviters",
+        lbAdsTitle: "Ad Watchers Leaderboard",
+        lbAdsDesc: "Player rankings based on completed ads/videos.",
+        lbInviteTitle: "Invite Leaderboard",
+        lbInviteDesc: "Player rankings based on invited friends.",
+        lbAdsUnit: "Ads",
+        lbInviteUnit: "Friends",
+        lbAdsTag: "Ad Watcher",
+        lbInviteTag: "Inviter",
+        lbMeTag: "You",
+        walletTitle: "TON Wallet Address",
+        walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
+        savedWalletLabel: "Saved Wallet Address",
+        walletNotSet: "Not pasted yet",
+        pasteWalletLabel: "Paste TON Wallet Address",
+        walletPlaceholder: "Paste wallet address (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Save Wallet Address",
+        clearWalletBtn: "Clear",
+        walletEmptyErr: "Please paste a TON wallet address first.",
+        walletInvalidErr: "Invalid TON wallet address format (use EQ..., UQ..., or 0:...).",
+        walletSavedMsg: "TON wallet address saved!",
+        walletClearedMsg: "Wallet address cleared.",
+        convertTitle: (minUsd) => `Convert Points & Request WD ($${minUsd.toFixed(2)} Min)`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
+        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${Math.round(minUsd)})...`,
+        maxBtn: "MAX",
+        previewUsdLabel: "USD Value",
+        previewTonLabel: "Est. TON",
+        submitWdBtn: "Convert & Request WD to TON Wallet",
+        wdHistoryTitle: "Withdrawal History (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points ($${minUsd.toFixed(2)}) and submit to your TON wallet.`,
+        wdPendingStatus: "Pending",
+        wdDestPrefix: "To",
+        copyWdBtn: "Copy WD Details",
+        wdCopiedMsg: "WD details copied to clipboard.",
+        wdCopyErrMsg: "Auto-copy failed. Copy manually from history.",
+        wdNeedWalletErr: "Paste and save your TON wallet address before requesting WD.",
+        wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Insufficient point balance.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded for your wallet!`,
+        adBackBtn: "← Back",
+        adRunning: "In progress...",
+        adDone: "Completed! Ready to continue",
+        adSessionTitle: "Session Status",
+        adClickBadge: "100-TAP CYCLE VIDEO AD",
+        adClickHeadline: (bonus) => `WATCH VIDEO (+${bonus} PTS) & RESET 0/100`,
+        adClickDesc: (bonus) => `Once the video finishes, you earn +${bonus} points and the tap counter resets to 0.`,
+        adClickFinish: (bonus) => `Finish (+${bonus} Pts) & Reset Taps`,
+        adBoxBadge: "GIFT BOX AD",
+        adBoxHeadline: (pts) => `WATCH AD TO OPEN BOX (+${pts} PTS)`,
+        adBoxDesc: (pts) => `Wait until the timer and progress bar finish to open the box and claim +${pts} points.`,
+        adBoxFinish: (pts) => `Finish & Open Box (+${pts} Pts)`,
+        adDailyBadge: "DAILY CHECK-IN",
+        adDailyHeadline: (d, pts) => `DAY ${d} CHECK-IN (+${pts} PTS)`,
+        adDailyDesc: "Wait until the timer and progress bar finish to claim today's check-in reward.",
+        adDailyFinish: (pts) => `Finish & Claim +${pts} Pts`,
+        shareText: "Play Daily Reward Game on Telegram and earn points together!"
+      },
+      ru: {
+        locale: "ru-RU",
+        langLabel: "🌐 Язык",
+        playerLabel: "Игрок",
+        pointsPrefix: "Очки",
+        navGame: "Игра",
+        navDaily: "Ежедневно",
+        navInvite: "Друзья",
+        navLb: "Топ",
+        navWallet: "Кошелёк",
+        cycleTapLabel: "Цикл тапов",
+        totalTapLabel: "Всего тапов",
+        cycleBarLabel: "Прогресс до видеорекламы",
+        cycleRemain: (n) => `Осталось ${n} тапов`,
+        cycleAdRequired: "Нужно посмотреть видео!",
+        tapCoinMain: "ТАП",
+        tapCoinSub: (pts) => `+${pts} Очк.`,
+        arenaHint: (pts, bonus) => `Тапайте по центру • Каждые 100 тапов видео (+${bonus} очк.)`,
+        lockTitle: "100 тапов достигнуто!",
+        lockDesc: (bonus) => `Посмотрите видеорекламу, чтобы получить <strong>+${bonus} очков</strong>, сбросить цикл на 0/100 и продолжить.`,
+        openClickAdBtn: (bonus) => `Смотреть видео (+${bonus} очк.) и сбросить на 0`,
+        dailyTitle: "Ежедневный вход (7 дней)",
+        dailyDesc: "Заходите каждый день и получайте бонусные очки за серию входов.",
+        dayLabel: (d) => `День ${d}`,
+        claimDailyBtn: (d, pts) => `Вход — День ${d} (+${pts} очк.)`,
+        availableIn: (dur) => `Доступно через ${dur}`,
+        dailyNotReady: "Ежедневный бонус пока недоступен.",
+        dailyClosedMsg: "Просмотр закрыт до завершения. Очки не начислены.",
+        dailySuccessMsg: (d, pts) => `День ${d} засчитан! Начислено +${pts} очков.`,
+        boxTitle: "Открыть бокс",
+        boxDesc: (pts) => `Посмотрите рекламу, чтобы открыть бокс и получить <strong>+${pts} очков</strong>.`,
+        boxRewardTag: (pts) => `НАГРАДА: +${pts} ОЧК.`,
+        boxSubReady: (pts) => `Досмотрите рекламу до конца, чтобы открыть бокс (+${pts} очк.)`,
+        boxSubWait: (dur) => `Следующий бокс через ${dur}`,
+        openBoxBtn: (pts) => `Смотреть рекламу и открыть (+${pts} очк.)`,
+        boxWaitBtn: (dur) => `Бокс откроется через ${dur}`,
+        boxNotReady: "Бокс ещё на перезарядке.",
+        boxClosedMsg: "Реклама закрыта раньше времени. Бокс не открыт.",
+        boxSuccessMsg: (pts) => `Бокс открыт! Начислено +${pts} очков.`,
+        inviteTitle: "Пригласить друзей",
+        inviteDesc: (pct) => `Поделитесь ссылкой Telegram с друзьями, чтобы получать <strong>${pct}% бонусных очков</strong> от их активности.`,
+        shareInviteBtn: "Поделиться ссылкой",
+        copyInviteBtn: "Копировать ссылку",
+        shareOpening: "Открытие меню отправки Telegram...",
+        linkCopied: "Ссылка скопирована в буфер обмена.",
+        copyManual: "Скопируйте ссылку вручную из поля выше.",
+        refBanner: (pct) => `Реферальный бонус: <strong>${pct}% от заработанных очков</strong> друзей по вашей ссылке.`,
+        refIdLabel: "Ваш код / ID",
+        refCountLabel: "Приглашено друзей",
+        lbTabAds: "🎬 Просмотры",
+        lbTabInvite: "👥 Приглашения",
+        lbAdsTitle: "Топ по просмотру рекламы",
+        lbAdsDesc: "Рейтинг игроков по количеству просмотренных видео/рекламы.",
+        lbInviteTitle: "Топ по приглашениям",
+        lbInviteDesc: "Рейтинг игроков по числу приглашённых друзей.",
+        lbAdsUnit: "Реклам",
+        lbInviteUnit: "Друзей",
+        lbAdsTag: "Зритель",
+        lbInviteTag: "Пригласивший",
+        lbMeTag: "Вы",
+        walletTitle: "Адрес кошелька TON",
+        walletDesc: "Вставьте адрес кошелька TON для вывода средств (например, Tonkeeper или Кошелёк Telegram).",
+        savedWalletLabel: "Сохранённый адрес кошелька",
+        walletNotSet: "Не указан",
+        pasteWalletLabel: "Вставьте адрес кошелька TON",
+        walletPlaceholder: "Вставьте адрес (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Сохранить адрес",
+        clearWalletBtn: "Удалить",
+        walletEmptyErr: "Сначала вставьте адрес кошелька TON.",
+        walletInvalidErr: "Неверный формат адреса TON (используйте EQ..., UQ... или 0:...).",
+        walletSavedMsg: "Адрес кошелька TON сохранён!",
+        walletClearedMsg: "Адрес кошелька удалён.",
+        convertTitle: (minUsd) => `Обмен очков и вывод (Мин. $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Курс: ${ptsRate} очк. = $${usdRate.toFixed(2)} USD (TON) • Мин. вывод $${minUsd.toFixed(2)}`,
+        wdInputPlaceholder: (minPts, minUsd) => `Мин. ${minPts} очк. ($${Math.round(minUsd)})...`,
+        maxBtn: "МАКС",
+        previewUsdLabel: "Сумма в USD",
+        previewTonLabel: "Примерно TON",
+        submitWdBtn: "Обменять и запросить вывод на TON",
+        wdHistoryTitle: "История выводов",
+        wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков ($${minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
+        wdPendingStatus: "В обработке",
+        wdDestPrefix: "Кошелёк",
+        copyWdBtn: "Копировать заявку",
+        wdCopiedMsg: "Данные заявки скопированы в буфер обмена.",
+        wdCopyErrMsg: "Не удалось скопировать автоматически. Скопируйте вручную.",
+        wdNeedWalletErr: "Сначала укажите и сохраните адрес кошелька TON.",
+        wdMinErr: (minPts, minUsd) => `Минимальный вывод — ${minPts} очков ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Недостаточно очков на балансе.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Заявка на вывод ${ptsStr} очков ($${usdStr} / ${tonStr} TON) добавлена в историю!`,
+        adBackBtn: "← Назад",
+        adRunning: "Идёт просмотр...",
+        adDone: "Готово! Можно продолжать",
+        adSessionTitle: "Статус просмотра",
+        adClickBadge: "ВИДЕО ЗА 100 ТАПОВ",
+        adClickHeadline: (bonus) => `СМОТРИТЕ ВИДЕО (+${bonus} ОЧК.) И СБРОС 0/100`,
+        adClickDesc: (bonus) => `После завершения видео вы получите +${bonus} очков, а счётчик тапов сбросится на 0.`,
+        adClickFinish: (bonus) => `Завершить (+${bonus} очк.) и сбросить`,
+        adBoxBadge: "РЕКЛАМА ЗА БОКС",
+        adBoxHeadline: (pts) => `СМОТРИТЕ РЕКЛАМУ ДЛЯ БОКСА (+${pts} ОЧК.)`,
+        adBoxDesc: (pts) => `Дождитесь окончания таймера и шкалы прогресса, чтобы открыть бокс и получить +${pts} очков.`,
+        adBoxFinish: (pts) => `Завершить и открыть бокс (+${pts} очк.)`,
+        adDailyBadge: "ЕЖЕДНЕВНЫЙ ВХОД",
+        adDailyHeadline: (d, pts) => `ВХОД — ДЕНЬ ${d} (+${pts} ОЧК.)`,
+        adDailyDesc: "Дождитесь окончания таймера и шкалы прогресса, чтобы забрать награду за вход.",
+        adDailyFinish: (pts) => `Завершить и забрать +${pts} очк.`,
+        shareText: "Играй в Daily Reward Game в Telegram и зарабатывай очки вместе!"
+      }
+    };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -1258,6 +1622,20 @@
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     const playerName = "daily-reward-game";
     const playerId = tgUser && tgUser.id ? String(tgUser.id) : "guest";
+
+    function detectInitialLang() {
+      const savedLang = localStorage.getItem("daily_reward_game_lang");
+      if (savedLang && I18N[savedLang]) return savedLang;
+      const tgLang = (tgUser && tgUser.language_code ? tgUser.language_code : navigator.language || "id").toLowerCase();
+      if (tgLang.startsWith("ru")) return "ru";
+      if (tgLang.startsWith("en")) return "en";
+      return "id";
+    }
+
+    let currentLang = detectInitialLang();
+    function t() {
+      return I18N[currentLang] || I18N.id;
+    }
 
     const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
     const defaultState = {
@@ -1317,32 +1695,53 @@
     }
 
     // Elemen UI
+    const langLabelEl = document.getElementById("langLabel");
+    const langBtns = document.querySelectorAll(".lang-btn");
     const avatarInitialEl = document.getElementById("avatarInitial");
+    const playerLabelEl = document.getElementById("playerLabel");
     const playerNameEl = document.getElementById("playerName");
     const totalPointsBadgeEl = document.getElementById("totalPointsBadge");
+
+    const cycleTapLabelEl = document.getElementById("cycleTapLabel");
+    const totalTapLabelEl = document.getElementById("totalTapLabel");
+    const cycleBarLabelEl = document.getElementById("cycleBarLabel");
     const cycleCountValueEl = document.getElementById("cycleCountValue");
     const totalClicksValueEl = document.getElementById("totalClicksValue");
     const cycleRemainTextEl = document.getElementById("cycleRemainText");
     const cycleFillEl = document.getElementById("cycleFill");
     const arenaEl = document.getElementById("arena");
     const targetEl = document.getElementById("target");
+    const tapCoinMainLabelEl = document.getElementById("tapCoinMainLabel");
+    const tapCoinSubLabelEl = document.getElementById("tapCoinSubLabel");
+    const arenaHintTextEl = document.getElementById("arenaHintText");
     const arenaLockOverlayEl = document.getElementById("arenaLockOverlay");
+    const lockTitleTextEl = document.getElementById("lockTitleText");
+    const lockDescTextEl = document.getElementById("lockDescText");
     const openClickAdBtn = document.getElementById("openClickAdBtn");
 
+    const dailyTitleTextEl = document.getElementById("dailyTitleText");
+    const dailyDescTextEl = document.getElementById("dailyDescText");
     const streakGridEl = document.getElementById("streakGrid");
     const claimDailyBtn = document.getElementById("claimDailyBtn");
     const dailyStatusEl = document.getElementById("dailyStatus");
 
+    const boxTitleTextEl = document.getElementById("boxTitleText");
+    const boxDescTextEl = document.getElementById("boxDescText");
     const boxVisualIconEl = document.getElementById("boxVisualIcon");
+    const boxRewardTagEl = document.getElementById("boxRewardTag");
     const boxSubTextEl = document.getElementById("boxSubText");
     const openBoxBtn = document.getElementById("openBoxBtn");
     const boxStatusEl = document.getElementById("boxStatus");
 
+    const inviteTitleTextEl = document.getElementById("inviteTitleText");
+    const inviteDescTextEl = document.getElementById("inviteDescText");
     const inviteLinkBoxEl = document.getElementById("inviteLinkBox");
     const shareInviteBtn = document.getElementById("shareInviteBtn");
     const copyInviteBtn = document.getElementById("copyInviteBtn");
     const inviteStatusEl = document.getElementById("inviteStatus");
     const refCommissionBannerEl = document.getElementById("refCommissionBanner");
+    const refIdLabelEl = document.getElementById("refIdLabel");
+    const refCountLabelEl = document.getElementById("refCountLabel");
     const refIdTextEl = document.getElementById("refIdText");
     const refCountTextEl = document.getElementById("refCountText");
 
@@ -1352,18 +1751,27 @@
     const lbTabInviteBtn = document.getElementById("lbTabInviteBtn");
     const leaderboardListEl = document.getElementById("leaderboardList");
 
+    const walletTitleTextEl = document.getElementById("walletTitleText");
+    const walletDescTextEl = document.getElementById("walletDescText");
+    const savedWalletLabelEl = document.getElementById("savedWalletLabel");
     const walletAddressTextEl = document.getElementById("walletAddressText");
+    const pasteWalletLabelEl = document.getElementById("pasteWalletLabel");
     const walletPasteInputEl = document.getElementById("walletPasteInput");
     const saveWalletBtn = document.getElementById("saveWalletBtn");
     const clearWalletBtn = document.getElementById("clearWalletBtn");
     const walletStatusMsgEl = document.getElementById("walletStatusMsg");
 
+    const convertTitleTextEl = document.getElementById("convertTitleText");
+    const rateInfoPillEl = document.getElementById("rateInfoPill");
     const wdPointsInputEl = document.getElementById("wdPointsInput");
     const maxPointsBtn = document.getElementById("maxPointsBtn");
+    const previewUsdLabelEl = document.getElementById("previewUsdLabel");
+    const previewTonLabelEl = document.getElementById("previewTonLabel");
     const previewUsdValueEl = document.getElementById("previewUsdValue");
     const previewTonValueEl = document.getElementById("previewTonValue");
     const submitWdBtn = document.getElementById("submitWdBtn");
     const wdStatusMsgEl = document.getElementById("wdStatusMsg");
+    const wdHistoryTitleTextEl = document.getElementById("wdHistoryTitleText");
     const wdHistoryListEl = document.getElementById("wdHistoryList");
 
     const adScreenEl = document.getElementById("adScreen");
@@ -1372,6 +1780,7 @@
     const adBadgeTextEl = document.getElementById("adBadgeText");
     const adHeadlineTextEl = document.getElementById("adHeadlineText");
     const adDescTextEl = document.getElementById("adDescText");
+    const adSessionStatusTitleEl = document.getElementById("adSessionStatusTitle");
     const adStatusLabelEl = document.getElementById("adStatusLabel");
     const adProgressFillEl = document.getElementById("adProgressFill");
     const adProgressLabelEl = document.getElementById("adProgressLabel");
@@ -1386,7 +1795,6 @@
     playerNameEl.textContent = playerName;
     avatarInitialEl.textContent = (playerName.trim()[0] || "D").toUpperCase();
     refIdTextEl.textContent = playerId;
-    refCommissionBannerEl.innerHTML = `Komisi Undang Teman: <strong>${Math.round(REF_COMMISSION_RATE * 100)}% dari pendapatan poin</strong> teman yang bergabung lewat link Anda.`;
 
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     inviteLinkBoxEl.textContent = inviteUrl;
@@ -1397,9 +1805,13 @@
     let adCompleted = false;
     let currentAdPurpose = null; // "daily" | "click_cycle" | "open_box"
 
+    function formatInt(num) {
+      return Number(num || 0).toLocaleString(t().locale);
+    }
+
     function formatPoints(pts) {
       const clean = roundPts(pts);
-      return clean.toLocaleString("id-ID", {
+      return clean.toLocaleString(t().locale, {
         minimumFractionDigits: clean % 1 === 0 ? 0 : 1,
         maximumFractionDigits: 1
       });
@@ -1417,6 +1829,12 @@
       const hours = Math.floor(totalSec / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
+      if (currentLang === "en") {
+        return `${String(hours).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+      }
+      if (currentLang === "ru") {
+        return `${String(hours).padStart(2, "0")}ч ${String(mins).padStart(2, "0")}м ${String(secs).padStart(2, "0")}с`;
+      }
       return `${String(hours).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
     }
 
@@ -1444,9 +1862,75 @@
       previewTonValueEl.textContent = `${tonVal.toFixed(4)} TON`;
     }
 
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = currentLang;
+
+      langLabelEl.textContent = tr.langLabel;
+      langBtns.forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-lang") === currentLang);
+      });
+
+      playerLabelEl.textContent = tr.playerLabel;
+      document.querySelectorAll(".nav-label").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key && tr[key]) el.textContent = tr[key];
+      });
+
+      cycleTapLabelEl.textContent = tr.cycleTapLabel;
+      totalTapLabelEl.textContent = tr.totalTapLabel;
+      cycleBarLabelEl.textContent = tr.cycleBarLabel;
+      tapCoinMainLabelEl.textContent = tr.tapCoinMain;
+      tapCoinSubLabelEl.textContent = tr.tapCoinSub(formatPoints(POINTS_PER_CLICK));
+      arenaHintTextEl.textContent = tr.arenaHint(formatPoints(POINTS_PER_CLICK), CLICK_CYCLE_AD_BONUS);
+      lockTitleTextEl.textContent = tr.lockTitle;
+      lockDescTextEl.innerHTML = tr.lockDesc(CLICK_CYCLE_AD_BONUS);
+      openClickAdBtn.textContent = tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
+
+      dailyTitleTextEl.textContent = tr.dailyTitle;
+      dailyDescTextEl.textContent = tr.dailyDesc;
+      boxTitleTextEl.textContent = tr.boxTitle;
+      boxDescTextEl.innerHTML = tr.boxDesc(BOX_REWARD_POINTS);
+      boxRewardTagEl.textContent = tr.boxRewardTag(BOX_REWARD_POINTS);
+
+      const pctRef = Math.round(REF_COMMISSION_RATE * 100);
+      inviteTitleTextEl.textContent = tr.inviteTitle;
+      inviteDescTextEl.innerHTML = tr.inviteDesc(pctRef);
+      shareInviteBtn.textContent = tr.shareInviteBtn;
+      copyInviteBtn.textContent = tr.copyInviteBtn;
+      refCommissionBannerEl.innerHTML = tr.refBanner(pctRef);
+      refIdLabelEl.textContent = tr.refIdLabel;
+      refCountLabelEl.textContent = tr.refCountLabel;
+
+      lbTabAdsBtn.textContent = tr.lbTabAds;
+      lbTabInviteBtn.textContent = tr.lbTabInvite;
+
+      walletTitleTextEl.textContent = tr.walletTitle;
+      walletDescTextEl.textContent = tr.walletDesc;
+      savedWalletLabelEl.textContent = tr.savedWalletLabel;
+      pasteWalletLabelEl.textContent = tr.pasteWalletLabel;
+      walletPasteInputEl.placeholder = tr.walletPlaceholder;
+      saveWalletBtn.textContent = tr.saveWalletBtn;
+      clearWalletBtn.textContent = tr.clearWalletBtn;
+
+      convertTitleTextEl.textContent = tr.convertTitle(MIN_WD_USD);
+      rateInfoPillEl.textContent = tr.ratePill(formatInt(POINTS_PER_USD), 1.00, MIN_WD_USD);
+      wdPointsInputEl.placeholder = tr.wdInputPlaceholder(formatInt(MIN_WD_POINTS), MIN_WD_USD);
+      maxPointsBtn.textContent = tr.maxBtn;
+      previewUsdLabelEl.textContent = tr.previewUsdLabel;
+      previewTonLabelEl.textContent = tr.previewTonLabel;
+      submitWdBtn.textContent = tr.submitWdBtn;
+      wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
+
+      adBackBtn.textContent = tr.adBackBtn;
+      adSessionStatusTitleEl.textContent = tr.adSessionTitle;
+      adStatusLabelEl.textContent = adCompleted ? tr.adDone : tr.adRunning;
+    }
+
     function renderWdHistory() {
+      const tr = t();
       if (!state.wdHistory.length) {
-        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">Belum ada pengajuan WD. Kumpulkan minimal ${MIN_WD_POINTS.toLocaleString("id-ID")} poin ($${MIN_WD_USD.toFixed(2)}) lalu ajukan ke wallet TON Anda.</div>`;
+        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">${tr.wdEmptyHistory(formatInt(MIN_WD_POINTS), MIN_WD_USD)}</div>`;
         return;
       }
 
@@ -1460,11 +1944,11 @@
           return `
             <div class="wd-item">
               <div class="wd-item-top">
-                <strong>${item.points.toLocaleString("id-ID")} Poin → ${usdLabel}${item.tonAmount} TON</strong>
-                <span class="wd-badge">${item.status}</span>
+                <strong>${formatInt(item.points)} ${tr.pointsPrefix} → ${usdLabel}${item.tonAmount} TON</strong>
+                <span class="wd-badge">${tr.wdPendingStatus}</span>
               </div>
-              <div class="wd-addr-short">Tujuan: ${shortAddr} • ${item.dateText}</div>
-              <button class="btn-mini copy-wd-btn" data-wd-index="${idx}" type="button">Salin Detail WD</button>
+              <div class="wd-addr-short">${tr.wdDestPrefix}: ${shortAddr} • ${item.dateText}</div>
+              <button class="btn-mini copy-wd-btn" data-wd-index="${idx}" type="button">${tr.copyWdBtn}</button>
             </div>
           `;
         })
@@ -1477,14 +1961,14 @@
           if (!rec) return;
           const destText = rec.address || rec.destination || "-";
           const usdPart = rec.usdAmount ? ` ($${rec.usdAmount} USD)` : "";
-          const summary = `WD Daily Reward Game | Pemain: ${playerName} (${playerId}) | Poin: ${rec.points} | Jumlah: ${rec.tonAmount} TON${usdPart} | Wallet: ${destText} | Waktu: ${rec.dateText}`;
+          const summary = `WD Daily Reward Game | ${tr.playerLabel}: ${playerName} (${playerId}) | ${tr.pointsPrefix}: ${rec.points} | TON: ${rec.tonAmount}${usdPart} | ${tr.walletTitle}: ${destText} | ${rec.dateText}`;
           try {
             await navigator.clipboard.writeText(summary);
             wdStatusMsgEl.classList.remove("err");
-            wdStatusMsgEl.textContent = "Detail WD berhasil disalin ke clipboard.";
+            wdStatusMsgEl.textContent = tr.wdCopiedMsg;
           } catch (e) {
             wdStatusMsgEl.classList.add("err");
-            wdStatusMsgEl.textContent = "Gagal menyalin otomatis. Salin manual dari riwayat.";
+            wdStatusMsgEl.textContent = tr.wdCopyErrMsg;
           }
         });
       });
@@ -1496,6 +1980,7 @@
     }
 
     function renderStreakGrid() {
+      const tr = t();
       const canClaimNow = COOLDOWN_MS - (Date.now() - state.lastClaimAt) <= 0;
       const activeIdx = state.streakIndex % DAILY_REWARDS.length;
 
@@ -1505,7 +1990,7 @@
         const cls = isDone ? "done" : isNext ? "next" : "";
         return `
           <div class="streak-day ${cls}">
-            <small>Hari ${idx + 1}</small>
+            <small>${tr.dayLabel(idx + 1)}</small>
             <strong>+${pts}</strong>
           </div>
         `;
@@ -1513,17 +1998,18 @@
     }
 
     function renderBoxUI() {
+      const tr = t();
       const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
       if (boxRemaining > 0) {
         boxVisualIconEl.textContent = "📦";
-        boxSubTextEl.textContent = `Box berikutnya tersedia dalam ${formatDuration(boxRemaining)}`;
+        boxSubTextEl.textContent = tr.boxSubWait(formatDuration(boxRemaining));
         openBoxBtn.disabled = true;
-        openBoxBtn.textContent = `Box Tersedia dalam ${formatDuration(boxRemaining)}`;
+        openBoxBtn.textContent = tr.boxWaitBtn(formatDuration(boxRemaining));
       } else {
         boxVisualIconEl.textContent = "🎁";
-        boxSubTextEl.textContent = `Tonton iklan hingga selesai untuk membuka box (+${BOX_REWARD_POINTS} Poin)`;
+        boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
         openBoxBtn.disabled = false;
-        openBoxBtn.textContent = `Tonton Iklan & Buka Box (+${BOX_REWARD_POINTS} Poin)`;
+        openBoxBtn.textContent = tr.openBoxBtn(BOX_REWARD_POINTS);
       }
     }
 
@@ -1541,28 +2027,29 @@
     }
 
     function renderLeaderboard() {
+      const tr = t();
       const isAdsMode = activeLbMode === "ads";
 
       lbTabAdsBtn.classList.toggle("active", isAdsMode);
       lbTabInviteBtn.classList.toggle("active", !isAdsMode);
 
       if (isAdsMode) {
-        lbTitleEl.textContent = "Papan Peringkat Menonton Iklan";
-        lbDescEl.textContent = "Urutan pemain berdasarkan jumlah iklan/video yang diselesaikan.";
+        lbTitleEl.textContent = tr.lbAdsTitle;
+        lbDescEl.textContent = tr.lbAdsDesc;
 
         const rows = [
           ...SAMPLE_ADS_PLAYERS.map((p) => ({
             name: p.name,
             score: p.ads,
-            tag: p.tag,
-            unitLabel: "Iklan",
+            tag: tr.lbAdsTag,
+            unitLabel: tr.lbAdsUnit,
             isMe: false
           })),
           {
             name: playerName,
             score: state.adsWatched,
-            tag: "Anda",
-            unitLabel: "Iklan",
+            tag: tr.lbMeTag,
+            unitLabel: tr.lbAdsUnit,
             isMe: true
           }
         ].sort((a, b) => b.score - a.score);
@@ -1580,28 +2067,28 @@
                     <div class="lb-sub">${row.tag}</div>
                   </div>
                 </div>
-                <div class="lb-pts">${row.score.toLocaleString("id-ID")} ${row.unitLabel}</div>
+                <div class="lb-pts">${formatInt(row.score)} ${row.unitLabel}</div>
               </div>
             `;
           })
           .join("");
       } else {
-        lbTitleEl.textContent = "Papan Peringkat Undang Teman";
-        lbDescEl.textContent = "Urutan pemain berdasarkan jumlah teman yang diundang.";
+        lbTitleEl.textContent = tr.lbInviteTitle;
+        lbDescEl.textContent = tr.lbInviteDesc;
 
         const rows = [
           ...SAMPLE_INVITE_PLAYERS.map((p) => ({
             name: p.name,
             score: p.invites,
-            tag: p.tag,
-            unitLabel: "Teman",
+            tag: tr.lbInviteTag,
+            unitLabel: tr.lbInviteUnit,
             isMe: false
           })),
           {
             name: playerName,
             score: state.invitedCount,
-            tag: "Anda",
-            unitLabel: "Teman",
+            tag: tr.lbMeTag,
+            unitLabel: tr.lbInviteUnit,
             isMe: true
           }
         ].sort((a, b) => b.score - a.score);
@@ -1619,7 +2106,7 @@
                     <div class="lb-sub">${row.tag}</div>
                   </div>
                 </div>
-                <div class="lb-pts">${row.score.toLocaleString("id-ID")} ${row.unitLabel}</div>
+                <div class="lb-pts">${formatInt(row.score)} ${row.unitLabel}</div>
               </div>
             `;
           })
@@ -1628,27 +2115,31 @@
     }
 
     function renderWalletUI() {
+      const tr = t();
       if (state.walletAddress) {
         walletAddressTextEl.textContent = state.walletAddress;
         if (!walletPasteInputEl.value) {
           walletPasteInputEl.value = state.walletAddress;
         }
       } else {
-        walletAddressTextEl.textContent = "Belum ditempelkan";
+        walletAddressTextEl.textContent = tr.walletNotSet;
       }
       updateConvertPreview();
       renderWdHistory();
     }
 
     function renderAll() {
-      totalPointsBadgeEl.textContent = `Poin: ${formatPoints(state.points)}`;
+      const tr = t();
+      applyStaticTranslations();
+
+      totalPointsBadgeEl.textContent = `${tr.pointsPrefix}: ${formatPoints(state.points)}`;
       cycleCountValueEl.textContent = `${state.cycleClicks} / ${CLICKS_PER_AD_CYCLE}`;
-      totalClicksValueEl.textContent = state.totalClicks.toLocaleString("id-ID");
+      totalClicksValueEl.textContent = formatInt(state.totalClicks);
 
       const remain = Math.max(0, CLICKS_PER_AD_CYCLE - state.cycleClicks);
       cycleRemainTextEl.textContent = state.adRequiredForClicks
-        ? "Wajib tonton video iklan!"
-        : `Sisa ${remain} tap`;
+        ? tr.cycleAdRequired
+        : tr.cycleRemain(remain);
       cycleFillEl.style.width = `${Math.min(100, (state.cycleClicks / CLICKS_PER_AD_CYCLE) * 100)}%`;
 
       if (state.adRequiredForClicks) {
@@ -1657,16 +2148,16 @@
         arenaLockOverlayEl.classList.remove("open");
       }
 
-      refCountTextEl.textContent = state.invitedCount;
+      refCountTextEl.textContent = formatInt(state.invitedCount);
 
       const currentReward = getCurrentDayReward();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
       if (remaining > 0) {
         claimDailyBtn.disabled = true;
-        claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
+        claimDailyBtn.textContent = tr.availableIn(formatDuration(remaining));
       } else {
         claimDailyBtn.disabled = false;
-        claimDailyBtn.textContent = `Check-In Hari ${currentReward.dayNumber} (+${currentReward.amount} Poin)`;
+        claimDailyBtn.textContent = tr.claimDailyBtn(currentReward.dayNumber, currentReward.amount);
       }
 
       renderStreakGrid();
@@ -1698,6 +2189,7 @@
     }
 
     function stepAdProgress(now) {
+      const tr = t();
       const elapsed = now - adStartTime;
       const ratio = Math.min(1, elapsed / AD_DURATION_MS);
       const remainingSec = Math.max(0, (AD_DURATION_MS - elapsed) / 1000);
@@ -1705,7 +2197,7 @@
 
       if (ratio >= 1) {
         adCompleted = true;
-        adStatusLabelEl.textContent = "Selesai! Siap dilanjutkan";
+        adStatusLabelEl.textContent = tr.adDone;
         finishAdClaimBtn.disabled = false;
         adRafId = null;
         return;
@@ -1715,27 +2207,28 @@
     }
 
     function openAdSession(purpose) {
+      const tr = t();
       currentAdPurpose = purpose;
       adCompleted = false;
       finishAdClaimBtn.disabled = true;
-      adStatusLabelEl.textContent = "Sedang berjalan...";
+      adStatusLabelEl.textContent = tr.adRunning;
 
       if (purpose === "click_cycle") {
-        adBadgeTextEl.textContent = "VIDEO IKLAN SIKLUS 100 TAP";
-        adHeadlineTextEl.textContent = `TONTON VIDEO (+${CLICK_CYCLE_AD_BONUS} POIN) & RESET 0/100`;
-        adDescTextEl.textContent = `Setelah video selesai, Anda mendapat +${CLICK_CYCLE_AD_BONUS} poin dan penghitung tap kembali ke 0.`;
-        finishAdClaimBtn.textContent = `Selesai (+${CLICK_CYCLE_AD_BONUS} Poin) & Ulang Tap`;
+        adBadgeTextEl.textContent = tr.adClickBadge;
+        adHeadlineTextEl.textContent = tr.adClickHeadline(CLICK_CYCLE_AD_BONUS);
+        adDescTextEl.textContent = tr.adClickDesc(CLICK_CYCLE_AD_BONUS);
+        finishAdClaimBtn.textContent = tr.adClickFinish(CLICK_CYCLE_AD_BONUS);
       } else if (purpose === "open_box") {
-        adBadgeTextEl.textContent = "IKLAN BUKA BOX HADIAH";
-        adHeadlineTextEl.textContent = `TONTON IKLAN UNTUK BUKA BOX (+${BOX_REWARD_POINTS} POIN)`;
-        adDescTextEl.textContent = `Tunggu hingga timer dan bar progres selesai untuk membuka box dan menerima +${BOX_REWARD_POINTS} poin.`;
-        finishAdClaimBtn.textContent = `Selesai & Buka Box (+${BOX_REWARD_POINTS} Poin)`;
+        adBadgeTextEl.textContent = tr.adBoxBadge;
+        adHeadlineTextEl.textContent = tr.adBoxHeadline(BOX_REWARD_POINTS);
+        adDescTextEl.textContent = tr.adBoxDesc(BOX_REWARD_POINTS);
+        finishAdClaimBtn.textContent = tr.adBoxFinish(BOX_REWARD_POINTS);
       } else {
         const currentReward = getCurrentDayReward();
-        adBadgeTextEl.textContent = "CHECK-IN HARIAN";
-        adHeadlineTextEl.textContent = `CHECK-IN HARI ${currentReward.dayNumber} (+${currentReward.amount} POIN)`;
-        adDescTextEl.textContent = "Tunggu hingga timer dan bar progres selesai untuk mengklaim hadiah check-in hari ini.";
-        finishAdClaimBtn.textContent = `Selesai & Klaim +${currentReward.amount} Poin`;
+        adBadgeTextEl.textContent = tr.adDailyBadge;
+        adHeadlineTextEl.textContent = tr.adDailyHeadline(currentReward.dayNumber, currentReward.amount);
+        adDescTextEl.textContent = tr.adDailyDesc;
+        finishAdClaimBtn.textContent = tr.adDailyFinish(currentReward.amount);
       }
 
       updateAdVisual(0, AD_DURATION_MS / 1000);
@@ -1745,6 +2238,18 @@
       if (adRafId) cancelAnimationFrame(adRafId);
       adRafId = requestAnimationFrame(stepAdProgress);
     }
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.getAttribute("data-lang");
+        if (!I18N[chosen]) return;
+        currentLang = chosen;
+        try {
+          localStorage.setItem("daily_reward_game_lang", currentLang);
+        } catch (e) {}
+        renderAll();
+      });
+    });
 
     targetEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -1764,7 +2269,8 @@
       const jitterX = (Math.random() - 0.5) * 34;
       const px = e.clientX ? e.clientX - arenaRect.left : (arenaRect.width / 2 + jitterX);
       const py = e.clientY ? e.clientY - arenaRect.top - 10 : (arenaRect.height / 2 - 40);
-      spawnPopText(px, py, `+${POINTS_PER_CLICK.toString().replace(".", ",")}`);
+      const decSep = currentLang === "en" ? "." : ",";
+      spawnPopText(px, py, `+${POINTS_PER_CLICK.toString().replace(".", decSep)}`);
 
       if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
         state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1782,19 +2288,21 @@
     });
 
     claimDailyBtn.addEventListener("click", () => {
+      const tr = t();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
       if (remaining > 0) {
-        dailyStatusEl.textContent = "Check-in harian belum tersedia.";
+        dailyStatusEl.textContent = tr.dailyNotReady;
         return;
       }
       openAdSession("daily");
     });
 
     openBoxBtn.addEventListener("click", () => {
+      const tr = t();
       const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
       if (boxRemaining > 0) {
         boxStatusEl.classList.add("err");
-        boxStatusEl.textContent = "Box masih dalam masa tunggu.";
+        boxStatusEl.textContent = tr.boxNotReady;
         return;
       }
       boxStatusEl.classList.remove("err");
@@ -1802,11 +2310,12 @@
     });
 
     adBackBtn.addEventListener("click", () => {
+      const tr = t();
       if (currentAdPurpose === "daily") {
-        dailyStatusEl.textContent = "Sesi check-in ditutup sebelum selesai. Poin belum masuk.";
+        dailyStatusEl.textContent = tr.dailyClosedMsg;
       } else if (currentAdPurpose === "open_box") {
         boxStatusEl.classList.add("err");
-        boxStatusEl.textContent = "Iklan ditutup sebelum selesai. Box belum terbuka.";
+        boxStatusEl.textContent = tr.boxClosedMsg;
       }
       closeAdScreen();
       renderAll();
@@ -1814,6 +2323,7 @@
 
     finishAdClaimBtn.addEventListener("click", () => {
       if (!adCompleted) return;
+      const tr = t();
 
       if (currentAdPurpose === "click_cycle") {
         state.cycleClicks = 0;
@@ -1832,7 +2342,7 @@
           state.points = roundPts(state.points + BOX_REWARD_POINTS);
           state.adsWatched += 1;
           boxStatusEl.classList.remove("err");
-          boxStatusEl.textContent = `Box berhasil dibuka! +${BOX_REWARD_POINTS} poin masuk.`;
+          boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
         }
         closeAdScreen();
         renderAll();
@@ -1847,7 +2357,7 @@
           state.points = roundPts(state.points + currentReward.amount);
           state.adsWatched += 1;
           state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
-          dailyStatusEl.textContent = `Check-in Hari ${currentReward.dayNumber} selesai! +${currentReward.amount} poin masuk.`;
+          dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount);
         }
         closeAdScreen();
         renderAll();
@@ -1855,11 +2365,11 @@
     });
 
     shareInviteBtn.addEventListener("click", () => {
-      const shareText = `Main Daily Reward Game di Telegram dan kumpulkan poin bareng!`;
-      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(shareText)}`;
+      const tr = t();
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(tr.shareText)}`;
 
       state.invitedCount += 1;
-      inviteStatusEl.textContent = "Membuka menu bagikan Telegram...";
+      inviteStatusEl.textContent = tr.shareOpening;
       renderAll();
 
       if (tg && typeof tg.openTelegramLink === "function") {
@@ -1870,15 +2380,15 @@
     });
 
     copyInviteBtn.addEventListener("click", async () => {
+      const tr = t();
       try {
         await navigator.clipboard.writeText(inviteUrl);
-        inviteStatusEl.textContent = "Link undangan berhasil disalin.";
+        inviteStatusEl.textContent = tr.linkCopied;
       } catch (e) {
-        inviteStatusEl.textContent = "Salin manual link pada kotak di atas.";
+        inviteStatusEl.textContent = tr.copyManual;
       }
     });
 
-    // Switch Papan Peringkat (Menonton Iklan / Undang Teman)
     lbTabAdsBtn.addEventListener("click", () => {
       activeLbMode = "ads";
       renderLeaderboard();
@@ -1889,39 +2399,39 @@
       renderLeaderboard();
     });
 
-    // Simpan / Hapus Alamat Wallet TON
     saveWalletBtn.addEventListener("click", () => {
+      const tr = t();
       walletStatusMsgEl.classList.remove("err");
       const pastedAddr = (walletPasteInputEl.value || "").trim();
 
       if (!pastedAddr) {
         walletStatusMsgEl.classList.add("err");
-        walletStatusMsgEl.textContent = "Tempelkan alamat wallet TON terlebih dahulu.";
+        walletStatusMsgEl.textContent = tr.walletEmptyErr;
         return;
       }
 
       if (!isValidTonAddress(pastedAddr)) {
         walletStatusMsgEl.classList.add("err");
-        walletStatusMsgEl.textContent = "Format alamat wallet TON tidak valid (gunakan EQ..., UQ..., atau 0:...).";
+        walletStatusMsgEl.textContent = tr.walletInvalidErr;
         return;
       }
 
       state.walletAddress = pastedAddr;
-      walletStatusMsgEl.textContent = "Alamat wallet TON berhasil disimpan!";
+      walletStatusMsgEl.textContent = tr.walletSavedMsg;
       renderWalletUI();
       saveState();
     });
 
     clearWalletBtn.addEventListener("click", () => {
+      const tr = t();
       walletStatusMsgEl.classList.remove("err");
       walletPasteInputEl.value = "";
       state.walletAddress = "";
-      walletStatusMsgEl.textContent = "Alamat wallet dihapus.";
+      walletStatusMsgEl.textContent = tr.walletClearedMsg;
       renderWalletUI();
       saveState();
     });
 
-    // Event Convert Poin & Pengajuan WD
     wdPointsInputEl.addEventListener("input", updateConvertPreview);
 
     maxPointsBtn.addEventListener("click", () => {
@@ -1930,30 +2440,31 @@
     });
 
     submitWdBtn.addEventListener("click", () => {
+      const tr = t();
       wdStatusMsgEl.classList.remove("err");
 
       if (!state.walletAddress) {
         wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = "Tempel dan simpan alamat wallet TON terlebih dahulu sebelum WD.";
+        wdStatusMsgEl.textContent = tr.wdNeedWalletErr;
         return;
       }
 
       const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
       if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
         wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = `Minimal penarikan adalah ${MIN_WD_POINTS.toLocaleString("id-ID")} poin ($${MIN_WD_USD.toFixed(2)} USD).`;
+        wdStatusMsgEl.textContent = tr.wdMinErr(formatInt(MIN_WD_POINTS), MIN_WD_USD);
         return;
       }
 
       if (reqPoints > state.points) {
         wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = "Saldo poin Anda tidak mencukupi.";
+        wdStatusMsgEl.textContent = tr.wdLowBalanceErr;
         return;
       }
 
       const usdAmount = pointsToUsd(reqPoints).toFixed(2);
       const tonAmount = pointsToTon(reqPoints).toFixed(4);
-      const nowText = new Date().toLocaleString("id-ID", {
+      const nowText = new Date().toLocaleString(tr.locale, {
         day: "2-digit",
         month: "short",
         hour: "2-digit",
@@ -1966,12 +2477,12 @@
         usdAmount,
         tonAmount,
         address: state.walletAddress,
-        status: "Menunggu Proses",
+        status: "pending",
         dateText: nowText
       });
 
       wdPointsInputEl.value = "";
-      wdStatusMsgEl.textContent = `Pengajuan WD ${reqPoints.toLocaleString("id-ID")} poin ($${usdAmount} / ${tonAmount} TON) dicatat ke alamat wallet Anda!`;
+      wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(reqPoints), usdAmount, tonAmount);
       renderAll();
     });
 
@@ -1997,10 +2508,11 @@
     });
 
     setInterval(() => {
+      const tr = t();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
       if (remaining > 0) {
         claimDailyBtn.disabled = true;
-        claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
+        claimDailyBtn.textContent = tr.availableIn(formatDuration(remaining));
       } else if (claimDailyBtn.disabled) {
         renderAll();
       }
@@ -2009,8 +2521,8 @@
       if (boxRemaining > 0) {
         openBoxBtn.disabled = true;
         boxVisualIconEl.textContent = "📦";
-        boxSubTextEl.textContent = `Box berikutnya tersedia dalam ${formatDuration(boxRemaining)}`;
-        openBoxBtn.textContent = `Box Tersedia dalam ${formatDuration(boxRemaining)}`;
+        boxSubTextEl.textContent = tr.boxSubWait(formatDuration(boxRemaining));
+        openBoxBtn.textContent = tr.boxWaitBtn(formatDuration(boxRemaining));
       } else if (openBoxBtn.disabled) {
         renderBoxUI();
       }
