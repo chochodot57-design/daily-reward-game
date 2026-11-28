@@ -100,7 +100,7 @@
       padding: 7px 13px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13.5px;
       white-space: nowrap;
     }
 
@@ -274,7 +274,7 @@
       position: absolute;
       pointer-events: none;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       color: #fde047;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
       animation: floatUp 0.65s ease-out forwards;
@@ -980,12 +980,12 @@
 
       <div class="arena" id="arena">
         <div class="target" id="target" role="button" aria-label="Target merah"></div>
-        <div class="arena-hint">Setiap 100 klik wajib tonton video lalu ulang dari 0</div>
+        <div class="arena-hint">Setiap 100 klik wajib tonton video (+20 Poin) lalu ulang dari 0</div>
 
         <div id="arenaLockOverlay" class="arena-lock-overlay">
           <h3>100 Klik Tercapai!</h3>
-          <p>Tonton video iklan terlebih dahulu untuk mereset siklus klik kembali ke 0/100 dan lanjut bermain.</p>
-          <button id="openClickAdBtn" class="btn btn-warning" type="button">Tonton Video &amp; Ulang dari 0</button>
+          <p>Tonton video iklan untuk klaim <strong>+20 Poin</strong>, mereset siklus klik kembali ke 0/100, dan lanjut bermain.</p>
+          <button id="openClickAdBtn" class="btn btn-warning" type="button">Tonton Video (+20 Poin) &amp; Ulang dari 0</button>
         </div>
       </div>
     </section>
@@ -1002,13 +1002,13 @@
 
       <div class="card">
         <h2>Buka Box Hadiah</h2>
-        <p>Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+100 Poin</strong>.</p>
+        <p>Tonton iklan terlebih dahulu untuk membuka box dan mendapatkan hadiah <strong>+40 Poin</strong>.</p>
         <div class="box-stage">
           <div class="box-icon" id="boxVisualIcon">🎁</div>
-          <div><span class="box-reward-tag">HADIAH: +100 POIN</span></div>
+          <div><span class="box-reward-tag">HADIAH: +40 POIN</span></div>
           <div class="box-sub" id="boxSubText">Box siap dibuka setelah menonton iklan</div>
         </div>
-        <button id="openBoxBtn" class="btn btn-primary" type="button">Tonton Iklan &amp; Buka Box (+100 Poin)</button>
+        <button id="openBoxBtn" class="btn btn-primary" type="button">Tonton Iklan &amp; Buka Box (+40 Poin)</button>
         <div id="boxStatus" class="status-msg"></div>
       </div>
     </section>
@@ -1055,7 +1055,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: WALLET TON SAJA, CONVERT POIN & WD -->
+    <!-- TAB 5: WALLET TON, CONVERT POIN KE USD/TON & MINIMAL WD $1.00 -->
     <section id="page-wallet" class="page">
       <div class="card">
         <h2>Alamat Wallet TON</h2>
@@ -1083,26 +1083,26 @@
       </div>
 
       <div class="card">
-        <h3>Convert Poin &amp; Ajukan WD</h3>
-        <div class="convert-rate-pill" id="rateInfoPill">Kurs: 10.000 Poin = 0.01 TON / Gram • Min WD 10.000 Poin</div>
+        <h3>Convert Poin &amp; Ajukan WD ($1.00 Min)</h3>
+        <div class="convert-rate-pill" id="rateInfoPill">Kurs: 100.000 Poin = $1.00 USD (TON) • Min WD $1.00</div>
 
         <div class="input-row">
-          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 10.000 poin..." />
+          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 100.000 poin ($1)..." />
           <button id="maxPointsBtn" class="btn-mini" type="button">MAKS</button>
         </div>
 
         <div class="convert-preview">
           <div class="preview-box">
+            <span>Nilai USD</span>
+            <strong id="previewUsdValue">$0.00 USD</strong>
+          </div>
+          <div class="preview-box">
             <span>Estimasi TON</span>
             <strong id="previewTonValue">0.0000 TON</strong>
           </div>
-          <div class="preview-box">
-            <span>Setara Gram</span>
-            <strong id="previewGramValue">0.0000 GRAM</strong>
-          </div>
         </div>
 
-        <button id="submitWdBtn" class="btn btn-success" type="button">Convert &amp; Ajukan WD ke Wallet</button>
+        <button id="submitWdBtn" class="btn btn-success" type="button">Convert &amp; Ajukan WD ke Wallet TON</button>
         <div id="wdStatusMsg" class="status-msg"></div>
       </div>
 
@@ -1177,9 +1177,14 @@
   <script>
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
+
+    // Skema Poin untuk Pembagian 60% Pengelola : 40% Pengguna (Estimasi CPM $1.00 = $0.001/iklan)
+    // 100.000 Poin = $1.00 USD -> 40% dari $0.001 = $0.0004/iklan = 40 Poin/sesi iklan (~2.500 iklan = $1 WD)
     const CLICKS_PER_AD_CYCLE = 100;
-    const DAILY_REWARDS = [50, 75, 100, 125, 150, 200, 300];
-    const BOX_REWARD_POINTS = 100;
+    const POINTS_PER_CLICK = 0.2;       // 100 klik = 20 poin
+    const CLICK_CYCLE_AD_BONUS = 20;    // +20 poin setelah tonton iklan siklus 100 klik (total 40 poin/siklus)
+    const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
+    const BOX_REWARD_POINTS = 40;       // +40 poin per buka box (wajib tonton iklan)
     const BOX_COOLDOWN_MS = 60 * 60 * 1000; // 1 jam
     const AD_DURATION_MS = 6000;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -1187,10 +1192,11 @@
     // Komisi Undang Teman: 10% dari pendapatan poin
     const REF_COMMISSION_RATE = 0.10;
 
-    // Aturan Convert Poin -> TON / Gram & Minimal WD
-    const POINTS_PER_UNIT = 10000; // 10.000 Poin = 0.01 TON / Gram
-    const TON_PER_UNIT = 0.01;
-    const MIN_WD_POINTS = 10000;
+    // Aturan Convert Poin -> USD & Estimasi TON (Minimal WD $1.00 = 100.000 Poin)
+    const POINTS_PER_USD = 100000;      // 100.000 Poin = $1.00 USD
+    const MIN_WD_USD = 1.00;            // Minimal WD $1.00
+    const MIN_WD_POINTS = POINTS_PER_USD * MIN_WD_USD; // 100.000 Poin
+    const TON_PRICE_USD = 5.00;         // Estimasi 1 TON = $5.00 USD ($1.00 = 0.2000 TON)
 
     const SAMPLE_ADS_PLAYERS = [
       { name: "Raka Tapper", ads: 24, tag: "Penonton Iklan" },
@@ -1232,6 +1238,10 @@
       wdHistory: []
     };
 
+    function roundPts(val) {
+      return Math.round((Number(val) + Number.EPSILON) * 10) / 10;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1240,6 +1250,7 @@
         return {
           ...defaultState,
           ...parsed,
+          points: roundPts(parsed.points || 0),
           walletAddress: fallbackTon,
           wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
         };
@@ -1259,7 +1270,7 @@
       : "";
     if (startParam && startParam !== playerId && state.claimedFromRef !== startParam) {
       state.claimedFromRef = startParam;
-      state.points += 25;
+      state.points = roundPts(state.points + 20);
     }
 
     function saveState() {
@@ -1312,8 +1323,8 @@
 
     const wdPointsInputEl = document.getElementById("wdPointsInput");
     const maxPointsBtn = document.getElementById("maxPointsBtn");
+    const previewUsdValueEl = document.getElementById("previewUsdValue");
     const previewTonValueEl = document.getElementById("previewTonValue");
-    const previewGramValueEl = document.getElementById("previewGramValue");
     const submitWdBtn = document.getElementById("submitWdBtn");
     const wdStatusMsgEl = document.getElementById("wdStatusMsg");
     const wdHistoryListEl = document.getElementById("wdHistoryList");
@@ -1349,6 +1360,14 @@
     let adCompleted = false;
     let currentAdPurpose = null; // "daily" | "click_cycle" | "open_box"
 
+    function formatPoints(pts) {
+      const clean = roundPts(pts);
+      return clean.toLocaleString("id-ID", {
+        minimumFractionDigits: clean % 1 === 0 ? 0 : 1,
+        maximumFractionDigits: 1
+      });
+    }
+
     function isValidTonAddress(addr) {
       const clean = String(addr || "").trim();
       const friendlyRegex = /^(EQ|UQ)[A-Za-z0-9_-]{46}$/;
@@ -1371,21 +1390,26 @@
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
+    function pointsToUsd(pts) {
+      return pts / POINTS_PER_USD;
+    }
+
     function pointsToTon(pts) {
-      return (pts / POINTS_PER_UNIT) * TON_PER_UNIT;
+      return pointsToUsd(pts) / TON_PRICE_USD;
     }
 
     function updateConvertPreview() {
       const rawVal = Number(wdPointsInputEl.value || 0);
       const validPts = Number.isFinite(rawVal) && rawVal > 0 ? Math.floor(rawVal) : 0;
+      const usdVal = pointsToUsd(validPts);
       const tonVal = pointsToTon(validPts);
+      previewUsdValueEl.textContent = `$${usdVal.toFixed(2)} USD`;
       previewTonValueEl.textContent = `${tonVal.toFixed(4)} TON`;
-      previewGramValueEl.textContent = `${tonVal.toFixed(4)} GRAM`;
     }
 
     function renderWdHistory() {
       if (!state.wdHistory.length) {
-        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">Belum ada pengajuan WD. Kumpulkan minimal ${MIN_WD_POINTS.toLocaleString("id-ID")} poin lalu ajukan ke wallet TON Anda.</div>`;
+        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">Belum ada pengajuan WD. Kumpulkan minimal ${MIN_WD_POINTS.toLocaleString("id-ID")} poin ($${MIN_WD_USD.toFixed(2)}) lalu ajukan ke wallet TON Anda.</div>`;
         return;
       }
 
@@ -1395,10 +1419,11 @@
           const shortAddr = destText.length > 22
             ? `${destText.slice(0, 10)}...${destText.slice(-10)}`
             : destText;
+          const usdLabel = item.usdAmount ? `$${item.usdAmount} • ` : "";
           return `
             <div class="wd-item">
               <div class="wd-item-top">
-                <strong>${item.points.toLocaleString("id-ID")} Poin → ${item.tonAmount} TON</strong>
+                <strong>${item.points.toLocaleString("id-ID")} Poin → ${usdLabel}${item.tonAmount} TON</strong>
                 <span class="wd-badge">${item.status}</span>
               </div>
               <div class="wd-addr-short">Tujuan: ${shortAddr} • ${item.dateText}</div>
@@ -1414,7 +1439,8 @@
           const rec = state.wdHistory[i];
           if (!rec) return;
           const destText = rec.address || rec.destination || "-";
-          const summary = `WD Daily Reward Game | Pemain: ${playerName} (${playerId}) | Poin: ${rec.points} | Jumlah: ${rec.tonAmount} TON | Wallet: ${destText} | Waktu: ${rec.dateText}`;
+          const usdPart = rec.usdAmount ? ` ($${rec.usdAmount} USD)` : "";
+          const summary = `WD Daily Reward Game | Pemain: ${playerName} (${playerId}) | Poin: ${rec.points} | Jumlah: ${rec.tonAmount} TON${usdPart} | Wallet: ${destText} | Waktu: ${rec.dateText}`;
           try {
             await navigator.clipboard.writeText(summary);
             wdStatusMsgEl.classList.remove("err");
@@ -1458,7 +1484,7 @@
         openBoxBtn.textContent = `Box Tersedia dalam ${formatDuration(boxRemaining)}`;
       } else {
         boxVisualIconEl.textContent = "🎁";
-        boxSubTextEl.textContent = "Tonton iklan hingga selesai untuk membuka box (+100 Poin)";
+        boxSubTextEl.textContent = `Tonton iklan hingga selesai untuk membuka box (+${BOX_REWARD_POINTS} Poin)`;
         openBoxBtn.disabled = false;
         openBoxBtn.textContent = `Tonton Iklan & Buka Box (+${BOX_REWARD_POINTS} Poin)`;
       }
@@ -1578,7 +1604,7 @@
     }
 
     function renderAll() {
-      totalPointsBadgeEl.textContent = `Poin: ${state.points.toLocaleString("id-ID")}`;
+      totalPointsBadgeEl.textContent = `Poin: ${formatPoints(state.points)}`;
       cycleCountValueEl.textContent = `${state.cycleClicks} / ${CLICKS_PER_AD_CYCLE}`;
       totalClicksValueEl.textContent = state.totalClicks.toLocaleString("id-ID");
 
@@ -1670,13 +1696,13 @@
 
       if (purpose === "click_cycle") {
         adBadgeTextEl.textContent = "VIDEO IKLAN SIKLUS 100 KLIK";
-        adHeadlineTextEl.textContent = "TONTON VIDEO UNTUK RESET KE 0/100";
-        adDescTextEl.textContent = "Setelah video selesai, penghitung klik kembali ke 0 sehingga Anda bisa bermain lagi.";
-        finishAdClaimBtn.textContent = "Selesai & Ulang Klik dari 0";
+        adHeadlineTextEl.textContent = `TONTON VIDEO (+${CLICK_CYCLE_AD_BONUS} POIN) & RESET 0/100`;
+        adDescTextEl.textContent = `Setelah video selesai, Anda mendapat +${CLICK_CYCLE_AD_BONUS} poin dan penghitung klik kembali ke 0.`;
+        finishAdClaimBtn.textContent = `Selesai (+${CLICK_CYCLE_AD_BONUS} Poin) & Ulang Klik`;
       } else if (purpose === "open_box") {
         adBadgeTextEl.textContent = "IKLAN BUKA BOX HADIAH";
         adHeadlineTextEl.textContent = `TONTON IKLAN UNTUK BUKA BOX (+${BOX_REWARD_POINTS} POIN)`;
-        adDescTextEl.textContent = "Tunggu hingga timer dan bar progres selesai untuk membuka box dan menerima +100 poin.";
+        adDescTextEl.textContent = `Tunggu hingga timer dan bar progres selesai untuk membuka box dan menerima +${BOX_REWARD_POINTS} poin.`;
         finishAdClaimBtn.textContent = `Selesai & Buka Box (+${BOX_REWARD_POINTS} Poin)`;
       } else {
         const currentReward = getCurrentDayReward();
@@ -1703,12 +1729,12 @@
 
       state.cycleClicks += 1;
       state.totalClicks += 1;
-      state.points += 1;
+      state.points = roundPts(state.points + POINTS_PER_CLICK);
 
       const arenaRect = arenaEl.getBoundingClientRect();
       const px = e.clientX ? e.clientX - arenaRect.left : (targetEl.offsetLeft + 34);
       const py = e.clientY ? e.clientY - arenaRect.top : (targetEl.offsetTop + 12);
-      spawnPopText(px, py, "+1");
+      spawnPopText(px, py, `+${POINTS_PER_CLICK.toString().replace(".", ",")}`);
 
       if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
         state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1763,6 +1789,7 @@
       if (currentAdPurpose === "click_cycle") {
         state.cycleClicks = 0;
         state.adRequiredForClicks = false;
+        state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
         state.adsWatched += 1;
         closeAdScreen();
         renderAll();
@@ -1774,7 +1801,7 @@
         const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
         if (boxRemaining <= 0) {
           state.lastBoxClaimAt = Date.now();
-          state.points += BOX_REWARD_POINTS;
+          state.points = roundPts(state.points + BOX_REWARD_POINTS);
           state.adsWatched += 1;
           boxStatusEl.classList.remove("err");
           boxStatusEl.textContent = `Box berhasil dibuka! +${BOX_REWARD_POINTS} poin masuk.`;
@@ -1789,7 +1816,7 @@
         if (remaining <= 0) {
           const currentReward = getCurrentDayReward();
           state.lastClaimAt = Date.now();
-          state.points += currentReward.amount;
+          state.points = roundPts(state.points + currentReward.amount);
           state.adsWatched += 1;
           state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
           dailyStatusEl.textContent = `Check-in Hari ${currentReward.dayNumber} selesai! +${currentReward.amount} poin masuk.`;
@@ -1870,7 +1897,7 @@
     wdPointsInputEl.addEventListener("input", updateConvertPreview);
 
     maxPointsBtn.addEventListener("click", () => {
-      wdPointsInputEl.value = state.points;
+      wdPointsInputEl.value = Math.floor(state.points);
       updateConvertPreview();
     });
 
@@ -1886,7 +1913,7 @@
       const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
       if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
         wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = `Minimal penarikan adalah ${MIN_WD_POINTS.toLocaleString("id-ID")} poin.`;
+        wdStatusMsgEl.textContent = `Minimal penarikan adalah ${MIN_WD_POINTS.toLocaleString("id-ID")} poin ($${MIN_WD_USD.toFixed(2)} USD).`;
         return;
       }
 
@@ -1896,6 +1923,7 @@
         return;
       }
 
+      const usdAmount = pointsToUsd(reqPoints).toFixed(2);
       const tonAmount = pointsToTon(reqPoints).toFixed(4);
       const nowText = new Date().toLocaleString("id-ID", {
         day: "2-digit",
@@ -1904,9 +1932,10 @@
         minute: "2-digit"
       });
 
-      state.points -= reqPoints;
+      state.points = roundPts(state.points - reqPoints);
       state.wdHistory.unshift({
         points: reqPoints,
+        usdAmount,
         tonAmount,
         address: state.walletAddress,
         status: "Menunggu Proses",
@@ -1914,7 +1943,7 @@
       });
 
       wdPointsInputEl.value = "";
-      wdStatusMsgEl.textContent = `Pengajuan WD ${reqPoints.toLocaleString("id-ID")} poin (${tonAmount} TON) dicatat ke alamat wallet Anda!`;
+      wdStatusMsgEl.textContent = `Pengajuan WD ${reqPoints.toLocaleString("id-ID")} poin ($${usdAmount} / ${tonAmount} TON) dicatat ke alamat wallet Anda!`;
       renderAll();
     });
 
