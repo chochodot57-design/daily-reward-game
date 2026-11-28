@@ -1,97 +1,529 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Daily Reward Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ff4d5a;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
       padding: 0;
-      background-color: #161829;
-      color: #ffffff;
-      font-family: sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 86px;
+      flex: 1;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .player-info {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .player-info strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .points-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .game-header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .game-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: var(--card-2);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.12);
+    }
+
+    .target {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #ff8a93, var(--danger) 65%, #b91c1c);
+      box-shadow: 0 0 22px rgba(255, 77, 90, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transform: translate(0, 0);
+      transition: transform 0.08s ease;
+    }
+
+    .target:active {
+      transform: scale(0.92);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .reward-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fde047;
+      margin: 10px 0 14px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .link-box {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #bae6fd;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #86efac;
+      min-height: 18px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      height: 100vh;
-      overflow: hidden;
-      user-select: none;
-    }
-    #header {
-      position: absolute;
-      top: 16px;
-      text-align: center;
-    }
-    #game-area {
-      position: relative;
-      width: 90vw;
-      height: 65vh;
-      border: 2px solid #00d2ff;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      overflow: hidden;
-    }
-    #target {
-      position: absolute;
-      width: 56px;
-      height: 56px;
-      background: #ff4757;
-      border-radius: 50%;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 0 14px #ff4757;
-      transition: transform 0.08s;
     }
-    #target:active {
-      transform: scale(0.85);
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
     }
   </style>
 </head>
 <body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="player-info">
+        Pemain
+        <strong id="playerName">Pemain</strong>
+      </div>
+      <div class="points-badge" id="totalPointsBadge">Poin: 0</div>
+    </div>
 
-  <div id="header">
-    <div id="player-name">Halo, Pemain!</div>
-    <h2>Skor: <span id="score">0</span></h2>
+    <!-- TAB 1: GAME -->
+    <section id="page-game" class="page active">
+      <div class="game-header">
+        <h1>Skor: <span id="scoreValue">0</span></h1>
+        <div class="game-sub">Ketuk lingkaran merah untuk menambah skor &amp; poin</div>
+      </div>
+      <div class="arena" id="arena">
+        <div class="target" id="target" role="button" aria-label="Target merah"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REWARD HARIAN -->
+    <section id="page-daily" class="page">
+      <div class="card">
+        <h2>Reward Harian</h2>
+        <p>Klaim bonus poin setiap 24 jam sekali untuk menambah total poin Anda.</p>
+        <div class="reward-amount">+50 Poin / Hari</div>
+        <button id="claimDailyBtn" class="btn btn-success" type="button">Klaim Reward Harian</button>
+        <div id="dailyStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UNDANG TEMAN -->
+    <section id="page-invite" class="page">
+      <div class="card">
+        <h2>Undang Teman</h2>
+        <p>Bagikan tautan undangan Telegram ini ke teman Anda untuk memperluas pemain di bot Anda.</p>
+        <div id="inviteLinkBox" class="link-box">Memuat link undangan...</div>
+        <button id="shareInviteBtn" class="btn btn-primary" type="button">Bagikan Link Undangan</button>
+        <button id="copyInviteBtn" class="btn btn-secondary" type="button">Salin Link</button>
+        <div id="inviteStatus" class="status-msg"></div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Kode / ID Anda</span>
+            <strong id="refIdText">-</strong>
+          </div>
+          <div class="stat-box">
+            <span>Undangan Terdeteksi</span>
+            <strong id="refCountText">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div id="game-area">
-    <div id="target"></div>
-  </div>
+  <!-- MENU NAVIGASI BAWAH -->
+  <nav class="bottom-nav" aria-label="Menu utama">
+    <button class="nav-btn active" data-tab="page-game" type="button">
+      <span>🎯</span>
+      <span>Game</span>
+    </button>
+    <button class="nav-btn" data-tab="page-daily" type="button">
+      <span>🎁</span>
+      <span>Harian</span>
+    </button>
+    <button class="nav-btn" data-tab="page-invite" type="button">
+      <span>👥</span>
+      <span>Undang</span>
+    </button>
+  </nav>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    const BOT_USERNAME = "DailyRewardGameBot";
+    const APP_SHORT_NAME = "daily_reward";
+    const DAILY_REWARD_POINTS = 50;
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-    const user = tg.initDataUnsafe?.user;
-    if (user) {
-      document.getElementById('player-name').innerText = `Pemain: ${user.first_name}`;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
-    let score = 0;
-    const scoreEl = document.getElementById('score');
-    const target = document.getElementById('target');
-    const gameArea = document.getElementById('game-area');
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const playerName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+      : "Pemain";
+    const playerId = tgUser && tgUser.id ? String(tgUser.id) : "guest";
+
+    const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
+    const defaultState = {
+      score: 0,
+      points: 0,
+      lastClaimAt: 0,
+      invitedCount: 0,
+      claimedFromRef: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    const state = loadState();
+
+    // Cek parameter undangan saat dibuka via ?startapp=...
+    const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
+      ? String(tg.initDataUnsafe.start_param)
+      : "";
+    if (startParam && startParam !== playerId && state.claimedFromRef !== startParam) {
+      state.claimedFromRef = startParam;
+      state.points += 25;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Elemen UI
+    const playerNameEl = document.getElementById("playerName");
+    const totalPointsBadgeEl = document.getElementById("totalPointsBadge");
+    const scoreValueEl = document.getElementById("scoreValue");
+    const arenaEl = document.getElementById("arena");
+    const targetEl = document.getElementById("target");
+    const claimDailyBtn = document.getElementById("claimDailyBtn");
+    const dailyStatusEl = document.getElementById("dailyStatus");
+    const inviteLinkBoxEl = document.getElementById("inviteLinkBox");
+    const shareInviteBtn = document.getElementById("shareInviteBtn");
+    const copyInviteBtn = document.getElementById("copyInviteBtn");
+    const inviteStatusEl = document.getElementById("inviteStatus");
+    const refIdTextEl = document.getElementById("refIdText");
+    const refCountTextEl = document.getElementById("refCountText");
+
+    playerNameEl.textContent = playerName;
+    refIdTextEl.textContent = playerId;
+
+    const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
+    inviteLinkBoxEl.textContent = inviteUrl;
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hours = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hours).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
+    }
+
+    function renderAll() {
+      totalPointsBadgeEl.textContent = `Poin: ${state.points}`;
+      scoreValueEl.textContent = state.score;
+      refCountTextEl.textContent = state.invitedCount;
+
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) {
+        claimDailyBtn.disabled = true;
+        claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
+      } else {
+        claimDailyBtn.disabled = false;
+        claimDailyBtn.textContent = "Klaim Reward Harian";
+      }
+      saveState();
+    }
 
     function moveTarget() {
-      const maxX = gameArea.clientWidth - target.clientWidth;
-      const maxY = gameArea.clientHeight - target.clientHeight;
-      target.style.left = Math.floor(Math.random() * maxX) + 'px';
-      target.style.top = Math.floor(Math.random() * maxY) + 'px';
+      const arenaRect = arenaEl.getBoundingClientRect();
+      const size = targetEl.offsetWidth || 66;
+      const maxX = Math.max(8, arenaRect.width - size - 12);
+      const maxY = Math.max(8, arenaRect.height - size - 12);
+      const x = Math.floor(Math.random() * maxX) + 6;
+      const y = Math.floor(Math.random() * maxY) + 6;
+      targetEl.style.left = `${x}px`;
+      targetEl.style.top = `${y}px`;
     }
 
-    target.addEventListener('pointerdown', () => {
-      score++;
-      scoreEl.innerText = score;
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('light');
-      }
+    targetEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      state.score += 1;
+      state.points += 1;
+      renderAll();
       moveTarget();
     });
 
-    moveTarget();
+    claimDailyBtn.addEventListener("click", () => {
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) return;
+      state.lastClaimAt = Date.now();
+      state.points += DAILY_REWARD_POINTS;
+      dailyStatusEl.textContent = `Berhasil klaim +${DAILY_REWARD_POINTS} poin hari ini!`;
+      renderAll();
+    });
+
+    shareInviteBtn.addEventListener("click", () => {
+      const shareText = `Main Daily Reward Game di Telegram dan kumpulkan poin bareng!`;
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(shareText)}`;
+
+      state.invitedCount += 1;
+      inviteStatusEl.textContent = "Membuka menu bagikan Telegram...";
+      renderAll();
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(tgShareUrl);
+      } else {
+        window.open(tgShareUrl, "_blank");
+      }
+    });
+
+    copyInviteBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        inviteStatusEl.textContent = "Link undangan berhasil disalin.";
+      } catch (e) {
+        inviteStatusEl.textContent = "Salin manual link pada kotak di atas.";
+      }
+    });
+
+    // Navigasi tab bawah
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const pages = document.querySelectorAll(".page");
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetPageId = btn.getAttribute("data-tab");
+        navButtons.forEach((b) => b.classList.remove("active"));
+        pages.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const activePage = document.getElementById(targetPageId);
+        if (activePage) activePage.classList.add("active");
+        if (targetPageId === "page-game") {
+          requestAnimationFrame(moveTarget);
+        }
+      });
+    });
+
+    setInterval(() => {
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) {
+        claimDailyBtn.disabled = true;
+        claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
+      } else if (claimDailyBtn.disabled) {
+        claimDailyBtn.disabled = false;
+        claimDailyBtn.textContent = "Klaim Reward Harian";
+      }
+    }, 1000);
+
+    renderAll();
+    requestAnimationFrame(moveTarget);
   </script>
 </body>
 </html>
