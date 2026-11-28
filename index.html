@@ -732,10 +732,10 @@
   <div class="app">
     <div class="top-bar">
       <div class="player-wrap">
-        <div class="avatar-circle" id="avatarInitial">P</div>
+        <div class="avatar-circle" id="avatarInitial">D</div>
         <div class="player-info">
           Pemain
-          <strong id="playerName">Pemain</strong>
+          <strong id="playerName">daily-reward-game</strong>
         </div>
       </div>
       <div class="points-badge" id="totalPointsBadge">Poin: 0</div>
@@ -923,9 +923,7 @@
     }
 
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const playerName = tgUser
-      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
-      : "Pemain";
+    const playerName = "daily-reward-game";
     const playerId = tgUser && tgUser.id ? String(tgUser.id) : "guest";
 
     const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
@@ -1019,7 +1017,7 @@
     ];
 
     playerNameEl.textContent = playerName;
-    avatarInitialEl.textContent = (playerName.trim()[0] || "P").toUpperCase();
+    avatarInitialEl.textContent = (playerName.trim()[0] || "D").toUpperCase();
     refIdTextEl.textContent = playerId;
 
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
