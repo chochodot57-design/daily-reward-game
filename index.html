@@ -1,4 +1,578 @@
-= document.getElementById("target");
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Reward Game</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162033;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ff4d5a;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 86px;
+      flex: 1;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .player-info {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .player-info strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .points-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .game-header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .game-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: var(--card-2);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.12);
+    }
+
+    .target {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #ff8a93, var(--danger) 65%, #b91c1c);
+      box-shadow: 0 0 22px rgba(255, 77, 90, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transform: translate(0, 0);
+      transition: transform 0.08s ease;
+    }
+
+    .target:active {
+      transform: scale(0.92);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .reward-amount {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fde047;
+      margin: 10px 0 14px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #271500;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .link-box {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #bae6fd;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #86efac;
+      min-height: 18px;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .lb-item.me {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lb-rank {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #334155;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .lb-rank.top1 { background: #eab308; color: #1f1600; }
+    .lb-rank.top2 { background: #cbd5e1; color: #0f172a; }
+    .lb-rank.top3 { background: #d97706; color: #fff7ed; }
+
+    .lb-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .lb-pts {
+      font-weight: 800;
+      font-size: 14px;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    /* Modal Iklan Check-In */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .modal-box p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .ad-slot {
+      background: var(--card-2);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .ad-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .ad-timer {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 6px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="player-info">
+        Pemain
+        <strong id="playerName">Pemain</strong>
+      </div>
+      <div class="points-badge" id="totalPointsBadge">Poin: 0</div>
+    </div>
+
+    <!-- TAB 1: GAME -->
+    <section id="page-game" class="page active">
+      <div class="game-header">
+        <h1>Skor: <span id="scoreValue">0</span></h1>
+        <div class="game-sub">Ketuk lingkaran merah untuk menambah skor &amp; poin</div>
+      </div>
+      <div class="arena" id="arena">
+        <div class="target" id="target" role="button" aria-label="Target merah"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REWARD HARIAN / CHECK-IN -->
+    <section id="page-daily" class="page">
+      <div class="card">
+        <h2>Check-In Harian</h2>
+        <p>Tekan Check-In dan selesaikan sesi iklan terlebih dahulu agar poin harian masuk ke akun Anda.</p>
+        <div class="reward-amount">+50 Poin / Hari</div>
+        <button id="claimDailyBtn" class="btn btn-warning" type="button">Check-In &amp; Tonton Iklan</button>
+        <div id="dailyStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UNDANG TEMAN -->
+    <section id="page-invite" class="page">
+      <div class="card">
+        <h2>Undang Teman</h2>
+        <p>Bagikan tautan undangan Telegram ini ke teman Anda untuk memperluas pemain di bot Anda.</p>
+        <div id="inviteLinkBox" class="link-box">Memuat link undangan...</div>
+        <button id="shareInviteBtn" class="btn btn-primary" type="button">Bagikan Link Undangan</button>
+        <button id="copyInviteBtn" class="btn btn-secondary" type="button">Salin Link</button>
+        <div id="inviteStatus" class="status-msg"></div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span>Kode / ID Anda</span>
+            <strong id="refIdText">-</strong>
+          </div>
+          <div class="stat-box">
+            <span>Undangan Terdeteksi</span>
+            <strong id="refCountText">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PAPAN PERINGKAT -->
+    <section id="page-leaderboard" class="page">
+      <div class="card">
+        <h2>Papan Peringkat</h2>
+        <p>Urutan pemain berdasarkan total poin terkumpul. Kumpulkan poin untuk naik peringkat!</p>
+        <div id="leaderboardList" class="lb-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL IKLAN SEBELUM POIN CHECK-IN MASUK -->
+  <div id="adModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adModalTitle">
+    <div class="modal-box">
+      <h3 id="adModalTitle">Selesaikan Iklan Check-In</h3>
+      <p>Poin +50 akan masuk setelah waktu iklan selesai.</p>
+      <div class="ad-slot" id="adSlot">
+        <span class="ad-tag">SLOT IKLAN</span>
+        <div>Area Iklan / Partner Ad</div>
+        <div class="ad-timer" id="adTimerText">Tunggu 6 detik...</div>
+      </div>
+      <button id="finishAdClaimBtn" class="btn btn-success" type="button" disabled>Selesaikan &amp; Klaim +50 Poin</button>
+      <button id="cancelAdBtn" class="btn btn-secondary" type="button">Batal</button>
+    </div>
+  </div>
+
+  <!-- MENU NAVIGASI BAWAH -->
+  <nav class="bottom-nav" aria-label="Menu utama">
+    <button class="nav-btn active" data-tab="page-game" type="button">
+      <span>🎯</span>
+      <span>Game</span>
+    </button>
+    <button class="nav-btn" data-tab="page-daily" type="button">
+      <span>🎁</span>
+      <span>Harian</span>
+    </button>
+    <button class="nav-btn" data-tab="page-invite" type="button">
+      <span>👥</span>
+      <span>Undang</span>
+    </button>
+    <button class="nav-btn" data-tab="page-leaderboard" type="button">
+      <span>🏆</span>
+      <span>Peringkat</span>
+    </button>
+  </nav>
+
+  <script>
+    const BOT_USERNAME = "DailyRewardGameBot";
+    const APP_SHORT_NAME = "daily_reward";
+    const DAILY_REWARD_POINTS = 50;
+    const AD_REQUIRED_SECONDS = 6;
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    const SAMPLE_PLAYERS = [
+      { name: "Raka Tapper", points: 180, tag: "Pemain" },
+      { name: "Nadia Spin", points: 120, tag: "Pemain" },
+      { name: "Dimas Pro", points: 75, tag: "Pemain" },
+      { name: "Salsa", points: 35, tag: "Pemain" }
+    ];
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const playerName = tgUser
+      ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+      : "Pemain";
+    const playerId = tgUser && tgUser.id ? String(tgUser.id) : "guest";
+
+    const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
+    const defaultState = {
+      score: 0,
+      points: 0,
+      lastClaimAt: 0,
+      invitedCount: 0,
+      claimedFromRef: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    const state = loadState();
+
+    const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
+      ? String(tg.initDataUnsafe.start_param)
+      : "";
+    if (startParam && startParam !== playerId && state.claimedFromRef !== startParam) {
+      state.claimedFromRef = startParam;
+      state.points += 25;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Elemen UI
+    const playerNameEl = document.getElementById("playerName");
+    const totalPointsBadgeEl = document.getElementById("totalPointsBadge");
+    const scoreValueEl = document.getElementById("scoreValue");
+    const arenaEl = document.getElementById("arena");
+    const targetEl = document.getElementById("target");
     const claimDailyBtn = document.getElementById("claimDailyBtn");
     const dailyStatusEl = document.getElementById("dailyStatus");
     const inviteLinkBoxEl = document.getElementById("inviteLinkBox");
@@ -7,6 +581,12 @@
     const inviteStatusEl = document.getElementById("inviteStatus");
     const refIdTextEl = document.getElementById("refIdText");
     const refCountTextEl = document.getElementById("refCountText");
+    const leaderboardListEl = document.getElementById("leaderboardList");
+
+    const adModalEl = document.getElementById("adModal");
+    const adTimerTextEl = document.getElementById("adTimerText");
+    const finishAdClaimBtn = document.getElementById("finishAdClaimBtn");
+    const cancelAdBtn = document.getElementById("cancelAdBtn");
 
     playerNameEl.textContent = playerName;
     refIdTextEl.textContent = playerId;
@@ -14,12 +594,41 @@
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     inviteLinkBoxEl.textContent = inviteUrl;
 
+    let adCountdownInterval = null;
+    let adCompleted = false;
+
     function formatDuration(ms) {
       const totalSec = Math.max(0, Math.floor(ms / 1000));
       const hours = Math.floor(totalSec / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
       return `${String(hours).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
+    }
+
+    function renderLeaderboard() {
+      const rows = [
+        ...SAMPLE_PLAYERS.map((p) => ({ ...p, isMe: false })),
+        { name: playerName, points: state.points, tag: "Anda", isMe: true }
+      ].sort((a, b) => b.points - a.points);
+
+      leaderboardListEl.innerHTML = rows
+        .map((row, idx) => {
+          const rank = idx + 1;
+          const topClass = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
+          return `
+            <div class="lb-item ${row.isMe ? "me" : ""}">
+              <div class="lb-left">
+                <div class="lb-rank ${topClass}">#${rank}</div>
+                <div>
+                  <div class="lb-name">${row.name}</div>
+                  <div class="lb-sub">${row.tag}</div>
+                </div>
+              </div>
+              <div class="lb-pts">${row.points} Poin</div>
+            </div>
+          `;
+        })
+        .join("");
     }
 
     function renderAll() {
@@ -33,8 +642,10 @@
         claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
       } else {
         claimDailyBtn.disabled = false;
-        claimDailyBtn.textContent = "Klaim Reward Harian";
+        claimDailyBtn.textContent = "Check-In & Tonton Iklan";
       }
+
+      renderLeaderboard();
       saveState();
     }
 
@@ -49,6 +660,45 @@
       targetEl.style.top = `${y}px`;
     }
 
+    function closeAdModal() {
+      if (adCountdownInterval) {
+        clearInterval(adCountdownInterval);
+        adCountdownInterval = null;
+      }
+      adCompleted = false;
+      finishAdClaimBtn.disabled = true;
+      adModalEl.classList.remove("open");
+    }
+
+    function startAdFlowForCheckIn() {
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) {
+        dailyStatusEl.textContent = "Check-in harian belum tersedia.";
+        return;
+      }
+
+      adCompleted = false;
+      finishAdClaimBtn.disabled = true;
+      let leftSec = AD_REQUIRED_SECONDS;
+      adTimerTextEl.textContent = `Tunggu ${leftSec} detik...`;
+      dailyStatusEl.textContent = "Selesaikan iklan di jendela pop-up untuk mendapatkan poin.";
+      adModalEl.classList.add("open");
+
+      if (adCountdownInterval) clearInterval(adCountdownInterval);
+      adCountdownInterval = setInterval(() => {
+        leftSec -= 1;
+        if (leftSec > 0) {
+          adTimerTextEl.textContent = `Tunggu ${leftSec} detik...`;
+        } else {
+          clearInterval(adCountdownInterval);
+          adCountdownInterval = null;
+          adCompleted = true;
+          adTimerTextEl.textContent = "Iklan selesai! Silakan klaim poin.";
+          finishAdClaimBtn.disabled = false;
+        }
+      }, 1000);
+    }
+
     targetEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       state.score += 1;
@@ -58,11 +708,27 @@
     });
 
     claimDailyBtn.addEventListener("click", () => {
+      startAdFlowForCheckIn();
+    });
+
+    cancelAdBtn.addEventListener("click", () => {
+      dailyStatusEl.textContent = "Check-in dibatalkan karena iklan belum selesai. Poin belum masuk.";
+      closeAdModal();
+    });
+
+    finishAdClaimBtn.addEventListener("click", () => {
+      if (!adCompleted) return;
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-      if (remaining > 0) return;
+      if (remaining > 0) {
+        closeAdModal();
+        renderAll();
+        return;
+      }
+
       state.lastClaimAt = Date.now();
       state.points += DAILY_REWARD_POINTS;
-      dailyStatusEl.textContent = `Berhasil klaim +${DAILY_REWARD_POINTS} poin hari ini!`;
+      dailyStatusEl.textContent = `Iklan selesai! +${DAILY_REWARD_POINTS} poin check-in telah masuk.`;
+      closeAdModal();
       renderAll();
     });
 
@@ -90,7 +756,6 @@
       }
     });
 
-    // Navigasi tab bawah
     const navButtons = document.querySelectorAll(".nav-btn");
     const pages = document.querySelectorAll(".page");
     navButtons.forEach((btn) => {
@@ -103,6 +768,8 @@
         if (activePage) activePage.classList.add("active");
         if (targetPageId === "page-game") {
           requestAnimationFrame(moveTarget);
+        } else if (targetPageId === "page-leaderboard") {
+          renderLeaderboard();
         }
       });
     });
@@ -114,7 +781,7 @@
         claimDailyBtn.textContent = `Tersedia dalam ${formatDuration(remaining)}`;
       } else if (claimDailyBtn.disabled) {
         claimDailyBtn.disabled = false;
-        claimDailyBtn.textContent = "Klaim Reward Harian";
+        claimDailyBtn.textContent = "Check-In & Tonton Iklan";
       }
     }, 1000);
 
