@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Daily Reward Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -912,179 +913,6 @@
       white-space: nowrap;
     }
 
-    /* Layar Video / Iklan dengan Progress Bar & Timer */
-    .ad-screen {
-      position: fixed;
-      inset: 0;
-      background: #0b1120;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      z-index: 60;
-    }
-
-    .ad-screen.open {
-      display: flex;
-    }
-
-    .ad-top-strip {
-      padding: 12px 14px 10px;
-      background: #111a2e;
-      border-bottom: 1px solid #1e293b;
-    }
-
-    .ad-seg-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .ad-seg {
-      height: 3px;
-      border-radius: 999px;
-      background: #334155;
-      overflow: hidden;
-    }
-
-    .ad-seg-fill {
-      height: 100%;
-      width: 0%;
-      background: #f8fafc;
-      transition: width 0.2s linear;
-    }
-
-    .ad-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .ad-back-btn {
-      background: rgba(148, 163, 184, 0.14);
-      border: 1px solid #334155;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ad-clock-pill {
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .ad-body {
-      flex: 1;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 12px;
-      overflow-y: auto;
-    }
-
-    .ad-banner-card {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid #38bdf8;
-      border-radius: 18px;
-      padding: 20px 16px;
-      text-align: center;
-    }
-
-    .ad-badge {
-      display: inline-block;
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      color: #fde047;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .ad-headline {
-      font-size: 21px;
-      font-weight: 900;
-      line-height: 1.25;
-      margin: 0 0 8px;
-      color: #ffffff;
-    }
-
-    .ad-desc {
-      margin: 0;
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-
-    .ad-meta-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    .ad-footer {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
-      background: #111a2e;
-      border-top: 1px solid #1e293b;
-    }
-
-    .ad-progress-wrap {
-      position: relative;
-      width: 100%;
-      height: 46px;
-      border-radius: 12px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .ad-progress-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      transition: width 0.2s linear;
-    }
-
-    .ad-progress-label {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -1326,43 +1154,6 @@
     </section>
   </div>
 
-  <!-- VIDEO / AD SESSION OVERLAY -->
-  <div id="adScreen" class="ad-screen" role="dialog" aria-modal="true" aria-label="Ad Session">
-    <div class="ad-top-strip">
-      <div class="ad-seg-bar" aria-hidden="true">
-        <div class="ad-seg"><div class="ad-seg-fill" id="segFill0"></div></div>
-        <div class="ad-seg"><div class="ad-seg-fill" id="segFill1"></div></div>
-        <div class="ad-seg"><div class="ad-seg-fill" id="segFill2"></div></div>
-        <div class="ad-seg"><div class="ad-seg-fill" id="segFill3"></div></div>
-      </div>
-      <div class="ad-header-row">
-        <button id="adBackBtn" class="ad-back-btn" type="button">← Back</button>
-        <div id="adClockPill" class="ad-clock-pill">00:06</div>
-      </div>
-    </div>
-
-    <div class="ad-body">
-      <div class="ad-banner-card" id="adSlot">
-        <span class="ad-badge" id="adBadgeText">VIDEO AD</span>
-        <h3 class="ad-headline" id="adHeadlineText">WATCH VIDEO TO CONTINUE</h3>
-        <p class="ad-desc" id="adDescText">Wait until the timer and progress bar finish to continue playing or claim your reward.</p>
-      </div>
-
-      <div class="ad-meta-box">
-        <span id="adSessionStatusTitle">Session Status</span>
-        <strong id="adStatusLabel">In progress...</strong>
-      </div>
-    </div>
-
-    <div class="ad-footer">
-      <div class="ad-progress-wrap" aria-live="polite">
-        <div id="adProgressFill" class="ad-progress-fill"></div>
-        <div id="adProgressLabel" class="ad-progress-label">0%</div>
-      </div>
-      <button id="finishAdClaimBtn" class="btn btn-success" type="button" disabled>Finish &amp; Continue</button>
-    </div>
-  </div>
-
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn active" data-tab="page-game" type="button">
@@ -1390,6 +1181,7 @@
   <script>
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
+    const ADSGRAM_BLOCK_ID = "62516";
 
     // Point scheme for 60% Operator : 40% User split (Est. CPM $1.00 = $0.001/ad)
     const CLICKS_PER_AD_CYCLE = 100;
@@ -1400,7 +1192,6 @@
     const BOX_COOLDOWN_MS = 60 * 1000;      // 1 minute cooldown
     const DAILY_MAX_ROLLS = 10;             // 10 rolls per day (1 roll = 1 ad)
     const WHEEL_RESET_MS = 24 * 60 * 60 * 1000;
-    const AD_DURATION_MS = 6000;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
     // 8 wheel segments with point rewards & weighted probability
@@ -1466,7 +1257,7 @@
         claimDailyBtn: (d, pts) => `Day ${d} Check-In (+${pts} Pts)`,
         availableIn: (dur) => `Available in ${dur}`,
         dailyNotReady: "Daily check-in is not available yet.",
-        dailyClosedMsg: "Check-in closed before completion. Points were not added.",
+        dailyClosedMsg: "Ad was not completed or no ad available. Points were not added.",
         dailySuccessMsg: (d, pts) => `Day ${d} check-in completed! +${pts} points added.`,
         boxTitle: "Open Gift Box",
         boxDesc: (pts) => `Watch an ad first to open the box and get <strong>+${pts} Points</strong>.`,
@@ -1476,7 +1267,7 @@
         openBoxBtn: (pts) => `Watch Ad & Open Box (+${pts} Pts)`,
         boxWaitBtn: (dur) => `Box Available in ${dur}`,
         boxNotReady: "Box is still on cooldown.",
-        boxClosedMsg: "Ad closed before completion. Box did not open.",
+        boxClosedMsg: "Ad was not completed or no ad available. Box did not open.",
         boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
         wheelTitle: "Daily Lucky Roll",
         wheelDesc: (maxRolls) => `${maxRolls} rolls per day. Watch 1 ad per roll to spin the wheel and win points (${maxRolls} rolls = ${maxRolls} ads).`,
@@ -1487,7 +1278,7 @@
         wheelNoRollsBtn: (dur) => `Reset in ${dur}`,
         wheelSpinningBtn: "Rolling...",
         wheelNoRollsMsg: "Daily 10/10 rolls used up. Come back after reset.",
-        wheelClosedMsg: "Ad closed before completion. Roll not granted.",
+        wheelClosedMsg: "Ad was not completed or no ad available. Roll not granted.",
         wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
         inviteTitle: "Invite Friends",
         inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
@@ -1540,26 +1331,8 @@
         wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points ($${minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Insufficient point balance.",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded for your wallet!`,
-        adBackBtn: "← Back",
-        adRunning: "In progress...",
-        adDone: "Completed! Ready to continue",
-        adSessionTitle: "Session Status",
-        adClickBadge: "100-TAP CYCLE VIDEO AD",
-        adClickHeadline: (bonus) => `WATCH VIDEO (+${bonus} PTS) & RESET 0/100`,
-        adClickDesc: (bonus) => `Once the video finishes, you earn +${bonus} points and the tap counter resets to 0.`,
-        adClickFinish: (bonus) => `Finish (+${bonus} Pts) & Reset Taps`,
-        adBoxBadge: "GIFT BOX AD",
-        adBoxHeadline: (pts) => `WATCH AD TO OPEN BOX (+${pts} PTS)`,
-        adBoxDesc: (pts) => `Wait until the timer and progress bar finish to open the box and claim +${pts} points.`,
-        adBoxFinish: (pts) => `Finish & Open Box (+${pts} Pts)`,
-        adWheelBadge: "LUCKY ROLL AD (1 ROLL = 1 AD)",
-        adWheelHeadline: "WATCH AD TO UNLOCK 1 ROLL",
-        adWheelDesc: "Finish this ad to spin the Lucky Wheel and win a point reward.",
-        adWheelFinish: "Finish & Spin Wheel",
-        adDailyBadge: "DAILY CHECK-IN",
-        adDailyHeadline: (d, pts) => `DAY ${d} CHECK-IN (+${pts} PTS)`,
-        adDailyDesc: "Wait until the timer and progress bar finish to claim today's check-in reward.",
-        adDailyFinish: (pts) => `Finish & Claim +${pts} Pts`,
+        adLoading: "Loading ad...",
+        adClickFailMsg: "Ad not finished or unavailable right now. Please try again.",
         shareText: "Play Daily Reward Game on Telegram and earn points together!"
       },
       ru: {
@@ -1589,7 +1362,7 @@
         claimDailyBtn: (d, pts) => `Вход — День ${d} (+${pts} очк.)`,
         availableIn: (dur) => `Доступно через ${dur}`,
         dailyNotReady: "Ежедневный бонус пока недоступен.",
-        dailyClosedMsg: "Просмотр закрыт до завершения. Очки не начислены.",
+        dailyClosedMsg: "Реклама не досмотрена или недоступна. Очки не начислены.",
         dailySuccessMsg: (d, pts) => `День ${d} засчитан! Начислено +${pts} очков.`,
         boxTitle: "Открыть бокс",
         boxDesc: (pts) => `Посмотрите рекламу, чтобы открыть бокс и получить <strong>+${pts} очков</strong>.`,
@@ -1599,7 +1372,7 @@
         openBoxBtn: (pts) => `Смотреть рекламу и открыть (+${pts} очк.)`,
         boxWaitBtn: (dur) => `Бокс откроется через ${dur}`,
         boxNotReady: "Бокс ещё на перезарядке.",
-        boxClosedMsg: "Реклама закрыта раньше времени. Бокс не открыт.",
+        boxClosedMsg: "Реклама не досмотрена или недоступна. Бокс не открыт.",
         boxSuccessMsg: (pts) => `Бокс открыт! Начислено +${pts} очков.`,
         wheelTitle: "Ежедневная рулетка",
         wheelDesc: (maxRolls) => `${maxRolls} вращений в день. 1 реклама = 1 вращение (${maxRolls} круток = ${maxRolls} реклам).`,
@@ -1610,7 +1383,7 @@
         wheelNoRollsBtn: (dur) => `Сброс через ${dur}`,
         wheelSpinningBtn: "Крутится...",
         wheelNoRollsMsg: "Лимит 10/10 вращений на сегодня исчерпан.",
-        wheelClosedMsg: "Реклама закрыта до конца. Вращение не начислено.",
+        wheelClosedMsg: "Реклама не досмотрена или недоступна. Вращение не начислено.",
         wheelWinMsg: (pts) => `Выигрыш в рулетке: +${pts} очков!`,
         inviteTitle: "Пригласить друзей",
         inviteDesc: (pct) => `Поделитесь ссылкой Telegram с друзьями, чтобы получать <strong>${pct}% бонусных очков</strong> от их активности.`,
@@ -1663,26 +1436,8 @@
         wdMinErr: (minPts, minUsd) => `Минимальный вывод — ${minPts} очков ($${minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Недостаточно очков на балансе.",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Заявка на вывод ${ptsStr} очков ($${usdStr} / ${tonStr} TON) добавлена в историю!`,
-        adBackBtn: "← Назад",
-        adRunning: "Идёт просмотр...",
-        adDone: "Готово! Можно продолжать",
-        adSessionTitle: "Статус просмотра",
-        adClickBadge: "ВИДЕО ЗА 100 ТАПОВ",
-        adClickHeadline: (bonus) => `СМОТРИТЕ ВИДЕО (+${bonus} ОЧК.) И СБРОС 0/100`,
-        adClickDesc: (bonus) => `После завершения видео вы получите +${bonus} очков, а счётчик тапов сбросится на 0.`,
-        adClickFinish: (bonus) => `Завершить (+${bonus} очк.) и сбросить`,
-        adBoxBadge: "РЕКЛАМА ЗА БОКС",
-        adBoxHeadline: (pts) => `СМОТРИТЕ РЕКЛАМУ ДЛЯ БОКСА (+${pts} ОЧК.)`,
-        adBoxDesc: (pts) => `Дождитесь окончания таймера и шкалы прогресса, чтобы открыть бокс и получить +${pts} очков.`,
-        adBoxFinish: (pts) => `Завершить и открыть бокс (+${pts} очк.)`,
-        adWheelBadge: "РЕКЛАМА ЗА КРУТКУ (1 КРУТКА = 1 РЕКЛАМА)",
-        adWheelHeadline: "СМОТРИТЕ РЕКЛАМУ ДЛЯ ВРАЩЕНИЯ",
-        adWheelDesc: "Досмотрите рекламу до конца, чтобы крутить рулетку и выиграть очки.",
-        adWheelFinish: "Завершить и крутить",
-        adDailyBadge: "ЕЖЕДНЕВНЫЙ ВХОД",
-        adDailyHeadline: (d, pts) => `ВХОД — ДЕНЬ ${d} (+${pts} ОЧК.)`,
-        adDailyDesc: "Дождитесь окончания таймера и шкалы прогресса, чтобы забрать награду за вход.",
-        adDailyFinish: (pts) => `Завершить и забрать +${pts} очк.`,
+        adLoading: "Загрузка рекламы...",
+        adClickFailMsg: "Реклама не завершена или пока недоступна. Попробуйте ещё раз.",
         shareText: "Играй в Daily Reward Game в Telegram и зарабатывай очки вместе!"
       }
     };
@@ -1875,24 +1630,6 @@
     const wdHistoryTitleTextEl = document.getElementById("wdHistoryTitleText");
     const wdHistoryListEl = document.getElementById("wdHistoryList");
 
-    const adScreenEl = document.getElementById("adScreen");
-    const adBackBtn = document.getElementById("adBackBtn");
-    const adClockPillEl = document.getElementById("adClockPill");
-    const adBadgeTextEl = document.getElementById("adBadgeText");
-    const adHeadlineTextEl = document.getElementById("adHeadlineText");
-    const adDescTextEl = document.getElementById("adDescText");
-    const adSessionStatusTitleEl = document.getElementById("adSessionStatusTitle");
-    const adStatusLabelEl = document.getElementById("adStatusLabel");
-    const adProgressFillEl = document.getElementById("adProgressFill");
-    const adProgressLabelEl = document.getElementById("adProgressLabel");
-    const finishAdClaimBtn = document.getElementById("finishAdClaimBtn");
-    const segFills = [
-      document.getElementById("segFill0"),
-      document.getElementById("segFill1"),
-      document.getElementById("segFill2"),
-      document.getElementById("segFill3")
-    ];
-
     playerNameEl.textContent = playerName;
     avatarInitialEl.textContent = (playerName.trim()[0] || "D").toUpperCase();
     refIdTextEl.textContent = playerId;
@@ -1901,12 +1638,47 @@
     inviteLinkBoxEl.textContent = inviteUrl;
 
     let activeLbMode = "ads"; // "ads" | "invite"
-    let adRafId = null;
-    let adStartTime = 0;
-    let adCompleted = false;
-    let currentAdPurpose = null; // "daily" | "click_cycle" | "open_box" | "wheel_roll"
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
+    let isAdLoading = false;
+    let adsgramController = null;
+
+    function getAdsGramController() {
+      if (!adsgramController && window.Adsgram && typeof window.Adsgram.init === "function") {
+        adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+      }
+      return adsgramController;
+    }
+
+    async function runRewardedAd(onSuccess, onFail) {
+      if (isAdLoading) return false;
+      isAdLoading = true;
+      const tr = t();
+      const prevLockText = openClickAdBtn.textContent;
+      openClickAdBtn.disabled = true;
+      openClickAdBtn.textContent = tr.adLoading;
+
+      try {
+        const controller = getAdsGramController();
+        if (!controller || typeof controller.show !== "function") {
+          throw new Error("ADSGRAM_SDK_NOT_READY");
+        }
+        await controller.show();
+        if (typeof onSuccess === "function") {
+          onSuccess();
+        }
+        return true;
+      } catch (err) {
+        if (typeof onFail === "function") {
+          onFail(err);
+        }
+        return false;
+      } finally {
+        isAdLoading = false;
+        openClickAdBtn.disabled = false;
+        openClickAdBtn.textContent = prevLockText;
+      }
+    }
 
     function polarToCartesian(cx, cy, r, angleDeg) {
       const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -1995,13 +1767,6 @@
       return `${String(hours).padStart(2, "0")}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
     }
 
-    function formatClockSec(sec) {
-      const safeSec = Math.max(0, Math.ceil(sec));
-      const m = Math.floor(safeSec / 60);
-      const s = safeSec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
     function pointsToUsd(pts) {
       return pts / POINTS_PER_USD;
     }
@@ -2086,10 +1851,6 @@
       previewTonLabelEl.textContent = tr.previewTonLabel;
       submitWdBtn.textContent = tr.submitWdBtn;
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
-
-      adBackBtn.textContent = tr.adBackBtn;
-      adSessionStatusTitleEl.textContent = tr.adSessionTitle;
-      adStatusLabelEl.textContent = adCompleted ? tr.adDone : tr.adRunning;
     }
 
     function renderWheelUI() {
@@ -2233,19 +1994,6 @@
         openBoxBtn.disabled = false;
         openBoxBtn.textContent = tr.openBoxBtn(BOX_REWARD_POINTS);
       }
-    }
-
-    function updateAdVisual(progressRatio, remainingSec) {
-      const pct = Math.min(100, Math.max(0, Math.round(progressRatio * 100)));
-      adProgressFillEl.style.width = `${pct}%`;
-      adProgressLabelEl.textContent = `${pct}%`;
-      adClockPillEl.textContent = formatClockSec(remainingSec);
-
-      segFills.forEach((el, idx) => {
-        const segStart = idx * 0.25;
-        const segPct = Math.min(100, Math.max(0, ((progressRatio - segStart) / 0.25) * 100));
-        el.style.width = `${segPct}%`;
-      });
     }
 
     function renderLeaderboard() {
@@ -2401,71 +2149,21 @@
       setTimeout(() => pop.remove(), 680);
     }
 
-    function closeAdScreen() {
-      if (adRafId) {
-        cancelAnimationFrame(adRafId);
-        adRafId = null;
-      }
-      adCompleted = false;
-      currentAdPurpose = null;
-      finishAdClaimBtn.disabled = true;
-      adScreenEl.classList.remove("open");
-    }
-
-    function stepAdProgress(now) {
+    function triggerClickCycleRewardAd() {
       const tr = t();
-      const elapsed = now - adStartTime;
-      const ratio = Math.min(1, elapsed / AD_DURATION_MS);
-      const remainingSec = Math.max(0, (AD_DURATION_MS - elapsed) / 1000);
-      updateAdVisual(ratio, remainingSec);
-
-      if (ratio >= 1) {
-        adCompleted = true;
-        adStatusLabelEl.textContent = tr.adDone;
-        finishAdClaimBtn.disabled = false;
-        adRafId = null;
-        return;
-      }
-
-      adRafId = requestAnimationFrame(stepAdProgress);
-    }
-
-    function openAdSession(purpose) {
-      const tr = t();
-      currentAdPurpose = purpose;
-      adCompleted = false;
-      finishAdClaimBtn.disabled = true;
-      adStatusLabelEl.textContent = tr.adRunning;
-
-      if (purpose === "click_cycle") {
-        adBadgeTextEl.textContent = tr.adClickBadge;
-        adHeadlineTextEl.textContent = tr.adClickHeadline(CLICK_CYCLE_AD_BONUS);
-        adDescTextEl.textContent = tr.adClickDesc(CLICK_CYCLE_AD_BONUS);
-        finishAdClaimBtn.textContent = tr.adClickFinish(CLICK_CYCLE_AD_BONUS);
-      } else if (purpose === "open_box") {
-        adBadgeTextEl.textContent = tr.adBoxBadge;
-        adHeadlineTextEl.textContent = tr.adBoxHeadline(BOX_REWARD_POINTS);
-        adDescTextEl.textContent = tr.adBoxDesc(BOX_REWARD_POINTS);
-        finishAdClaimBtn.textContent = tr.adBoxFinish(BOX_REWARD_POINTS);
-      } else if (purpose === "wheel_roll") {
-        adBadgeTextEl.textContent = tr.adWheelBadge;
-        adHeadlineTextEl.textContent = tr.adWheelHeadline;
-        adDescTextEl.textContent = tr.adWheelDesc;
-        finishAdClaimBtn.textContent = tr.adWheelFinish;
-      } else {
-        const currentReward = getCurrentDayReward();
-        adBadgeTextEl.textContent = tr.adDailyBadge;
-        adHeadlineTextEl.textContent = tr.adDailyHeadline(currentReward.dayNumber, currentReward.amount);
-        adDescTextEl.textContent = tr.adDailyDesc;
-        finishAdClaimBtn.textContent = tr.adDailyFinish(currentReward.amount);
-      }
-
-      updateAdVisual(0, AD_DURATION_MS / 1000);
-      adScreenEl.classList.add("open");
-
-      adStartTime = performance.now();
-      if (adRafId) cancelAnimationFrame(adRafId);
-      adRafId = requestAnimationFrame(stepAdProgress);
+      runRewardedAd(
+        () => {
+          state.cycleClicks = 0;
+          state.adRequiredForClicks = false;
+          state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
+          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+          renderAll();
+        },
+        () => {
+          arenaHintTextEl.textContent = tr.adClickFailMsg;
+          renderAll();
+        }
+      );
     }
 
     langBtns.forEach((btn) => {
@@ -2483,7 +2181,7 @@
     targetEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       if (state.adRequiredForClicks) {
-        openAdSession("click_cycle");
+        triggerClickCycleRewardAd();
         return;
       }
 
@@ -2504,7 +2202,7 @@
         state.cycleClicks = CLICKS_PER_AD_CYCLE;
         state.adRequiredForClicks = true;
         renderAll();
-        openAdSession("click_cycle");
+        triggerClickCycleRewardAd();
         return;
       }
 
@@ -2512,17 +2210,38 @@
     });
 
     openClickAdBtn.addEventListener("click", () => {
-      openAdSession("click_cycle");
+      triggerClickCycleRewardAd();
     });
 
     claimDailyBtn.addEventListener("click", () => {
       const tr = t();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
       if (remaining > 0) {
+        dailyStatusEl.classList.add("err");
         dailyStatusEl.textContent = tr.dailyNotReady;
         return;
       }
-      openAdSession("daily");
+      dailyStatusEl.classList.remove("err");
+      runRewardedAd(
+        () => {
+          const freshRemaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+          if (freshRemaining <= 0) {
+            const currentReward = getCurrentDayReward();
+            state.lastClaimAt = Date.now();
+            state.points = roundPts(state.points + currentReward.amount);
+            state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+            state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
+            dailyStatusEl.classList.remove("err");
+            dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount);
+          }
+          renderAll();
+        },
+        () => {
+          dailyStatusEl.classList.add("err");
+          dailyStatusEl.textContent = tr.dailyClosedMsg;
+          renderAll();
+        }
+      );
     });
 
     openBoxBtn.addEventListener("click", () => {
@@ -2534,7 +2253,24 @@
         return;
       }
       boxStatusEl.classList.remove("err");
-      openAdSession("open_box");
+      runRewardedAd(
+        () => {
+          const freshBoxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
+          if (freshBoxRemaining <= 0) {
+            state.lastBoxClaimAt = Date.now();
+            state.points = roundPts(state.points + BOX_REWARD_POINTS);
+            state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+            boxStatusEl.classList.remove("err");
+            boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
+          }
+          renderAll();
+        },
+        () => {
+          boxStatusEl.classList.add("err");
+          boxStatusEl.textContent = tr.boxClosedMsg;
+          renderAll();
+        }
+      );
     });
 
     spinWheelBtn.addEventListener("click", () => {
@@ -2547,71 +2283,16 @@
         return;
       }
       wheelStatusEl.classList.remove("err");
-      openAdSession("wheel_roll");
-    });
-
-    adBackBtn.addEventListener("click", () => {
-      const tr = t();
-      if (currentAdPurpose === "daily") {
-        dailyStatusEl.textContent = tr.dailyClosedMsg;
-      } else if (currentAdPurpose === "open_box") {
-        boxStatusEl.classList.add("err");
-        boxStatusEl.textContent = tr.boxClosedMsg;
-      } else if (currentAdPurpose === "wheel_roll") {
-        wheelStatusEl.classList.add("err");
-        wheelStatusEl.textContent = tr.wheelClosedMsg;
-      }
-      closeAdScreen();
-      renderAll();
-    });
-
-    finishAdClaimBtn.addEventListener("click", () => {
-      if (!adCompleted) return;
-      const tr = t();
-
-      if (currentAdPurpose === "click_cycle") {
-        state.cycleClicks = 0;
-        state.adRequiredForClicks = false;
-        state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
-        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-        closeAdScreen();
-        renderAll();
-        return;
-      }
-
-      if (currentAdPurpose === "open_box") {
-        const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
-        if (boxRemaining <= 0) {
-          state.lastBoxClaimAt = Date.now();
-          state.points = roundPts(state.points + BOX_REWARD_POINTS);
-          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-          boxStatusEl.classList.remove("err");
-          boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
+      runRewardedAd(
+        () => {
+          startWheelSpinAfterAd();
+        },
+        () => {
+          wheelStatusEl.classList.add("err");
+          wheelStatusEl.textContent = tr.wheelClosedMsg;
+          renderAll();
         }
-        closeAdScreen();
-        renderAll();
-        return;
-      }
-
-      if (currentAdPurpose === "wheel_roll") {
-        closeAdScreen();
-        startWheelSpinAfterAd();
-        return;
-      }
-
-      if (currentAdPurpose === "daily") {
-        const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-        if (remaining <= 0) {
-          const currentReward = getCurrentDayReward();
-          state.lastClaimAt = Date.now();
-          state.points = roundPts(state.points + currentReward.amount);
-          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-          state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
-          dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount);
-        }
-        closeAdScreen();
-        renderAll();
-      }
+      );
     });
 
     shareInviteBtn.addEventListener("click", () => {
