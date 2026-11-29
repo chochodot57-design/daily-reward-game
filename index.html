@@ -1286,6 +1286,11 @@
     const MONETAG_SLOT_DAILY_LIMIT = 20;    // 20 Invite + 20 Ranks = 40 ads/day
     const MONETAG_RESET_MS = 24 * 60 * 60 * 1000;
 
+    // Ad pacing: 30s cooldown between ads, 1h break after 10 watched ads
+    const AD_COOLDOWN_MS = 30 * 1000;
+    const MAX_ADS_BEFORE_BREAK = 10;
+    const LONG_BREAK_MS = 60 * 60 * 1000;
+
     // Point scheme for 60% Operator : 40% User split (Est. CPM $1.00 = $0.001/ad)
     const CLICKS_PER_AD_CYCLE = 100;
     const POINTS_PER_CLICK = 0.2;           // 100 taps = 20 points
@@ -1354,6 +1359,10 @@
         lockTitle: "100 Taps Reached!",
         lockDesc: (bonus) => `Watch a video ad to claim <strong>+${bonus} Points</strong>, reset the tap cycle back to 0/100, and keep tapping.`,
         openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
+        adBreakBtn: (dur) => `1h Break (${dur})`,
+        adCooldownBtn: (dur) => `Wait ${dur}`,
+        adBreakMsg: (dur) => `10 ads reached! 1-hour break active (${dur} left).`,
+        adCooldownMsg: (dur) => `Please wait ${dur} before watching the next ad.`,
         dailyTitle: "Daily Check-In (7 Days)",
         dailyDesc: "Complete daily check-in sessions to collect streak points every day.",
         dayLabel: (d) => `Day ${d}`,
@@ -1465,6 +1474,10 @@
         lockTitle: "100 тапов достигнуто!",
         lockDesc: (bonus) => `Посмотрите видеорекламу, чтобы получить <strong>+${bonus} очков</strong>, сбросить цикл на 0/100 и продолжить.`,
         openClickAdBtn: (bonus) => `Смотреть видео (+${bonus} очк.) и сбросить на 0`,
+        adBreakBtn: (dur) => `Пауза 1ч (${dur})`,
+        adCooldownBtn: (dur) => `Ждите ${dur}`,
+        adBreakMsg: (dur) => `Достигнуто 10 реклам! Пауза 1 час (осталось ${dur}).`,
+        adCooldownMsg: (dur) => `Подождите ${dur} перед следующей рекламой.`,
         dailyTitle: "Ежедневный вход (7 дней)",
         dailyDesc: "Заходите каждый день и получайте бонусные очки за серию входов.",
         dayLabel: (d) => `День ${d}`,
@@ -1587,6 +1600,9 @@
       adRequiredForClicks: false,
       points: 0,
       adsWatched: 0,
+      lastAdAt: 0,
+      adStreakCount: 0,
+      adBreakUntil: 0,
       streakIndex: 0,
       lastClaimAt: 0,
       lastBoxClaimAt: 0,
@@ -1616,6 +1632,9 @@
           ...parsed,
           points: roundPts(parsed.points || 0),
           adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
+          lastAdAt: Number(parsed.lastAdAt) || 0,
+          adStreakCount: Math.max(0, Math.floor(Number(parsed.adStreakCount) || 0)),
+          adBreakUntil: Number(parsed.adBreakUntil) || 0,
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
           rollWindowStartAt: Number(parsed.rollWindowStartAt) || 0,
@@ -1637,6 +1656,43 @@
       state.adRequiredForClicks = true;
     }
 
+    function syncAdPacing(now = Date.now()) {
+      if (state.adBreakUntil && now >= state.adBreakUntil) {
+        state.adBreakUntil = 0;
+        state.adStreakCount = 0;
+      }
+    }
+
+    function checkAdPacing(now = Date.now()) {
+      syncAdPacing(now);
+      if (state.adBreakUntil && now < state.adBreakUntil) {
+        return {
+          allowed: false,
+          reason: "break",
+          remainingMs: state.adBreakUntil - now
+        };
+      }
+      if (state.lastAdAt && (now - state.lastAdAt) < AD_COOLDOWN_MS) {
+        return {
+          allowed: false,
+          reason: "cooldown",
+          remainingMs: AD_COOLDOWN_MS - (now - state.lastAdAt)
+        };
+      }
+      return { allowed: true, reason: null, remainingMs: 0 };
+    }
+
+    function recordCompletedAd(now = Date.now()) {
+      syncAdPacing(now);
+      state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+      state.lastAdAt = now;
+      state.adStreakCount = (Number(state.adStreakCount) || 0) + 1;
+
+      if (state.adStreakCount >= MAX_ADS_BEFORE_BREAK) {
+        state.adBreakUntil = now + LONG_BREAK_MS;
+      }
+    }
+
     function syncRollWindow() {
       const now = Date.now();
       if (!state.rollWindowStartAt || (now - state.rollWindowStartAt) >= WHEEL_RESET_MS) {
@@ -1654,6 +1710,7 @@
       }
     }
 
+    syncAdPacing();
     syncRollWindow();
     syncMonetagWindow();
 
@@ -1817,10 +1874,36 @@
       el.classList.toggle("err", Boolean(isErr));
     }
 
+    function renderClickLockUI() {
+      const tr = t();
+      if (!state.adRequiredForClicks) {
+        arenaLockOverlayEl.classList.remove("open");
+        return;
+      }
+      arenaLockOverlayEl.classList.add("open");
+      if (isAdLoading) {
+        openClickAdBtn.disabled = true;
+        openClickAdBtn.textContent = tr.adLoading;
+        return;
+      }
+      const pacing = checkAdPacing();
+      if (!pacing.allowed) {
+        openClickAdBtn.disabled = true;
+        const dur = formatDuration(pacing.remainingMs);
+        openClickAdBtn.textContent = pacing.reason === "break"
+          ? tr.adBreakBtn(dur)
+          : tr.adCooldownBtn(dur);
+      } else {
+        openClickAdBtn.disabled = false;
+        openClickAdBtn.textContent = tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
+      }
+    }
+
     function renderMonetagSlotsUI() {
       syncMonetagWindow();
       const tr = t();
       const resetRemaining = MONETAG_RESET_MS - (Date.now() - state.monetagWindowStartAt);
+      const pacing = checkAdPacing();
 
       monetagBtns.forEach((btn) => {
         const slot = btn.getAttribute("data-slot") || "invite";
@@ -1834,29 +1917,45 @@
 
         if (isMonetagShowing) {
           btn.disabled = true;
-        } else if (left > 0) {
-          btn.disabled = false;
-          btn.textContent = tr.monetagBtnText(MONETAG_BONUS_POINTS);
-        } else {
+        } else if (left <= 0) {
           btn.disabled = true;
           btn.textContent = tr.monetagLimitBtnText(formatDuration(resetRemaining));
+        } else if (!pacing.allowed) {
+          btn.disabled = true;
+          const dur = formatDuration(pacing.remainingMs);
+          btn.textContent = pacing.reason === "break"
+            ? tr.adBreakBtn(dur)
+            : tr.adCooldownBtn(dur);
+        } else {
+          btn.disabled = false;
+          btn.textContent = tr.monetagBtnText(MONETAG_BONUS_POINTS);
         }
       });
     }
 
     async function runRewardedAd(onSuccess, onFail) {
       if (isAdLoading) return false;
-      isAdLoading = true;
       const tr = t();
-      const prevLockText = openClickAdBtn.textContent;
-      openClickAdBtn.disabled = true;
-      openClickAdBtn.textContent = tr.adLoading;
+      const pacing = checkAdPacing();
+      if (!pacing.allowed) {
+        if (typeof onFail === "function") {
+          onFail({
+            code: pacing.reason === "break" ? "AD_BREAK" : "AD_COOLDOWN",
+            remainingMs: pacing.remainingMs
+          });
+        }
+        return false;
+      }
+
+      isAdLoading = true;
+      renderClickLockUI();
 
       try {
         const controller = getAdsGramController();
         if (controller && typeof controller.show === "function") {
           try {
             await controller.show();
+            recordCompletedAd();
             if (typeof onSuccess === "function") onSuccess();
             return true;
           } catch (adsgramErr) {
@@ -1864,6 +1963,7 @@
               isMonetagShowing = true;
               try {
                 await showMonetagRewardedInterstitial();
+                recordCompletedAd();
                 if (typeof onSuccess === "function") onSuccess();
                 return true;
               } finally {
@@ -1878,6 +1978,7 @@
           isMonetagShowing = true;
           try {
             await showMonetagRewardedInterstitial();
+            recordCompletedAd();
             if (typeof onSuccess === "function") onSuccess();
             return true;
           } finally {
@@ -1893,8 +1994,7 @@
         return false;
       } finally {
         isAdLoading = false;
-        openClickAdBtn.disabled = false;
-        openClickAdBtn.textContent = prevLockText;
+        renderClickLockUI();
       }
     }
 
@@ -2076,6 +2176,7 @@
       const tr = t();
       const rollsLeft = Math.max(0, DAILY_MAX_ROLLS - state.rollsUsedToday);
       const resetRemaining = WHEEL_RESET_MS - (Date.now() - state.rollWindowStartAt);
+      const pacing = checkAdPacing();
 
       wheelQuotaPillEl.textContent = tr.wheelQuotaLeft(rollsLeft, DAILY_MAX_ROLLS);
       wheelLastWinValEl.textContent = state.lastWheelWin !== null
@@ -2085,12 +2186,18 @@
       if (isWheelSpinning) {
         spinWheelBtn.disabled = true;
         spinWheelBtn.textContent = tr.wheelSpinningBtn;
-      } else if (rollsLeft > 0) {
-        spinWheelBtn.disabled = false;
-        spinWheelBtn.textContent = tr.wheelSpinBtn(rollsLeft);
-      } else {
+      } else if (rollsLeft <= 0) {
         spinWheelBtn.disabled = true;
         spinWheelBtn.textContent = tr.wheelNoRollsBtn(formatDuration(resetRemaining));
+      } else if (!pacing.allowed) {
+        spinWheelBtn.disabled = true;
+        const dur = formatDuration(pacing.remainingMs);
+        spinWheelBtn.textContent = pacing.reason === "break"
+          ? tr.adBreakBtn(dur)
+          : tr.adCooldownBtn(dur);
+      } else {
+        spinWheelBtn.disabled = false;
+        spinWheelBtn.textContent = tr.wheelSpinBtn(rollsLeft);
       }
     }
 
@@ -2102,7 +2209,6 @@
 
       isWheelSpinning = true;
       state.rollsUsedToday += 1;
-      state.adsWatched = (Number(state.adsWatched) || 0) + 1;
       renderWheelUI();
       saveState();
 
@@ -2201,11 +2307,20 @@
     function renderBoxUI() {
       const tr = t();
       const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
+      const pacing = checkAdPacing();
       if (boxRemaining > 0) {
         boxVisualIconEl.textContent = "📦";
         boxSubTextEl.textContent = tr.boxSubWait(formatDuration(boxRemaining));
         openBoxBtn.disabled = true;
         openBoxBtn.textContent = tr.boxWaitBtn(formatDuration(boxRemaining));
+      } else if (!pacing.allowed) {
+        boxVisualIconEl.textContent = "🎁";
+        boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
+        openBoxBtn.disabled = true;
+        const dur = formatDuration(pacing.remainingMs);
+        openBoxBtn.textContent = pacing.reason === "break"
+          ? tr.adBreakBtn(dur)
+          : tr.adCooldownBtn(dur);
       } else {
         boxVisualIconEl.textContent = "🎁";
         boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
@@ -2317,6 +2432,7 @@
     }
 
     function renderAll() {
+      syncAdPacing();
       syncRollWindow();
       syncMonetagWindow();
       const tr = t();
@@ -2332,19 +2448,22 @@
         : tr.cycleRemain(remain);
       cycleFillEl.style.width = `${Math.min(100, (state.cycleClicks / CLICKS_PER_AD_CYCLE) * 100)}%`;
 
-      if (state.adRequiredForClicks) {
-        arenaLockOverlayEl.classList.add("open");
-      } else {
-        arenaLockOverlayEl.classList.remove("open");
-      }
+      renderClickLockUI();
 
       refCountTextEl.textContent = formatInt(state.invitedCount);
 
       const currentReward = getCurrentDayReward();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      const pacing = checkAdPacing();
       if (remaining > 0) {
         claimDailyBtn.disabled = true;
         claimDailyBtn.textContent = tr.availableIn(formatDuration(remaining));
+      } else if (!pacing.allowed) {
+        claimDailyBtn.disabled = true;
+        const dur = formatDuration(pacing.remainingMs);
+        claimDailyBtn.textContent = pacing.reason === "break"
+          ? tr.adBreakBtn(dur)
+          : tr.adCooldownBtn(dur);
       } else {
         claimDailyBtn.disabled = false;
         claimDailyBtn.textContent = tr.claimDailyBtn(currentReward.dayNumber, currentReward.amount);
@@ -2376,11 +2495,16 @@
           state.cycleClicks = 0;
           state.adRequiredForClicks = false;
           state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
-          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
           renderAll();
         },
-        () => {
-          arenaHintTextEl.textContent = tr.adClickFailMsg;
+        (err) => {
+          if (err && err.code === "AD_BREAK") {
+            arenaHintTextEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
+          } else if (err && err.code === "AD_COOLDOWN") {
+            arenaHintTextEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
+          } else {
+            arenaHintTextEl.textContent = tr.adClickFailMsg;
+          }
           renderAll();
         }
       );
@@ -2400,15 +2524,24 @@
           return;
         }
 
+        const pacing = checkAdPacing();
+        if (!pacing.allowed) {
+          const dur = formatDuration(pacing.remainingMs);
+          const msg = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
+          setSlotNote(slot, msg, true);
+          renderMonetagSlotsUI();
+          return;
+        }
+
         isMonetagShowing = true;
         renderMonetagSlotsUI();
         setSlotNote(slot, tr.adLoading, false);
 
         try {
           await showMonetagRewardedInterstitial();
+          recordCompletedAd();
           incrementMonetagSlotUsed(slot);
           state.points = roundPts(state.points + MONETAG_BONUS_POINTS);
-          state.adsWatched = (Number(state.adsWatched) || 0) + 1;
           setSlotNote(slot, tr.monetagRewardedMsg(MONETAG_BONUS_POINTS), false);
           renderAll();
         } catch (e) {
@@ -2475,6 +2608,13 @@
         dailyStatusEl.textContent = tr.dailyNotReady;
         return;
       }
+      const pacing = checkAdPacing();
+      if (!pacing.allowed) {
+        dailyStatusEl.classList.add("err");
+        const dur = formatDuration(pacing.remainingMs);
+        dailyStatusEl.textContent = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
+        return;
+      }
       dailyStatusEl.classList.remove("err");
       runRewardedAd(
         () => {
@@ -2483,16 +2623,21 @@
             const currentReward = getCurrentDayReward();
             state.lastClaimAt = Date.now();
             state.points = roundPts(state.points + currentReward.amount);
-            state.adsWatched = (Number(state.adsWatched) || 0) + 1;
             state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
             dailyStatusEl.classList.remove("err");
             dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount);
           }
           renderAll();
         },
-        () => {
+        (err) => {
           dailyStatusEl.classList.add("err");
-          dailyStatusEl.textContent = tr.dailyClosedMsg;
+          if (err && err.code === "AD_BREAK") {
+            dailyStatusEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
+          } else if (err && err.code === "AD_COOLDOWN") {
+            dailyStatusEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
+          } else {
+            dailyStatusEl.textContent = tr.dailyClosedMsg;
+          }
           renderAll();
         }
       );
@@ -2506,6 +2651,13 @@
         boxStatusEl.textContent = tr.boxNotReady;
         return;
       }
+      const pacing = checkAdPacing();
+      if (!pacing.allowed) {
+        boxStatusEl.classList.add("err");
+        const dur = formatDuration(pacing.remainingMs);
+        boxStatusEl.textContent = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
+        return;
+      }
       boxStatusEl.classList.remove("err");
       runRewardedAd(
         () => {
@@ -2513,15 +2665,20 @@
           if (freshBoxRemaining <= 0) {
             state.lastBoxClaimAt = Date.now();
             state.points = roundPts(state.points + BOX_REWARD_POINTS);
-            state.adsWatched = (Number(state.adsWatched) || 0) + 1;
             boxStatusEl.classList.remove("err");
             boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
           }
           renderAll();
         },
-        () => {
+        (err) => {
           boxStatusEl.classList.add("err");
-          boxStatusEl.textContent = tr.boxClosedMsg;
+          if (err && err.code === "AD_BREAK") {
+            boxStatusEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
+          } else if (err && err.code === "AD_COOLDOWN") {
+            boxStatusEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
+          } else {
+            boxStatusEl.textContent = tr.boxClosedMsg;
+          }
           renderAll();
         }
       );
@@ -2536,14 +2693,27 @@
         wheelStatusEl.textContent = tr.wheelNoRollsMsg;
         return;
       }
+      const pacing = checkAdPacing();
+      if (!pacing.allowed) {
+        wheelStatusEl.classList.add("err");
+        const dur = formatDuration(pacing.remainingMs);
+        wheelStatusEl.textContent = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
+        return;
+      }
       wheelStatusEl.classList.remove("err");
       runRewardedAd(
         () => {
           startWheelSpinAfterAd();
         },
-        () => {
+        (err) => {
           wheelStatusEl.classList.add("err");
-          wheelStatusEl.textContent = tr.wheelClosedMsg;
+          if (err && err.code === "AD_BREAK") {
+            wheelStatusEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
+          } else if (err && err.code === "AD_COOLDOWN") {
+            wheelStatusEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
+          } else {
+            wheelStatusEl.textContent = tr.wheelClosedMsg;
+          }
           renderAll();
         }
       );
@@ -2696,21 +2866,25 @@
     setInterval(() => {
       const tr = t();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      const pacing = checkAdPacing();
+
       if (remaining > 0) {
         claimDailyBtn.disabled = true;
         claimDailyBtn.textContent = tr.availableIn(formatDuration(remaining));
+      } else if (!pacing.allowed) {
+        claimDailyBtn.disabled = true;
+        const dur = formatDuration(pacing.remainingMs);
+        claimDailyBtn.textContent = pacing.reason === "break"
+          ? tr.adBreakBtn(dur)
+          : tr.adCooldownBtn(dur);
       } else if (claimDailyBtn.disabled) {
         renderAll();
       }
 
-      const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
-      if (boxRemaining > 0) {
-        openBoxBtn.disabled = true;
-        boxVisualIconEl.textContent = "📦";
-        boxSubTextEl.textContent = tr.boxSubWait(formatDuration(boxRemaining));
-        openBoxBtn.textContent = tr.boxWaitBtn(formatDuration(boxRemaining));
-      } else if (openBoxBtn.disabled) {
-        renderBoxUI();
+      renderBoxUI();
+
+      if (state.adRequiredForClicks) {
+        renderClickLockUI();
       }
 
       if (!isWheelSpinning) {
