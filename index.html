@@ -391,7 +391,7 @@
       border-radius: 14px;
       padding: 11px 12px;
       margin-top: 12px;
-      min-height: 88px;
+      min-height: 92px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -400,12 +400,27 @@
       overflow: hidden;
     }
 
+    .partner-ad-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .partner-ad-label {
       font-size: 10px;
       font-weight: 800;
       color: var(--muted);
       letter-spacing: 0.5px;
       text-transform: uppercase;
+    }
+
+    .partner-ad-quota {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7dd3fc;
+      white-space: nowrap;
     }
 
     .partner-ad-body {
@@ -1141,10 +1156,13 @@
         </div>
 
         <div class="partner-ad-slot" id="monetagSlotInvite">
-          <span class="partner-ad-label">Sponsored • Zone 12379263</span>
+          <div class="partner-ad-header">
+            <span class="partner-ad-label">Sponsored • Zone 12379263</span>
+            <span class="partner-ad-quota" id="monetagQuotaInvite">20 / 20 Left</span>
+          </div>
           <div class="partner-ad-body" id="monetagBodyInvite">
-            <button class="monetag-trigger-btn monetag-btn" type="button">Watch Bonus Ad (+15 Pts)</button>
-            <div class="partner-ad-note monetag-note"></div>
+            <button class="monetag-trigger-btn monetag-btn" data-slot="invite" type="button">Watch Bonus Ad (+15 Pts)</button>
+            <div class="partner-ad-note monetag-note" id="monetagNoteInvite"></div>
           </div>
         </div>
       </div>
@@ -1164,10 +1182,13 @@
         <div id="leaderboardList" class="lb-list"></div>
 
         <div class="partner-ad-slot" id="monetagSlotRanks">
-          <span class="partner-ad-label">Sponsored • Zone 12379263</span>
+          <div class="partner-ad-header">
+            <span class="partner-ad-label">Sponsored • Zone 12379263</span>
+            <span class="partner-ad-quota" id="monetagQuotaRanks">20 / 20 Left</span>
+          </div>
           <div class="partner-ad-body" id="monetagBodyRanks">
-            <button class="monetag-trigger-btn monetag-btn" type="button">Watch Bonus Ad (+15 Pts)</button>
-            <div class="partner-ad-note monetag-note"></div>
+            <button class="monetag-trigger-btn monetag-btn" data-slot="ranks" type="button">Watch Bonus Ad (+15 Pts)</button>
+            <div class="partner-ad-note monetag-note" id="monetagNoteRanks"></div>
           </div>
         </div>
       </div>
@@ -1262,6 +1283,8 @@
     const MONETAG_ZONE_ID = "12379263";
     const MONETAG_SDK_FN = "show_12379263";
     const MONETAG_BONUS_POINTS = 15;
+    const MONETAG_SLOT_DAILY_LIMIT = 20;    // 20 Invite + 20 Ranks = 40 ads/day
+    const MONETAG_RESET_MS = 24 * 60 * 60 * 1000;
 
     // Point scheme for 60% Operator : 40% User split (Est. CPM $1.00 = $0.001/ad)
     const CLICKS_PER_AD_CYCLE = 100;
@@ -1370,7 +1393,10 @@
         refBanner: (pct) => `Referral Commission: <strong>${pct}% of point earnings</strong> from friends who join via your link.`,
         refIdLabel: "Your Code / ID",
         refCountLabel: "Detected Invites",
+        monetagQuotaText: (left, maxLimit) => `${left} / ${maxLimit} Left`,
         monetagBtnText: (pts) => `Watch Bonus Ad (+${pts} Pts)`,
+        monetagLimitBtnText: (dur) => `Reset in ${dur}`,
+        monetagLimitMsg: (maxLimit) => `Daily ${maxLimit}/${maxLimit} limit reached for this slot.`,
         monetagNotReady: "Ad unavailable right now. Please try again later.",
         monetagRewardedMsg: (pts) => `Ad completed! +${pts} points added.`,
         lbTabAds: "🎬 Ad Watchers",
@@ -1478,7 +1504,10 @@
         refBanner: (pct) => `Реферальный бонус: <strong>${pct}% от заработанных очков</strong> друзей по вашей ссылке.`,
         refIdLabel: "Ваш код / ID",
         refCountLabel: "Приглашено друзей",
+        monetagQuotaText: (left, maxLimit) => `Осталось ${left} / ${maxLimit}`,
         monetagBtnText: (pts) => `Бонусная реклама (+${pts} очк.)`,
+        monetagLimitBtnText: (dur) => `Сброс через ${dur}`,
+        monetagLimitMsg: (maxLimit) => `Лимит ${maxLimit}/${maxLimit} для этого слота на сегодня исчерпан.`,
         monetagNotReady: "Реклама сейчас недоступна. Попробуйте позже.",
         monetagRewardedMsg: (pts) => `Реклама просмотрена! Начислено +${pts} очков.`,
         lbTabAds: "🎬 Просмотры",
@@ -1563,6 +1592,9 @@
       lastBoxClaimAt: 0,
       rollsUsedToday: 0,
       rollWindowStartAt: 0,
+      monetagInviteUsedToday: 0,
+      monetagRanksUsedToday: 0,
+      monetagWindowStartAt: 0,
       lastWheelWin: null,
       invitedCount: 0,
       claimedFromRef: null,
@@ -1587,6 +1619,9 @@
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
           rollWindowStartAt: Number(parsed.rollWindowStartAt) || 0,
+          monetagInviteUsedToday: Math.max(0, Math.floor(Number(parsed.monetagInviteUsedToday) || 0)),
+          monetagRanksUsedToday: Math.max(0, Math.floor(Number(parsed.monetagRanksUsedToday) || 0)),
+          monetagWindowStartAt: Number(parsed.monetagWindowStartAt) || 0,
           lastWheelWin: parsed.lastWheelWin !== undefined && parsed.lastWheelWin !== null ? Number(parsed.lastWheelWin) : null,
           walletAddress: fallbackTon,
           wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
@@ -1609,7 +1644,18 @@
         state.rollsUsedToday = 0;
       }
     }
+
+    function syncMonetagWindow() {
+      const now = Date.now();
+      if (!state.monetagWindowStartAt || (now - state.monetagWindowStartAt) >= MONETAG_RESET_MS) {
+        state.monetagWindowStartAt = now;
+        state.monetagInviteUsedToday = 0;
+        state.monetagRanksUsedToday = 0;
+      }
+    }
+
     syncRollWindow();
+    syncMonetagWindow();
 
     const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
       ? String(tg.initDataUnsafe.start_param)
@@ -1686,8 +1732,11 @@
     const refCountLabelEl = document.getElementById("refCountLabel");
     const refIdTextEl = document.getElementById("refIdText");
     const refCountTextEl = document.getElementById("refCountText");
+    const monetagQuotaInviteEl = document.getElementById("monetagQuotaInvite");
+    const monetagQuotaRanksEl = document.getElementById("monetagQuotaRanks");
+    const monetagNoteInviteEl = document.getElementById("monetagNoteInvite");
+    const monetagNoteRanksEl = document.getElementById("monetagNoteRanks");
     const monetagBtns = document.querySelectorAll(".monetag-btn");
-    const monetagNotes = document.querySelectorAll(".monetag-note");
 
     const lbTitleEl = document.getElementById("lbTitle");
     const lbDescEl = document.getElementById("lbDesc");
@@ -1747,10 +1796,51 @@
       return Promise.resolve(fn());
     }
 
-    function setMonetagNotes(msg, isErr) {
-      monetagNotes.forEach((el) => {
-        el.textContent = msg || "";
-        el.classList.toggle("err", Boolean(isErr));
+    function getMonetagSlotUsed(slot) {
+      return slot === "ranks"
+        ? Math.max(0, Math.floor(Number(state.monetagRanksUsedToday) || 0))
+        : Math.max(0, Math.floor(Number(state.monetagInviteUsedToday) || 0));
+    }
+
+    function incrementMonetagSlotUsed(slot) {
+      if (slot === "ranks") {
+        state.monetagRanksUsedToday = getMonetagSlotUsed("ranks") + 1;
+      } else {
+        state.monetagInviteUsedToday = getMonetagSlotUsed("invite") + 1;
+      }
+    }
+
+    function setSlotNote(slot, msg, isErr) {
+      const el = slot === "ranks" ? monetagNoteRanksEl : monetagNoteInviteEl;
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("err", Boolean(isErr));
+    }
+
+    function renderMonetagSlotsUI() {
+      syncMonetagWindow();
+      const tr = t();
+      const resetRemaining = MONETAG_RESET_MS - (Date.now() - state.monetagWindowStartAt);
+
+      monetagBtns.forEach((btn) => {
+        const slot = btn.getAttribute("data-slot") || "invite";
+        const used = getMonetagSlotUsed(slot);
+        const left = Math.max(0, MONETAG_SLOT_DAILY_LIMIT - used);
+        const quotaEl = slot === "ranks" ? monetagQuotaRanksEl : monetagQuotaInviteEl;
+
+        if (quotaEl) {
+          quotaEl.textContent = tr.monetagQuotaText(left, MONETAG_SLOT_DAILY_LIMIT);
+        }
+
+        if (isMonetagShowing) {
+          btn.disabled = true;
+        } else if (left > 0) {
+          btn.disabled = false;
+          btn.textContent = tr.monetagBtnText(MONETAG_BONUS_POINTS);
+        } else {
+          btn.disabled = true;
+          btn.textContent = tr.monetagLimitBtnText(formatDuration(resetRemaining));
+        }
       });
     }
 
@@ -1959,9 +2049,6 @@
       refCommissionBannerEl.innerHTML = tr.refBanner(pctRef);
       refIdLabelEl.textContent = tr.refIdLabel;
       refCountLabelEl.textContent = tr.refCountLabel;
-      monetagBtns.forEach((btn) => {
-        btn.textContent = tr.monetagBtnText(MONETAG_BONUS_POINTS);
-      });
 
       lbTabAdsBtn.textContent = tr.lbTabAds;
       lbTabInviteBtn.textContent = tr.lbTabInvite;
@@ -2231,6 +2318,7 @@
 
     function renderAll() {
       syncRollWindow();
+      syncMonetagWindow();
       const tr = t();
       applyStaticTranslations();
 
@@ -2265,6 +2353,7 @@
       renderStreakGrid();
       renderBoxUI();
       renderWheelUI();
+      renderMonetagSlotsUI();
       renderLeaderboard();
       renderWalletUI();
       saveState();
@@ -2299,23 +2388,34 @@
 
     monetagBtns.forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (isMonetagShowing) return;
+        syncMonetagWindow();
         const tr = t();
+        const slot = btn.getAttribute("data-slot") || "invite";
+        const used = getMonetagSlotUsed(slot);
+
+        if (isMonetagShowing) return;
+        if (used >= MONETAG_SLOT_DAILY_LIMIT) {
+          setSlotNote(slot, tr.monetagLimitMsg(MONETAG_SLOT_DAILY_LIMIT), true);
+          renderMonetagSlotsUI();
+          return;
+        }
+
         isMonetagShowing = true;
-        monetagBtns.forEach((b) => { b.disabled = true; });
-        setMonetagNotes(tr.adLoading, false);
+        renderMonetagSlotsUI();
+        setSlotNote(slot, tr.adLoading, false);
 
         try {
           await showMonetagRewardedInterstitial();
+          incrementMonetagSlotUsed(slot);
           state.points = roundPts(state.points + MONETAG_BONUS_POINTS);
           state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-          setMonetagNotes(tr.monetagRewardedMsg(MONETAG_BONUS_POINTS), false);
+          setSlotNote(slot, tr.monetagRewardedMsg(MONETAG_BONUS_POINTS), false);
           renderAll();
         } catch (e) {
-          setMonetagNotes(tr.monetagNotReady, true);
+          setSlotNote(slot, tr.monetagNotReady, true);
         } finally {
           isMonetagShowing = false;
-          monetagBtns.forEach((b) => { b.disabled = false; });
+          renderMonetagSlotsUI();
         }
       });
     });
@@ -2615,6 +2715,10 @@
 
       if (!isWheelSpinning) {
         renderWheelUI();
+      }
+
+      if (!isMonetagShowing) {
+        renderMonetagSlotsUI();
       }
     }, 1000);
 
