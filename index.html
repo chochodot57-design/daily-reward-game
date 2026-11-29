@@ -6,6 +6,7 @@
   <title>Daily Reward Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script src="https://libtl.com/sdk.js" data-zone="12379263" data-sdk="show_12379263"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -46,7 +47,7 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: 14px 14px 92px;
+      padding: 14px 14px 96px;
       flex: 1;
     }
 
@@ -382,6 +383,37 @@
       font-size: 13.5px;
       color: var(--muted);
       line-height: 1.5;
+    }
+
+    .partner-ad-slot {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .partner-ad-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .partner-ad-body {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
     }
 
     .wheel-header-row {
@@ -1078,6 +1110,11 @@
             <strong id="refCountText">0</strong>
           </div>
         </div>
+
+        <div class="partner-ad-slot" id="monetagSlotInvite">
+          <span class="partner-ad-label">Sponsored • Zone 12379263</span>
+          <div class="partner-ad-body" id="monetagBodyInvite"></div>
+        </div>
       </div>
     </section>
 
@@ -1093,6 +1130,11 @@
         </div>
 
         <div id="leaderboardList" class="lb-list"></div>
+
+        <div class="partner-ad-slot" id="monetagSlotRanks">
+          <span class="partner-ad-label">Sponsored • Zone 12379263</span>
+          <div class="partner-ad-body" id="monetagBodyRanks"></div>
+        </div>
       </div>
     </section>
 
@@ -1182,6 +1224,8 @@
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
     const ADSGRAM_BLOCK_ID = "62516";
+    const MONETAG_ZONE_ID = "12379263";
+    const MONETAG_SDK_FN = "show_12379263";
 
     // Point scheme for 60% Operator : 40% User split (Est. CPM $1.00 = $0.001/ad)
     const CLICKS_PER_AD_CYCLE = 100;
@@ -1600,6 +1644,8 @@
     const refCountLabelEl = document.getElementById("refCountLabel");
     const refIdTextEl = document.getElementById("refIdText");
     const refCountTextEl = document.getElementById("refCountText");
+    const monetagBodyInviteEl = document.getElementById("monetagBodyInvite");
+    const monetagBodyRanksEl = document.getElementById("monetagBodyRanks");
 
     const lbTitleEl = document.getElementById("lbTitle");
     const lbDescEl = document.getElementById("lbDesc");
@@ -1641,6 +1687,7 @@
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
     let isAdLoading = false;
+    let isMonetagShowing = false;
     let adsgramController = null;
 
     function getAdsGramController() {
@@ -1648,6 +1695,38 @@
         adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
       }
       return adsgramController;
+    }
+
+    function initMonetagSlots() {
+      const fn = window[MONETAG_SDK_FN];
+      if (!monetagBodyInviteEl || !monetagBodyRanksEl) return;
+      if (typeof fn === "function") {
+        monetagBodyInviteEl.innerHTML = `<span style="font-size:11.5px;color:#7dd3fc;">Monetag Zone ${MONETAG_ZONE_ID} Ready</span>`;
+        monetagBodyRanksEl.innerHTML = `<span style="font-size:11.5px;color:#7dd3fc;">Monetag Zone ${MONETAG_ZONE_ID} Ready</span>`;
+      } else {
+        monetagBodyInviteEl.innerHTML = `<span style="font-size:11.5px;color:#94a3b8;">Partner Ad Slot (${MONETAG_ZONE_ID})</span>`;
+        monetagBodyRanksEl.innerHTML = `<span style="font-size:11.5px;color:#94a3b8;">Partner Ad Slot (${MONETAG_ZONE_ID})</span>`;
+      }
+    }
+
+    function triggerMonetagAd(onDone) {
+      if (isMonetagShowing) return;
+      const fn = window[MONETAG_SDK_FN];
+      if (typeof fn !== "function") {
+        if (typeof onDone === "function") onDone(false);
+        return;
+      }
+      isMonetagShowing = true;
+      Promise.resolve(fn())
+        .then(() => {
+          if (typeof onDone === "function") onDone(true);
+        })
+        .catch(() => {
+          if (typeof onDone === "function") onDone(false);
+        })
+        .finally(() => {
+          isMonetagShowing = false;
+        });
     }
 
     async function runRewardedAd(onSuccess, onFail) {
@@ -2102,6 +2181,7 @@
       syncRollWindow();
       const tr = t();
       applyStaticTranslations();
+      initMonetagSlots();
 
       totalPointsBadgeEl.textContent = `${tr.pointsPrefix}: ${formatPoints(state.points)}`;
       cycleCountValueEl.textContent = `${state.cycleClicks} / ${CLICKS_PER_AD_CYCLE}`;
