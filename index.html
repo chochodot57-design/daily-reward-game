@@ -1295,8 +1295,8 @@
   </nav>
 
   <script>
-    // Ganti dengan URL endpoint api.php di hosting PHP Anda (wajib HTTPS)
-    const API_ENDPOINT = "https://your-php-hosting.example.com/api.php";
+    // Endpoint backend PHP aktif di InfinityFree
+    const API_ENDPOINT = "https://dailyreward-api.great-site.net/api.php";
 
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
@@ -1775,7 +1775,7 @@
     }
 
     function hasBackendConfigured() {
-      return API_ENDPOINT && !API_ENDPOINT.includes("your-php-hosting.example.com");
+      return Boolean(API_ENDPOINT && /^https?:\/\//i.test(API_ENDPOINT) && !API_ENDPOINT.includes("your-php-hosting.example.com"));
     }
 
     async function syncWithBackend({ earnedPoints = 0, adDelta = 0 } = {}) {
@@ -1787,10 +1787,15 @@
           body: JSON.stringify({
             action: "sync",
             user_id: playerId,
+            first_name: playerName,
             player_name: playerName,
+            referrer_id: startParam,
             start_param: startParam,
+            points: state.points,
             earned_points: earnedPoints,
-            ad_delta: adDelta
+            ads_watched: state.adsWatched,
+            ad_delta: adDelta,
+            invited_count: state.invitedCount
           })
         });
         const data = await res.json();
@@ -1801,12 +1806,26 @@
           if (typeof data.player.points === "number") {
             state.points = roundPts(Math.max(Number(state.points) || 0, data.player.points));
           }
+          if (typeof data.player.ads_watched === "number") {
+            state.adsWatched = Math.max(Number(state.adsWatched) || 0, data.player.ads_watched);
+          }
           saveState();
         }
         return data;
       } catch (e) {
         return null;
       }
+    }
+
+    function normalizeLbRows(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.slice(0, LEADERBOARD_LIMIT).map((item, i) => ({
+        id: String(item.id || item.user_id || ""),
+        rank: Number(item.rank) || (i + 1),
+        name: item.name || item.first_name || item.player_name || "Player",
+        score: Number(item.score) || 0,
+        is_me: Boolean(item.is_me || String(item.id || item.user_id || "") === playerId)
+      }));
     }
 
     async function fetchGlobalLeaderboard(force = false) {
@@ -1816,7 +1835,7 @@
       }
       const now = Date.now();
       const isFresh = lbCache.fetchedAt && (now - lbCache.fetchedAt) < LEADERBOARD_REFRESH_MS;
-      if (!force && isFresh && lbCache.ads.length > 0) {
+      if (!force && isFresh && (lbCache.ads.length > 0 || lbCache.invite.length > 0)) {
         renderLeaderboard();
         return;
       }
@@ -1825,10 +1844,13 @@
         const url = `${API_ENDPOINT}?action=leaderboard&user_id=${encodeURIComponent(playerId)}&player_name=${encodeURIComponent(playerName)}`;
         const res = await fetch(url);
         const data = await res.json();
-        if (data && data.ok && data.leaderboard) {
+        if (data && data.ok) {
+          const lbObj = data.leaderboard || data;
+          const adsRows = normalizeLbRows(lbObj.ads);
+          const inviteRows = normalizeLbRows(lbObj.invite);
           lbCache = {
-            ads: Array.isArray(data.leaderboard.ads) ? data.leaderboard.ads.slice(0, LEADERBOARD_LIMIT) : [],
-            invite: Array.isArray(data.leaderboard.invite) ? data.leaderboard.invite.slice(0, LEADERBOARD_LIMIT) : [],
+            ads: adsRows,
+            invite: inviteRows,
             fetchedAt: Date.now()
           };
           saveLbCache(lbCache);
@@ -1848,8 +1870,10 @@
           body: JSON.stringify({
             action: "wd_request",
             user_id: playerId,
+            first_name: playerName,
             player_name: playerName,
             points: wdRecord.points,
+            amount: wdRecord.points,
             usd_amount: wdRecord.usdAmount,
             ton_amount: wdRecord.tonAmount,
             wallet: wdRecord.address
