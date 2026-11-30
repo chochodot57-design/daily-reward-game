@@ -384,15 +384,15 @@
       line-height: 1.5;
     }
 
-    .wheel-header-row {
+    .section-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
-    .wheel-quota-pill {
+    .quota-pill {
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.4);
       color: #7dd3fc;
@@ -401,6 +401,12 @@
       font-size: 12px;
       font-weight: 800;
       white-space: nowrap;
+    }
+
+    .daily-mult-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .wheel-stage {
@@ -561,8 +567,8 @@
       width: 100%;
       border: none;
       border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 15px;
+      padding: 13px 14px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       transition: opacity 0.15s ease, transform 0.1s ease;
@@ -629,32 +635,6 @@
       font-size: 12.5px;
       color: #bae6fd;
       margin-top: 10px;
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .stat-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .stat-box span {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .stat-box strong {
-      display: block;
-      font-size: 17px;
-      margin-top: 4px;
     }
 
     .status-msg {
@@ -917,19 +897,25 @@
       </div>
     </section>
 
-    <!-- TAB 2: DAILY CHECK-IN, GIFT BOX & 10X LUCKY ROLL -->
+    <!-- TAB 2: DAILY CHECK-IN (X1 / X2 AD), GIFT BOX & LUCKY ROLL -->
     <section id="page-daily" class="page">
       <div class="card">
         <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
-        <p id="dailyDescText">Complete daily check-in sessions to collect streak points every day.</p>
+        <p id="dailyDescText">Claim X1 reward without ad, or watch 1 ad to get X2 reward!</p>
         <div id="streakGrid" class="streak-grid"></div>
-        <button id="claimDailyBtn" class="btn btn-warning" type="button">Day 1 Check-In (+25 Pts)</button>
+        <div class="daily-mult-actions">
+          <button id="claimDailyX1Btn" class="btn btn-secondary" style="margin-top:0;" type="button">Claim X1 (+25 Pts)</button>
+          <button id="claimDailyX2Btn" class="btn btn-warning" type="button">Ad X2 (+50 Pts)</button>
+        </div>
         <div id="dailyStatus" class="status-msg"></div>
       </div>
 
       <div class="card">
-        <h2 id="boxTitleText">Open Gift Box</h2>
-        <p id="boxDescText">Watch an ad first to open the box and get <strong>+40 Points</strong>.</p>
+        <div class="section-header-row">
+          <h2 id="boxTitleText" style="margin:0;">Open Gift Box</h2>
+          <span class="quota-pill" id="boxQuotaPill">20 / 20 Left</span>
+        </div>
+        <p id="boxDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 boxes (+40 Pts).</p>
         <div class="box-stage">
           <div class="box-icon" id="boxVisualIcon">🎁</div>
           <div><span class="box-reward-tag" id="boxRewardTag">REWARD: +40 PTS</span></div>
@@ -940,11 +926,11 @@
       </div>
 
       <div class="card">
-        <div class="wheel-header-row">
+        <div class="section-header-row">
           <h2 id="wheelTitleText" style="margin:0;">Daily Lucky Roll</h2>
-          <span class="wheel-quota-pill" id="wheelQuotaPill">10 / 10 Rolls Left</span>
+          <span class="quota-pill" id="wheelQuotaPill">20 / 20 Left</span>
         </div>
-        <p id="wheelDescText">10 rolls per day. Watch 1 ad per roll to spin the wheel and win points (1 roll = 1 ad).</p>
+        <p id="wheelDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 rolls.</p>
 
         <div class="wheel-stage">
           <div class="wheel-pointer" aria-hidden="true"></div>
@@ -953,14 +939,14 @@
               <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 200 200" aria-hidden="true"></svg>
             </div>
           </div>
-          <div class="wheel-hub" id="wheelHubLabel">SPIN</div>
+          <div class="wheel-hub" id="wheelHubLabel">ROLL</div>
         </div>
 
         <div class="wheel-last-win" id="wheelLastWinBox">
           <span id="wheelLastWinLabel">Last Roll Reward:</span> <strong id="wheelLastWinVal">-</strong>
         </div>
 
-        <button id="spinWheelBtn" class="btn btn-warning" type="button">Watch Ad &amp; Roll (10 Left)</button>
+        <button id="spinWheelBtn" class="btn btn-warning" type="button">Watch Ad &amp; Roll (20 Left)</button>
         <div id="wheelStatus" class="status-msg"></div>
       </div>
     </section>
@@ -977,17 +963,6 @@
 
         <div class="ref-info-banner" id="refCommissionBanner">
           Referral Commission: <strong>10% of point earnings</strong> from friends who join via your link.
-        </div>
-
-        <div class="stats-row">
-          <div class="stat-box">
-            <span id="refIdLabel">Your Code / ID</span>
-            <strong id="refIdText">-</strong>
-          </div>
-          <div class="stat-box">
-            <span id="refCountLabel">Detected Invites</span>
-            <strong id="refCountText">0</strong>
-          </div>
         </div>
       </div>
     </section>
@@ -1077,21 +1052,28 @@
     const APP_SHORT_NAME = "daily_reward";
     const MONETAG_SDK_FN = "show_12379263";
 
-    // Ad pacing: 30s cooldown between ads, 1h break after 10 watched ads
-    const AD_COOLDOWN_MS = 30 * 1000;
-    const MAX_ADS_BEFORE_BREAK = 10;
-    const LONG_BREAK_MS = 60 * 60 * 1000;
-
-    // Point scheme
+    // Point scheme & limits
     const CLICKS_PER_AD_CYCLE = 100;
     const POINTS_PER_CLICK = 0.2;
     const CLICK_CYCLE_AD_BONUS = 20;
     const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
-    const BOX_REWARD_POINTS = 40;
-    const BOX_COOLDOWN_MS = 60 * 1000;
-    const DAILY_MAX_ROLLS = 10;
-    const WHEEL_RESET_MS = 24 * 60 * 60 * 1000;
+    const DAILY_X2_MULTIPLIER = 2;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    // Box rules: 20 ads/day, 1m cooldown per ad, 30m break every 10 boxes
+    const BOX_REWARD_POINTS = 40;
+    const BOX_DAILY_LIMIT = 20;
+    const BOX_AD_COOLDOWN_MS = 60 * 1000;
+    const BOX_BATCH_LIMIT = 10;
+    const BOX_BATCH_BREAK_MS = 30 * 60 * 1000;
+    const BOX_RESET_MS = 24 * 60 * 60 * 1000;
+
+    // Roll rules: 20 ads/day, 1m cooldown per ad, 30m break every 10 rolls
+    const ROLL_DAILY_LIMIT = 20;
+    const ROLL_AD_COOLDOWN_MS = 60 * 1000;
+    const ROLL_BATCH_LIMIT = 10;
+    const ROLL_BATCH_BREAK_MS = 30 * 60 * 1000;
+    const ROLL_RESET_MS = 24 * 60 * 60 * 1000;
 
     const WHEEL_SEGMENTS = [
       { points: 10, color: "#7c3aed", weight: 24 },
@@ -1131,37 +1113,44 @@
         lockTitle: "100 Taps Reached!",
         lockDesc: (bonus) => `Watch a video ad to claim <strong>+${bonus} Points</strong>, reset the tap cycle back to 0/100, and keep tapping.`,
         openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
-        adBreakBtn: (dur) => `1h Break (${dur})`,
-        adCooldownBtn: (dur) => `Wait ${dur}`,
-        adBreakMsg: (dur) => `10 ads reached! 1-hour break active (${dur} left).`,
-        adCooldownMsg: (dur) => `Please wait ${dur} before watching the next ad.`,
         dailyTitle: "Daily Check-In (7 Days)",
-        dailyDesc: "Complete daily check-in sessions to collect streak points every day.",
+        dailyDesc: "Claim X1 reward without ad, or watch 1 ad to get X2 reward!",
         dayLabel: (d) => `Day ${d}`,
-        claimDailyBtn: (d, pts) => `Day ${d} Check-In (+${pts} Pts)`,
-        availableIn: (dur) => `Available in ${dur}`,
+        claimX1Btn: (pts) => `Claim X1 (+${pts} Pts)`,
+        claimX2Btn: (pts) => `Ad X2 (+${pts} Pts)`,
+        availableIn: (dur) => `In ${dur}`,
         dailyNotReady: "Daily check-in is not available yet.",
-        dailyClosedMsg: "Ad was not completed or no ad available. Points were not added.",
-        dailySuccessMsg: (d, pts) => `Day ${d} check-in completed! +${pts} points added.`,
+        dailyClosedMsg: "Ad was not completed or no ad available. X2 reward was not added.",
+        dailySuccessMsg: (d, pts, mult) => `Day ${d} (${mult}) claimed! +${pts} points added.`,
         boxTitle: "Open Gift Box",
-        boxDesc: (pts) => `Watch an ad first to open the box and get <strong>+${pts} Points</strong>.`,
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
+        boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
         boxRewardTag: (pts) => `REWARD: +${pts} PTS`,
         boxSubReady: (pts) => `Watch the ad until finished to open the box (+${pts} Pts)`,
         boxSubWait: (dur) => `Next box available in ${dur}`,
         openBoxBtn: (pts) => `Watch Ad & Open Box (+${pts} Pts)`,
-        boxWaitBtn: (dur) => `Box Available in ${dur}`,
-        boxNotReady: "Box is still on cooldown.",
+        boxWaitBtn: (dur) => `Wait ${dur}`,
+        boxBreakBtn: (dur) => `30m Break (${dur})`,
+        boxLimitBtn: (dur) => `Reset in ${dur}`,
+        boxNotReady: "Box is not available yet.",
+        boxLimitMsg: (maxAds) => `Daily ${maxAds}/${maxAds} box limit reached.`,
+        boxBreakMsg: (dur) => `10 boxes opened! 30-minute break active (${dur} left).`,
+        boxCdMsg: (dur) => `Please wait ${dur} before opening the next box.`,
         boxClosedMsg: "Ad was not completed or no ad available. Box did not open.",
         boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
         wheelTitle: "Daily Lucky Roll",
-        wheelDesc: (maxRolls) => `${maxRolls} rolls per day. Watch 1 ad per roll to spin the wheel and win points (${maxRolls} rolls = ${maxRolls} ads).`,
-        wheelQuotaLeft: (left, maxRolls) => `${left} / ${maxRolls} Rolls Left`,
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 rolls.`,
+        wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
         wheelHubLabel: "ROLL",
         wheelLastWinLabel: "Last Roll Reward:",
         wheelSpinBtn: (left) => `Watch Ad & Roll (${left} Left)`,
+        wheelWaitBtn: (dur) => `Wait ${dur}`,
+        wheelBreakBtn: (dur) => `30m Break (${dur})`,
         wheelNoRollsBtn: (dur) => `Reset in ${dur}`,
         wheelSpinningBtn: "Rolling...",
-        wheelNoRollsMsg: "Daily 10/10 rolls used up. Come back after reset.",
+        wheelNoRollsMsg: "Daily 20/20 rolls used up. Come back after reset.",
+        wheelBreakMsg: (dur) => `10 rolls completed! 30-minute break active (${dur} left).`,
+        wheelCdMsg: (dur) => `Please wait ${dur} before the next roll.`,
         wheelClosedMsg: "Ad was not completed or no ad available. Roll not granted.",
         wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
         inviteTitle: "Invite Friends",
@@ -1172,8 +1161,6 @@
         linkCopied: "Invite link copied to clipboard.",
         copyManual: "Copy the link manually from the box above.",
         refBanner: (pct) => `Referral Commission: <strong>${pct}% of point earnings</strong> from friends who join via your link.`,
-        refIdLabel: "Your Code / ID",
-        refCountLabel: "Detected Invites",
         walletTitle: "TON Wallet Address",
         walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
         savedWalletLabel: "Saved Wallet Address",
@@ -1228,37 +1215,44 @@
         lockTitle: "100 тапов достигнуто!",
         lockDesc: (bonus) => `Посмотрите видеорекламу, чтобы получить <strong>+${bonus} очков</strong>, сбросить цикл на 0/100 и продолжить.`,
         openClickAdBtn: (bonus) => `Смотреть видео (+${bonus} очк.) и сбросить на 0`,
-        adBreakBtn: (dur) => `Пауза 1ч (${dur})`,
-        adCooldownBtn: (dur) => `Ждите ${dur}`,
-        adBreakMsg: (dur) => `Достигнуто 10 реклам! Пауза 1 час (осталось ${dur}).`,
-        adCooldownMsg: (dur) => `Подождите ${dur} перед следующей рекламой.`,
         dailyTitle: "Ежедневный вход (7 дней)",
-        dailyDesc: "Заходите каждый день и получайте бонусные очки за серию входов.",
+        dailyDesc: "Заберите X1 без рекламы или посмотрите 1 рекламу для награды X2!",
         dayLabel: (d) => `День ${d}`,
-        claimDailyBtn: (d, pts) => `Вход — День ${d} (+${pts} очк.)`,
-        availableIn: (dur) => `Доступно через ${dur}`,
+        claimX1Btn: (pts) => `Забрать X1 (+${pts} очк.)`,
+        claimX2Btn: (pts) => `Реклама X2 (+${pts} очк.)`,
+        availableIn: (dur) => `Через ${dur}`,
         dailyNotReady: "Ежедневный бонус пока недоступен.",
-        dailyClosedMsg: "Реклама не досмотрена или недоступна. Очки не начислены.",
-        dailySuccessMsg: (d, pts) => `День ${d} засчитан! Начислено +${pts} очков.`,
+        dailyClosedMsg: "Реклама не досмотрена или недоступна. Награда X2 не начислена.",
+        dailySuccessMsg: (d, pts, mult) => `День ${d} (${mult}) получен! Начислено +${pts} очков.`,
         boxTitle: "Открыть бокс",
-        boxDesc: (pts) => `Посмотрите рекламу, чтобы открыть бокс и получить <strong>+${pts} очков</strong>.`,
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 боксов (+${pts} очк.).`,
+        boxQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
         boxRewardTag: (pts) => `НАГРАДА: +${pts} ОЧК.`,
         boxSubReady: (pts) => `Досмотрите рекламу до конца, чтобы открыть бокс (+${pts} очк.)`,
         boxSubWait: (dur) => `Следующий бокс через ${dur}`,
         openBoxBtn: (pts) => `Смотреть рекламу и открыть (+${pts} очк.)`,
-        boxWaitBtn: (dur) => `Бокс откроется через ${dur}`,
-        boxNotReady: "Бокс ещё на перезарядке.",
+        boxWaitBtn: (dur) => `Ждите ${dur}`,
+        boxBreakBtn: (dur) => `Перерыв 30м (${dur})`,
+        boxLimitBtn: (dur) => `Сброс через ${dur}`,
+        boxNotReady: "Бокс пока недоступен.",
+        boxLimitMsg: (maxAds) => `Лимит ${maxAds}/${maxAds} боксов на сегодня исчерпан.`,
+        boxBreakMsg: (dur) => `Открыто 10 боксов! Перерыв 30 минут (осталось ${dur}).`,
+        boxCdMsg: (dur) => `Подождите ${dur} перед открытием следующего бокса.`,
         boxClosedMsg: "Реклама не досмотрена или недоступна. Бокс не открыт.",
         boxSuccessMsg: (pts) => `Бокс открыт! Начислено +${pts} очков.`,
         wheelTitle: "Ежедневная рулетка",
-        wheelDesc: (maxRolls) => `${maxRolls} вращений в день. 1 реклама = 1 вращение (${maxRolls} круток = ${maxRolls} реклам).`,
-        wheelQuotaLeft: (left, maxRolls) => `Осталось ${left} / ${maxRolls}`,
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 круток.`,
+        wheelQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
         wheelHubLabel: "КРУТИТЬ",
         wheelLastWinLabel: "Последний выигрыш:",
-        wheelSpinBtn: (left) => `Реклама и крутка (осталось ${left})`,
+        wheelSpinBtn: (left) => `Реклама и крутка (${left})`,
+        wheelWaitBtn: (dur) => `Ждите ${dur}`,
+        wheelBreakBtn: (dur) => `Перерыв 30м (${dur})`,
         wheelNoRollsBtn: (dur) => `Сброс через ${dur}`,
         wheelSpinningBtn: "Крутится...",
-        wheelNoRollsMsg: "Лимит 10/10 вращений на сегодня исчерпан.",
+        wheelNoRollsMsg: "Лимит 20/20 вращений на сегодня исчерпан.",
+        wheelBreakMsg: (dur) => `Сделано 10 вращений! Перерыв 30 минут (осталось ${dur}).`,
+        wheelCdMsg: (dur) => `Подождите ${dur} перед следующим вращением.`,
         wheelClosedMsg: "Реклама не досмотрена или недоступна. Вращение не начислено.",
         wheelWinMsg: (pts) => `Выигрыш в рулетке: +${pts} очков!`,
         inviteTitle: "Пригласить друзей",
@@ -1269,8 +1263,6 @@
         linkCopied: "Ссылка скопирована в буфер обмена.",
         copyManual: "Скопируйте ссылку вручную из поля выше.",
         refBanner: (pct) => `Реферальный бонус: <strong>${pct}% от заработанных очков</strong> друзей по вашей ссылке.`,
-        refIdLabel: "Ваш код / ID",
-        refCountLabel: "Приглашено друзей",
         walletTitle: "Адрес кошелька TON",
         walletDesc: "Вставьте адрес кошелька TON для вывода средств (например, Tonkeeper или Кошелёк Telegram).",
         savedWalletLabel: "Сохранённый адрес кошелька",
@@ -1350,13 +1342,19 @@
       adRequiredForClicks: false,
       points: 0,
       adsWatched: 0,
-      lastAdAt: 0,
-      adStreakCount: 0,
-      adBreakUntil: 0,
       streakIndex: 0,
       lastClaimAt: 0,
-      lastBoxClaimAt: 0,
+      // Box tracking
+      boxesUsedToday: 0,
+      boxBatchCount: 0,
+      boxBreakUntil: 0,
+      lastBoxAt: 0,
+      boxWindowStartAt: 0,
+      // Roll tracking
       rollsUsedToday: 0,
+      rollBatchCount: 0,
+      rollBreakUntil: 0,
+      lastRollAt: 0,
       rollWindowStartAt: 0,
       lastWheelWin: null,
       invitedCount: 0,
@@ -1379,11 +1377,16 @@
           ...parsed,
           points: roundPts(parsed.points || 0),
           adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
-          lastAdAt: Number(parsed.lastAdAt) || 0,
-          adStreakCount: Math.max(0, Math.floor(Number(parsed.adStreakCount) || 0)),
-          adBreakUntil: Number(parsed.adBreakUntil) || 0,
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
+          boxesUsedToday: Math.max(0, Math.floor(Number(parsed.boxesUsedToday) || 0)),
+          boxBatchCount: Math.max(0, Math.floor(Number(parsed.boxBatchCount) || 0)),
+          boxBreakUntil: Number(parsed.boxBreakUntil) || 0,
+          lastBoxAt: Number(parsed.lastBoxAt) || 0,
+          boxWindowStartAt: Number(parsed.boxWindowStartAt) || 0,
           rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
+          rollBatchCount: Math.max(0, Math.floor(Number(parsed.rollBatchCount) || 0)),
+          rollBreakUntil: Number(parsed.rollBreakUntil) || 0,
+          lastRollAt: Number(parsed.lastRollAt) || 0,
           rollWindowStartAt: Number(parsed.rollWindowStartAt) || 0,
           lastWheelWin: parsed.lastWheelWin !== undefined && parsed.lastWheelWin !== null ? Number(parsed.lastWheelWin) : null,
           walletAddress: fallbackTon,
@@ -1401,52 +1404,105 @@
       state.adRequiredForClicks = true;
     }
 
-    function syncAdPacing(now = Date.now()) {
-      if (state.adBreakUntil && now >= state.adBreakUntil) {
-        state.adBreakUntil = 0;
-        state.adStreakCount = 0;
+    function syncBoxWindow(now = Date.now()) {
+      if (!state.boxWindowStartAt || (now - state.boxWindowStartAt) >= BOX_RESET_MS) {
+        state.boxWindowStartAt = now;
+        state.boxesUsedToday = 0;
+        state.boxBatchCount = 0;
+        state.boxBreakUntil = 0;
+      }
+      if (state.boxBreakUntil && now >= state.boxBreakUntil) {
+        state.boxBreakUntil = 0;
+        state.boxBatchCount = 0;
       }
     }
 
-    function checkAdPacing(now = Date.now()) {
-      syncAdPacing(now);
-      if (state.adBreakUntil && now < state.adBreakUntil) {
+    function checkBoxAvailability(now = Date.now()) {
+      syncBoxWindow(now);
+      if (state.boxesUsedToday >= BOX_DAILY_LIMIT) {
+        return {
+          allowed: false,
+          reason: "limit",
+          remainingMs: Math.max(0, BOX_RESET_MS - (now - state.boxWindowStartAt))
+        };
+      }
+      if (state.boxBreakUntil && now < state.boxBreakUntil) {
         return {
           allowed: false,
           reason: "break",
-          remainingMs: state.adBreakUntil - now
+          remainingMs: state.boxBreakUntil - now
         };
       }
-      if (state.lastAdAt && (now - state.lastAdAt) < AD_COOLDOWN_MS) {
+      if (state.lastBoxAt && (now - state.lastBoxAt) < BOX_AD_COOLDOWN_MS) {
         return {
           allowed: false,
           reason: "cooldown",
-          remainingMs: AD_COOLDOWN_MS - (now - state.lastAdAt)
+          remainingMs: BOX_AD_COOLDOWN_MS - (now - state.lastBoxAt)
         };
       }
       return { allowed: true, reason: null, remainingMs: 0 };
     }
 
-    function recordCompletedAd(now = Date.now()) {
-      syncAdPacing(now);
-      state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-      state.lastAdAt = now;
-      state.adStreakCount = (Number(state.adStreakCount) || 0) + 1;
-
-      if (state.adStreakCount >= MAX_ADS_BEFORE_BREAK) {
-        state.adBreakUntil = now + LONG_BREAK_MS;
+    function recordBoxUse(now = Date.now()) {
+      syncBoxWindow(now);
+      state.boxesUsedToday = (Number(state.boxesUsedToday) || 0) + 1;
+      state.lastBoxAt = now;
+      state.boxBatchCount = (Number(state.boxBatchCount) || 0) + 1;
+      if (state.boxBatchCount >= BOX_BATCH_LIMIT) {
+        state.boxBreakUntil = now + BOX_BATCH_BREAK_MS;
       }
     }
 
-    function syncRollWindow() {
-      const now = Date.now();
-      if (!state.rollWindowStartAt || (now - state.rollWindowStartAt) >= WHEEL_RESET_MS) {
+    function syncRollWindow(now = Date.now()) {
+      if (!state.rollWindowStartAt || (now - state.rollWindowStartAt) >= ROLL_RESET_MS) {
         state.rollWindowStartAt = now;
         state.rollsUsedToday = 0;
+        state.rollBatchCount = 0;
+        state.rollBreakUntil = 0;
+      }
+      if (state.rollBreakUntil && now >= state.rollBreakUntil) {
+        state.rollBreakUntil = 0;
+        state.rollBatchCount = 0;
       }
     }
 
-    syncAdPacing();
+    function checkRollAvailability(now = Date.now()) {
+      syncRollWindow(now);
+      if (state.rollsUsedToday >= ROLL_DAILY_LIMIT) {
+        return {
+          allowed: false,
+          reason: "limit",
+          remainingMs: Math.max(0, ROLL_RESET_MS - (now - state.rollWindowStartAt))
+        };
+      }
+      if (state.rollBreakUntil && now < state.rollBreakUntil) {
+        return {
+          allowed: false,
+          reason: "break",
+          remainingMs: state.rollBreakUntil - now
+        };
+      }
+      if (state.lastRollAt && (now - state.lastRollAt) < ROLL_AD_COOLDOWN_MS) {
+        return {
+          allowed: false,
+          reason: "cooldown",
+          remainingMs: ROLL_AD_COOLDOWN_MS - (now - state.lastRollAt)
+        };
+      }
+      return { allowed: true, reason: null, remainingMs: 0 };
+    }
+
+    function recordRollUse(now = Date.now()) {
+      syncRollWindow(now);
+      state.rollsUsedToday = (Number(state.rollsUsedToday) || 0) + 1;
+      state.lastRollAt = now;
+      state.rollBatchCount = (Number(state.rollBatchCount) || 0) + 1;
+      if (state.rollBatchCount >= ROLL_BATCH_LIMIT) {
+        state.rollBreakUntil = now + ROLL_BATCH_BREAK_MS;
+      }
+    }
+
+    syncBoxWindow();
     syncRollWindow();
 
     const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
@@ -1555,10 +1611,12 @@
     const dailyTitleTextEl = document.getElementById("dailyTitleText");
     const dailyDescTextEl = document.getElementById("dailyDescText");
     const streakGridEl = document.getElementById("streakGrid");
-    const claimDailyBtn = document.getElementById("claimDailyBtn");
+    const claimDailyX1Btn = document.getElementById("claimDailyX1Btn");
+    const claimDailyX2Btn = document.getElementById("claimDailyX2Btn");
     const dailyStatusEl = document.getElementById("dailyStatus");
 
     const boxTitleTextEl = document.getElementById("boxTitleText");
+    const boxQuotaPillEl = document.getElementById("boxQuotaPill");
     const boxDescTextEl = document.getElementById("boxDescText");
     const boxVisualIconEl = document.getElementById("boxVisualIcon");
     const boxRewardTagEl = document.getElementById("boxRewardTag");
@@ -1584,10 +1642,6 @@
     const copyInviteBtn = document.getElementById("copyInviteBtn");
     const inviteStatusEl = document.getElementById("inviteStatus");
     const refCommissionBannerEl = document.getElementById("refCommissionBanner");
-    const refIdLabelEl = document.getElementById("refIdLabel");
-    const refCountLabelEl = document.getElementById("refCountLabel");
-    const refIdTextEl = document.getElementById("refIdText");
-    const refCountTextEl = document.getElementById("refCountText");
 
     const walletTitleTextEl = document.getElementById("walletTitleText");
     const walletDescTextEl = document.getElementById("walletDescText");
@@ -1615,7 +1669,6 @@
     playerNameEl.textContent = playerName;
     const cleanInitialChar = playerName.replace(/^@/, "").trim()[0] || "P";
     avatarInitialEl.textContent = cleanInitialChar.toUpperCase();
-    refIdTextEl.textContent = playerId;
 
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     inviteLinkBoxEl.textContent = inviteUrl;
@@ -1639,49 +1692,24 @@
         return;
       }
       arenaLockOverlayEl.classList.add("open");
-      if (isAdLoading) {
-        openClickAdBtn.disabled = true;
-        openClickAdBtn.textContent = tr.adLoading;
-        return;
-      }
-      const pacing = checkAdPacing();
-      if (!pacing.allowed) {
-        openClickAdBtn.disabled = true;
-        const dur = formatDuration(pacing.remainingMs);
-        openClickAdBtn.textContent = pacing.reason === "break"
-          ? tr.adBreakBtn(dur)
-          : tr.adCooldownBtn(dur);
-      } else {
-        openClickAdBtn.disabled = false;
-        openClickAdBtn.textContent = tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
-      }
+      openClickAdBtn.disabled = isAdLoading;
+      openClickAdBtn.textContent = isAdLoading
+        ? tr.adLoading
+        : tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
     }
 
     async function runRewardedAd(onSuccess, onFail) {
       if (isAdLoading) return false;
-      const pacing = checkAdPacing();
-      if (!pacing.allowed) {
-        if (typeof onFail === "function") {
-          onFail({
-            code: pacing.reason === "break" ? "AD_BREAK" : "AD_COOLDOWN",
-            remainingMs: pacing.remainingMs
-          });
-        }
-        return false;
-      }
-
       isAdLoading = true;
       renderClickLockUI();
 
       try {
         await showMonetagRewardedInterstitial();
-        recordCompletedAd();
+        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
         if (typeof onSuccess === "function") onSuccess();
         return true;
       } catch (err) {
-        if (typeof onFail === "function") {
-          onFail(err);
-        }
+        if (typeof onFail === "function") onFail(err);
         return false;
       } finally {
         isAdLoading = false;
@@ -1821,11 +1849,20 @@
       dailyTitleTextEl.textContent = tr.dailyTitle;
       dailyDescTextEl.textContent = tr.dailyDesc;
       boxTitleTextEl.textContent = tr.boxTitle;
-      boxDescTextEl.innerHTML = tr.boxDesc(BOX_REWARD_POINTS);
+      boxDescTextEl.textContent = tr.boxDesc(
+        BOX_DAILY_LIMIT,
+        Math.round(BOX_AD_COOLDOWN_MS / 1000),
+        Math.round(BOX_BATCH_BREAK_MS / 60000),
+        BOX_REWARD_POINTS
+      );
       boxRewardTagEl.textContent = tr.boxRewardTag(BOX_REWARD_POINTS);
 
       wheelTitleTextEl.textContent = tr.wheelTitle;
-      wheelDescTextEl.textContent = tr.wheelDesc(DAILY_MAX_ROLLS);
+      wheelDescTextEl.textContent = tr.wheelDesc(
+        ROLL_DAILY_LIMIT,
+        Math.round(ROLL_AD_COOLDOWN_MS / 1000),
+        Math.round(ROLL_BATCH_BREAK_MS / 60000)
+      );
       wheelHubLabelEl.textContent = tr.wheelHubLabel;
       wheelLastWinLabelEl.textContent = tr.wheelLastWinLabel;
       wheelLastWinValEl.textContent = state.lastWheelWin !== null
@@ -1838,8 +1875,6 @@
       shareInviteBtn.textContent = tr.shareInviteBtn;
       copyInviteBtn.textContent = tr.copyInviteBtn;
       refCommissionBannerEl.innerHTML = tr.refBanner(pctRef);
-      refIdLabelEl.textContent = tr.refIdLabel;
-      refCountLabelEl.textContent = tr.refCountLabel;
 
       walletTitleTextEl.textContent = tr.walletTitle;
       walletDescTextEl.textContent = tr.walletDesc;
@@ -1859,14 +1894,66 @@
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
     }
 
-    function renderWheelUI() {
-      syncRollWindow();
+    function renderDailyCheckInUI() {
       const tr = t();
-      const rollsLeft = Math.max(0, DAILY_MAX_ROLLS - state.rollsUsedToday);
-      const resetRemaining = WHEEL_RESET_MS - (Date.now() - state.rollWindowStartAt);
-      const pacing = checkAdPacing();
+      const currentReward = getCurrentDayReward();
+      const x1Pts = currentReward.amount;
+      const x2Pts = currentReward.amount * DAILY_X2_MULTIPLIER;
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
 
-      wheelQuotaPillEl.textContent = tr.wheelQuotaLeft(rollsLeft, DAILY_MAX_ROLLS);
+      if (remaining > 0) {
+        const dur = formatDuration(remaining);
+        claimDailyX1Btn.disabled = true;
+        claimDailyX2Btn.disabled = true;
+        claimDailyX1Btn.textContent = tr.availableIn(dur);
+        claimDailyX2Btn.textContent = tr.availableIn(dur);
+      } else {
+        claimDailyX1Btn.disabled = isAdLoading;
+        claimDailyX2Btn.disabled = isAdLoading;
+        claimDailyX1Btn.textContent = tr.claimX1Btn(x1Pts);
+        claimDailyX2Btn.textContent = tr.claimX2Btn(x2Pts);
+      }
+    }
+
+    function renderBoxUI() {
+      const tr = t();
+      const avail = checkBoxAvailability();
+      const left = Math.max(0, BOX_DAILY_LIMIT - state.boxesUsedToday);
+      boxQuotaPillEl.textContent = tr.boxQuotaLeft(left, BOX_DAILY_LIMIT);
+
+      if (avail.allowed) {
+        boxVisualIconEl.textContent = "🎁";
+        boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
+        openBoxBtn.disabled = isAdLoading;
+        openBoxBtn.textContent = isAdLoading ? tr.adLoading : tr.openBoxBtn(BOX_REWARD_POINTS);
+        return;
+      }
+
+      const dur = formatDuration(avail.remainingMs);
+      if (avail.reason === "limit") {
+        boxVisualIconEl.textContent = "📦";
+        boxSubTextEl.textContent = tr.boxSubWait(dur);
+        openBoxBtn.disabled = true;
+        openBoxBtn.textContent = tr.boxLimitBtn(dur);
+      } else if (avail.reason === "break") {
+        boxVisualIconEl.textContent = "⏳";
+        boxSubTextEl.textContent = tr.boxBreakMsg(dur);
+        openBoxBtn.disabled = true;
+        openBoxBtn.textContent = tr.boxBreakBtn(dur);
+      } else {
+        boxVisualIconEl.textContent = "📦";
+        boxSubTextEl.textContent = tr.boxSubWait(dur);
+        openBoxBtn.disabled = true;
+        openBoxBtn.textContent = tr.boxWaitBtn(dur);
+      }
+    }
+
+    function renderWheelUI() {
+      const tr = t();
+      const avail = checkRollAvailability();
+      const rollsLeft = Math.max(0, ROLL_DAILY_LIMIT - state.rollsUsedToday);
+
+      wheelQuotaPillEl.textContent = tr.wheelQuotaLeft(rollsLeft, ROLL_DAILY_LIMIT);
       wheelLastWinValEl.textContent = state.lastWheelWin !== null
         ? `+${formatPoints(state.lastWheelWin)} ${tr.pointsPrefix}`
         : "-";
@@ -1874,29 +1961,34 @@
       if (isWheelSpinning) {
         spinWheelBtn.disabled = true;
         spinWheelBtn.textContent = tr.wheelSpinningBtn;
-      } else if (rollsLeft <= 0) {
+        return;
+      }
+
+      if (avail.allowed) {
+        spinWheelBtn.disabled = isAdLoading;
+        spinWheelBtn.textContent = isAdLoading ? tr.adLoading : tr.wheelSpinBtn(rollsLeft);
+        return;
+      }
+
+      const dur = formatDuration(avail.remainingMs);
+      if (avail.reason === "limit") {
         spinWheelBtn.disabled = true;
-        spinWheelBtn.textContent = tr.wheelNoRollsBtn(formatDuration(resetRemaining));
-      } else if (!pacing.allowed) {
+        spinWheelBtn.textContent = tr.wheelNoRollsBtn(dur);
+      } else if (avail.reason === "break") {
         spinWheelBtn.disabled = true;
-        const dur = formatDuration(pacing.remainingMs);
-        spinWheelBtn.textContent = pacing.reason === "break"
-          ? tr.adBreakBtn(dur)
-          : tr.adCooldownBtn(dur);
+        spinWheelBtn.textContent = tr.wheelBreakBtn(dur);
       } else {
-        spinWheelBtn.disabled = false;
-        spinWheelBtn.textContent = tr.wheelSpinBtn(rollsLeft);
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelWaitBtn(dur);
       }
     }
 
     function startWheelSpinAfterAd() {
-      syncRollWindow();
       const tr = t();
-      const rollsLeft = Math.max(0, DAILY_MAX_ROLLS - state.rollsUsedToday);
-      if (rollsLeft <= 0 || isWheelSpinning) return;
+      if (isWheelSpinning) return;
 
       isWheelSpinning = true;
-      state.rollsUsedToday += 1;
+      recordRollUse();
       renderWheelUI();
       saveState();
 
@@ -1993,31 +2085,6 @@
       }).join("");
     }
 
-    function renderBoxUI() {
-      const tr = t();
-      const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
-      const pacing = checkAdPacing();
-      if (boxRemaining > 0) {
-        boxVisualIconEl.textContent = "📦";
-        boxSubTextEl.textContent = tr.boxSubWait(formatDuration(boxRemaining));
-        openBoxBtn.disabled = true;
-        openBoxBtn.textContent = tr.boxWaitBtn(formatDuration(boxRemaining));
-      } else if (!pacing.allowed) {
-        boxVisualIconEl.textContent = "🎁";
-        boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
-        openBoxBtn.disabled = true;
-        const dur = formatDuration(pacing.remainingMs);
-        openBoxBtn.textContent = pacing.reason === "break"
-          ? tr.adBreakBtn(dur)
-          : tr.adCooldownBtn(dur);
-      } else {
-        boxVisualIconEl.textContent = "🎁";
-        boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
-        openBoxBtn.disabled = false;
-        openBoxBtn.textContent = tr.openBoxBtn(BOX_REWARD_POINTS);
-      }
-    }
-
     function renderWalletUI() {
       const tr = t();
       if (state.walletAddress) {
@@ -2033,7 +2100,7 @@
     }
 
     function renderAll() {
-      syncAdPacing();
+      syncBoxWindow();
       syncRollWindow();
       const tr = t();
       applyStaticTranslations();
@@ -2049,27 +2116,8 @@
       cycleFillEl.style.width = `${Math.min(100, (state.cycleClicks / CLICKS_PER_AD_CYCLE) * 100)}%`;
 
       renderClickLockUI();
-
-      refCountTextEl.textContent = formatInt(state.invitedCount);
-
-      const currentReward = getCurrentDayReward();
-      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-      const pacing = checkAdPacing();
-      if (remaining > 0) {
-        claimDailyBtn.disabled = true;
-        claimDailyBtn.textContent = tr.availableIn(formatDuration(remaining));
-      } else if (!pacing.allowed) {
-        claimDailyBtn.disabled = true;
-        const dur = formatDuration(pacing.remainingMs);
-        claimDailyBtn.textContent = pacing.reason === "break"
-          ? tr.adBreakBtn(dur)
-          : tr.adCooldownBtn(dur);
-      } else {
-        claimDailyBtn.disabled = false;
-        claimDailyBtn.textContent = tr.claimDailyBtn(currentReward.dayNumber, currentReward.amount);
-      }
-
       renderStreakGrid();
+      renderDailyCheckInUI();
       renderBoxUI();
       renderWheelUI();
       renderWalletUI();
@@ -2096,14 +2144,8 @@
           renderAll();
           syncWithBackend({ earnedPoints: CLICK_CYCLE_AD_BONUS, adDelta: 1 });
         },
-        (err) => {
-          if (err && err.code === "AD_BREAK") {
-            arenaHintTextEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
-          } else if (err && err.code === "AD_COOLDOWN") {
-            arenaHintTextEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
-          } else {
-            arenaHintTextEl.textContent = tr.adClickFailMsg;
-          }
+        () => {
+          arenaHintTextEl.textContent = tr.adClickFailMsg;
           renderAll();
         }
       );
@@ -2156,7 +2198,7 @@
       triggerClickCycleRewardAd();
     });
 
-    claimDailyBtn.addEventListener("click", () => {
+    claimDailyX1Btn.addEventListener("click", () => {
       const tr = t();
       const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
       if (remaining > 0) {
@@ -2164,11 +2206,22 @@
         dailyStatusEl.textContent = tr.dailyNotReady;
         return;
       }
-      const pacing = checkAdPacing();
-      if (!pacing.allowed) {
+      const currentReward = getCurrentDayReward();
+      state.lastClaimAt = Date.now();
+      state.points = roundPts(state.points + currentReward.amount);
+      state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
+      dailyStatusEl.classList.remove("err");
+      dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount, "X1");
+      renderAll();
+      syncWithBackend({ earnedPoints: currentReward.amount, adDelta: 0 });
+    });
+
+    claimDailyX2Btn.addEventListener("click", () => {
+      const tr = t();
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) {
         dailyStatusEl.classList.add("err");
-        const dur = formatDuration(pacing.remainingMs);
-        dailyStatusEl.textContent = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
+        dailyStatusEl.textContent = tr.dailyNotReady;
         return;
       }
       dailyStatusEl.classList.remove("err");
@@ -2177,26 +2230,21 @@
           const freshRemaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
           if (freshRemaining <= 0) {
             const currentReward = getCurrentDayReward();
+            const rewardPts = currentReward.amount * DAILY_X2_MULTIPLIER;
             state.lastClaimAt = Date.now();
-            state.points = roundPts(state.points + currentReward.amount);
+            state.points = roundPts(state.points + rewardPts);
             state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
             dailyStatusEl.classList.remove("err");
-            dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount);
+            dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, rewardPts, "X2");
             renderAll();
-            syncWithBackend({ earnedPoints: currentReward.amount, adDelta: 1 });
+            syncWithBackend({ earnedPoints: rewardPts, adDelta: 1 });
           } else {
             renderAll();
           }
         },
-        (err) => {
+        () => {
           dailyStatusEl.classList.add("err");
-          if (err && err.code === "AD_BREAK") {
-            dailyStatusEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
-          } else if (err && err.code === "AD_COOLDOWN") {
-            dailyStatusEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
-          } else {
-            dailyStatusEl.textContent = tr.dailyClosedMsg;
-          }
+          dailyStatusEl.textContent = tr.dailyClosedMsg;
           renderAll();
         }
       );
@@ -2204,25 +2252,23 @@
 
     openBoxBtn.addEventListener("click", () => {
       const tr = t();
-      const boxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
-      if (boxRemaining > 0) {
+      const avail = checkBoxAvailability();
+      if (!avail.allowed) {
         boxStatusEl.classList.add("err");
-        boxStatusEl.textContent = tr.boxNotReady;
+        const dur = formatDuration(avail.remainingMs);
+        if (avail.reason === "limit") boxStatusEl.textContent = tr.boxLimitMsg(BOX_DAILY_LIMIT);
+        else if (avail.reason === "break") boxStatusEl.textContent = tr.boxBreakMsg(dur);
+        else boxStatusEl.textContent = tr.boxCdMsg(dur);
+        renderBoxUI();
         return;
       }
-      const pacing = checkAdPacing();
-      if (!pacing.allowed) {
-        boxStatusEl.classList.add("err");
-        const dur = formatDuration(pacing.remainingMs);
-        boxStatusEl.textContent = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
-        return;
-      }
+
       boxStatusEl.classList.remove("err");
       runRewardedAd(
         () => {
-          const freshBoxRemaining = BOX_COOLDOWN_MS - (Date.now() - state.lastBoxClaimAt);
-          if (freshBoxRemaining <= 0) {
-            state.lastBoxClaimAt = Date.now();
+          const freshAvail = checkBoxAvailability();
+          if (freshAvail.allowed) {
+            recordBoxUse();
             state.points = roundPts(state.points + BOX_REWARD_POINTS);
             boxStatusEl.classList.remove("err");
             boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
@@ -2232,50 +2278,36 @@
             renderAll();
           }
         },
-        (err) => {
+        () => {
           boxStatusEl.classList.add("err");
-          if (err && err.code === "AD_BREAK") {
-            boxStatusEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
-          } else if (err && err.code === "AD_COOLDOWN") {
-            boxStatusEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
-          } else {
-            boxStatusEl.textContent = tr.boxClosedMsg;
-          }
+          boxStatusEl.textContent = tr.boxClosedMsg;
           renderAll();
         }
       );
     });
 
     spinWheelBtn.addEventListener("click", () => {
-      syncRollWindow();
       const tr = t();
       if (isWheelSpinning) return;
-      if (state.rollsUsedToday >= DAILY_MAX_ROLLS) {
+      const avail = checkRollAvailability();
+      if (!avail.allowed) {
         wheelStatusEl.classList.add("err");
-        wheelStatusEl.textContent = tr.wheelNoRollsMsg;
+        const dur = formatDuration(avail.remainingMs);
+        if (avail.reason === "limit") wheelStatusEl.textContent = tr.wheelNoRollsMsg;
+        else if (avail.reason === "break") wheelStatusEl.textContent = tr.wheelBreakMsg(dur);
+        else wheelStatusEl.textContent = tr.wheelCdMsg(dur);
+        renderWheelUI();
         return;
       }
-      const pacing = checkAdPacing();
-      if (!pacing.allowed) {
-        wheelStatusEl.classList.add("err");
-        const dur = formatDuration(pacing.remainingMs);
-        wheelStatusEl.textContent = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
-        return;
-      }
+
       wheelStatusEl.classList.remove("err");
       runRewardedAd(
         () => {
           startWheelSpinAfterAd();
         },
-        (err) => {
+        () => {
           wheelStatusEl.classList.add("err");
-          if (err && err.code === "AD_BREAK") {
-            wheelStatusEl.textContent = tr.adBreakMsg(formatDuration(err.remainingMs));
-          } else if (err && err.code === "AD_COOLDOWN") {
-            wheelStatusEl.textContent = tr.adCooldownMsg(formatDuration(err.remainingMs));
-          } else {
-            wheelStatusEl.textContent = tr.wheelClosedMsg;
-          }
+          wheelStatusEl.textContent = tr.wheelClosedMsg;
           renderAll();
         }
       );
@@ -2405,6 +2437,7 @@
         if (activePage) activePage.classList.add("active");
         if (targetPageId === "page-daily") {
           renderStreakGrid();
+          renderDailyCheckInUI();
           renderBoxUI();
           renderWheelUI();
         } else if (targetPageId === "page-wallet") {
@@ -2414,30 +2447,11 @@
     });
 
     setInterval(() => {
-      const tr = t();
-      const now = Date.now();
-      const remaining = COOLDOWN_MS - (now - state.lastClaimAt);
-      const pacing = checkAdPacing(now);
-
-      if (remaining > 0) {
-        claimDailyBtn.disabled = true;
-        claimDailyBtn.textContent = tr.availableIn(formatDuration(remaining));
-      } else if (!pacing.allowed) {
-        claimDailyBtn.disabled = true;
-        const dur = formatDuration(pacing.remainingMs);
-        claimDailyBtn.textContent = pacing.reason === "break"
-          ? tr.adBreakBtn(dur)
-          : tr.adCooldownBtn(dur);
-      } else if (claimDailyBtn.disabled) {
-        renderAll();
-      }
-
+      renderDailyCheckInUI();
       renderBoxUI();
-
       if (state.adRequiredForClicks) {
         renderClickLockUI();
       }
-
       if (!isWheelSpinning) {
         renderWheelUI();
       }
