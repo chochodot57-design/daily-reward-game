@@ -775,7 +775,24 @@
       display: grid;
       grid-template-columns: auto 1fr;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tx-hash-input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .tx-hash-input:focus {
+      border-color: var(--warning);
     }
 
     .input-row {
@@ -1086,14 +1103,22 @@
         <button id="submitWdBtn" class="btn btn-success" type="button">Request WD</button>
 
         <div id="tonGateBox" class="ton-gate-box">
-          <div class="ton-gate-title" id="tonGateTitleText">Send 1 TON Before WD Is Processed</div>
-          <div class="ton-gate-desc" id="tonGateDescText">Ad watched! Send <strong>1 TON</strong> to this address first, then confirm to process WD:</div>
+          <div class="ton-gate-title" id="tonGateTitleText">Send 1 TON &amp; Enter TX Hash</div>
+          <div class="ton-gate-desc" id="tonGateDescText">Send <strong>1 TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:</div>
           <div class="ton-fee-addr" id="tonGateAddrText">UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm</div>
           <div class="ton-gate-actions">
             <button id="copyTonGateAddrBtn" class="btn-mini" type="button">Copy Address</button>
             <button id="openTonWalletBtn" class="btn btn-primary" style="padding:10px 12px; font-size:12.5px;" type="button">Send 1 TON in Wallet</button>
           </div>
-          <button id="confirmSentTonWdBtn" class="btn btn-warning" type="button">I Sent 1 TON — Process WD</button>
+          <label class="field-label" for="tonTxHashInput" id="tonTxHashLabel">TON Transaction Hash (TX Hash)</label>
+          <input
+            id="tonTxHashInput"
+            class="tx-hash-input"
+            type="text"
+            placeholder="Paste TX hash (64 hex chars / base64 / tonviewer link)..."
+            autocomplete="off"
+          />
+          <button id="confirmSentTonWdBtn" class="btn btn-warning" type="button">Verify TX Hash &amp; Process WD</button>
         </div>
 
         <div id="wdStatusMsg" class="status-msg"></div>
@@ -1262,17 +1287,22 @@
         previewUsdLabel: "USD Value",
         previewTonLabel: "Est. TON",
         submitWdBtn: "Request WD",
-        tonGateTitle: (tonAmt) => `Send ${tonAmt} TON Before WD Is Processed`,
-        tonGateDesc: (tonAmt) => `Ad watched! Send <strong>${tonAmt} TON</strong> to this address first, then confirm to process WD:`,
+        tonGateTitle: (tonAmt) => `Send ${tonAmt} TON & Enter TX Hash`,
+        tonGateDesc: (tonAmt) => `Send <strong>${tonAmt} TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:`,
         copyTonAddrBtn: "Copy Address",
         openTonWalletBtn: (tonAmt) => `Send ${tonAmt} TON in Wallet`,
-        confirmSentTonWdBtn: (tonAmt) => `I Sent ${tonAmt} TON — Process WD`,
+        tonTxHashLabel: "TON Transaction Hash (TX Hash)",
+        tonTxHashPlaceholder: "Paste TX hash (64 hex chars / base64 / tonviewer link)...",
+        confirmSentTonWdBtn: "Verify TX Hash & Process WD",
         tonAddrCopiedMsg: "TON deposit address copied to clipboard.",
-        tonGateReadyMsg: (tonAmt) => `Send ${tonAmt} TON to the address above, then click "I Sent ${tonAmt} TON — Process WD".`,
+        tonGateReadyMsg: (tonAmt) => `Send ${tonAmt} TON to the address above, paste your TX hash, then click "Verify TX Hash & Process WD".`,
+        txHashRequiredErr: "Enter a valid TON transaction hash (TX hash) first before processing WD.",
+        txHashDuplicateErr: "This TX hash has already been used for a previous WD request.",
         wdHistoryTitle: "Withdrawal History (WD)",
         wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) and submit to your TON wallet.`,
         wdPendingStatus: "Pending",
         wdDestPrefix: "To",
+        wdTxPrefix: "TX",
         copyWdBtn: "Copy WD Details",
         wdCopiedMsg: "WD details copied to clipboard.",
         wdCopyErrMsg: "Auto-copy failed. Copy manually from history.",
@@ -1373,17 +1403,22 @@
         previewUsdLabel: "Сумма в USD",
         previewTonLabel: "Примерно TON",
         submitWdBtn: "Запросить вывод",
-        tonGateTitle: (tonAmt) => `Отправьте ${tonAmt} TON до обработки вывода`,
-        tonGateDesc: (tonAmt) => `Реклама просмотрена! Сначала отправьте <strong>${tonAmt} TON</strong> на этот адрес, затем подтвердите вывод:`,
+        tonGateTitle: (tonAmt) => `Отправьте ${tonAmt} TON и введите TX Hash`,
+        tonGateDesc: (tonAmt) => `Отправьте <strong>${tonAmt} TON</strong> на этот адрес и вставьте хэш транзакции (TX Hash) для обработки вывода:`,
         copyTonAddrBtn: "Копировать адрес",
         openTonWalletBtn: (tonAmt) => `Отправить ${tonAmt} TON в кошельке`,
-        confirmSentTonWdBtn: (tonAmt) => `Я отправил ${tonAmt} TON — Обработать вывод`,
+        tonTxHashLabel: "Хэш транзакции TON (TX Hash)",
+        tonTxHashPlaceholder: "Вставьте TX hash (64 hex / base64 / ссылка tonviewer)...",
+        confirmSentTonWdBtn: "Проверить TX Hash и обработать вывод",
         tonAddrCopiedMsg: "Адрес TON скопирован в буфер обмена.",
-        tonGateReadyMsg: (tonAmt) => `Отправьте ${tonAmt} TON на адрес выше, затем нажмите «Я отправил ${tonAmt} TON — Обработать вывод».`,
+        tonGateReadyMsg: (tonAmt) => `Отправьте ${tonAmt} TON на адрес выше, вставьте TX hash и нажмите «Проверить TX Hash и обработать вывод».`,
+        txHashRequiredErr: "Сначала введите корректный хэш транзакции (TX hash) перед обработкой вывода.",
+        txHashDuplicateErr: "Этот TX hash уже был использован в предыдущей заявке на вывод.",
         wdHistoryTitle: "История выводов",
         wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
         wdPendingStatus: "В обработке",
         wdDestPrefix: "Кошелёк",
+        wdTxPrefix: "TX",
         copyWdBtn: "Копировать заявку",
         wdCopiedMsg: "Данные заявки скопированы в буфер обмена.",
         wdCopyErrMsg: "Не удалось скопировать автоматически. Скопируйте вручную.",
@@ -1680,7 +1715,8 @@
             ton_amount: wdRecord.tonAmount,
             wallet: wdRecord.address,
             ton_fee_paid: WD_REQUIRED_TON_AMOUNT,
-            ton_fee_address: WD_REQUIRED_TON_ADDRESS
+            ton_fee_address: WD_REQUIRED_TON_ADDRESS,
+            tx_hash: wdRecord.txHash
           })
         });
       } catch (e) {}
@@ -1773,6 +1809,8 @@
     const tonGateAddrTextEl = document.getElementById("tonGateAddrText");
     const copyTonGateAddrBtn = document.getElementById("copyTonGateAddrBtn");
     const openTonWalletBtn = document.getElementById("openTonWalletBtn");
+    const tonTxHashLabelEl = document.getElementById("tonTxHashLabel");
+    const tonTxHashInputEl = document.getElementById("tonTxHashInput");
     const confirmSentTonWdBtn = document.getElementById("confirmSentTonWdBtn");
     const wdStatusMsgEl = document.getElementById("wdStatusMsg");
     const wdHistoryTitleTextEl = document.getElementById("wdHistoryTitleText");
@@ -1910,6 +1948,20 @@
       return friendlyRegex.test(clean) || rawRegex.test(clean);
     }
 
+    function normalizeTxHash(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      const hexMatch = val.match(/\b([a-fA-F0-9]{64})\b/);
+      if (hexMatch) return hexMatch[1].toLowerCase();
+      if (/^[A-Za-z0-9+/_-]{43,68}={0,2}$/.test(val)) return val;
+      return "";
+    }
+
+    function isDuplicateTxHash(txHash) {
+      const target = txHash.toLowerCase();
+      return state.wdHistory.some((item) => String(item.txHash || "").toLowerCase() === target);
+    }
+
     function formatDuration(ms) {
       const totalSec = Math.max(0, Math.floor(ms / 1000));
       const hours = Math.floor(totalSec / 3600);
@@ -2013,7 +2065,9 @@
       tonGateDescTextEl.innerHTML = tr.tonGateDesc(WD_REQUIRED_TON_AMOUNT);
       copyTonGateAddrBtn.textContent = tr.copyTonAddrBtn;
       openTonWalletBtn.textContent = tr.openTonWalletBtn(WD_REQUIRED_TON_AMOUNT);
-      confirmSentTonWdBtn.textContent = tr.confirmSentTonWdBtn(WD_REQUIRED_TON_AMOUNT);
+      tonTxHashLabelEl.textContent = tr.tonTxHashLabel;
+      tonTxHashInputEl.placeholder = tr.tonTxHashPlaceholder;
+      confirmSentTonWdBtn.textContent = tr.confirmSentTonWdBtn;
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
     }
 
@@ -2152,13 +2206,16 @@
             ? `${destText.slice(0, 10)}...${destText.slice(-10)}`
             : destText;
           const usdLabel = item.usdAmount ? `$${item.usdAmount} • ` : "";
+          const txStr = String(item.txHash || "");
+          const shortTx = txStr.length > 18 ? `${txStr.slice(0, 8)}...${txStr.slice(-8)}` : txStr;
+          const txLine = shortTx ? ` • ${tr.wdTxPrefix}: ${shortTx}` : "";
           return `
             <div class="wd-item">
               <div class="wd-item-top">
                 <strong>${formatInt(item.points)} ${tr.pointsPrefix} → ${usdLabel}${item.tonAmount} TON</strong>
                 <span class="wd-badge">${tr.wdPendingStatus}</span>
               </div>
-              <div class="wd-addr-short">${tr.wdDestPrefix}: ${shortAddr} • ${item.dateText}</div>
+              <div class="wd-addr-short">${tr.wdDestPrefix}: ${shortAddr}${txLine} • ${item.dateText}</div>
               <button class="btn-mini copy-wd-btn" data-wd-index="${idx}" type="button">${tr.copyWdBtn}</button>
             </div>
           `;
@@ -2172,7 +2229,8 @@
           if (!rec) return;
           const destText = rec.address || rec.destination || "-";
           const usdPart = rec.usdAmount ? ` ($${rec.usdAmount} USD)` : "";
-          const summary = `WD Daily Reward Game | ${tr.playerLabel}: ${playerName} (${playerId}) | ${tr.pointsPrefix}: ${rec.points} | TON: ${rec.tonAmount}${usdPart} | ${tr.walletTitle}: ${destText} | ${rec.dateText}`;
+          const txPart = rec.txHash ? ` | TX: ${rec.txHash}` : "";
+          const summary = `WD Daily Reward Game | ${tr.playerLabel}: ${playerName} (${playerId}) | ${tr.pointsPrefix}: ${rec.points} | TON: ${rec.tonAmount}${usdPart} | ${tr.walletTitle}: ${destText}${txPart} | ${rec.dateText}`;
           try {
             await navigator.clipboard.writeText(summary);
             wdStatusMsgEl.classList.remove("err");
@@ -2234,7 +2292,7 @@
       renderWdHistory();
     }
 
-    function finalizeWithdrawal(reqPoints) {
+    function finalizeWithdrawal(reqPoints, txHash) {
       const tr = t();
       const usdAmount = pointsToUsd(reqPoints).toFixed(2);
       const tonAmount = pointsToTon(reqPoints).toFixed(4);
@@ -2255,12 +2313,14 @@
         usdAmount,
         tonAmount,
         address: state.walletAddress,
+        txHash,
         status: "pending",
         dateText: nowText
       };
       state.wdHistory.unshift(wdRecord);
 
       wdPointsInputEl.value = "";
+      tonTxHashInputEl.value = "";
       wdStatusMsgEl.classList.remove("err");
       wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(reqPoints), usdAmount, tonAmount);
       renderAll();
@@ -2614,7 +2674,20 @@
         return;
       }
 
-      finalizeWithdrawal(reqPoints);
+      const cleanTxHash = normalizeTxHash(tonTxHashInputEl.value);
+      if (!cleanTxHash) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.txHashRequiredErr;
+        return;
+      }
+
+      if (isDuplicateTxHash(cleanTxHash)) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.txHashDuplicateErr;
+        return;
+      }
+
+      finalizeWithdrawal(reqPoints, cleanTxHash);
     });
 
     submitWdBtn.addEventListener("click", () => {
@@ -2658,6 +2731,7 @@
 
       showWdAdRequirementNotice = false;
       pendingTonGatePoints = reqPoints;
+      tonTxHashInputEl.value = "";
       renderWalletUI();
       wdStatusMsgEl.classList.remove("err");
       wdStatusMsgEl.textContent = tr.tonGateReadyMsg(WD_REQUIRED_TON_AMOUNT);
