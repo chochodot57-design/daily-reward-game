@@ -1077,15 +1077,15 @@
       </div>
 
       <div class="card">
-        <h3 id="convertTitleText">Convert Points &amp; Request WD ($0.0005 Min)</h3>
-        <div class="convert-rate-pill" id="rateInfoPill">Rate: 100,000 Pts = $1.00 USD (TON) • Min WD $0.0005</div>
+        <h3 id="convertTitleText">Convert Points &amp; Request WD ($10.00 Min)</h3>
+        <div class="convert-rate-pill" id="rateInfoPill">Rate: 1,500 Pts = $1.00 USD (TON) • Min WD $10.00</div>
         <div class="wd-req-pill" id="wdAdReqPill">
-          <span id="wdAdReqText">Watch 1 ad in Roll / Box / Check-in first</span>
-          <strong id="wdAdReqCount">0 / 1</strong>
+          <span id="wdAdReqText">Watch 500 ads in Roll / Box / Check-in first</span>
+          <strong id="wdAdReqCount">0 / 500</strong>
         </div>
 
         <div class="input-row">
-          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 50 pts ($0.0005)..." />
+          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 15,000 pts ($10.00)..." />
           <button id="maxPointsBtn" class="btn-mini" type="button">MAX</button>
         </div>
 
@@ -1192,10 +1192,10 @@
     ];
 
     const REF_COMMISSION_RATE = 0.10;
-    const POINTS_PER_USD = 100000;
-    const MIN_WD_POINTS = 50;
-    const MIN_WD_ADS = 1;
-    const MIN_WD_USD = MIN_WD_POINTS / POINTS_PER_USD;
+    const POINTS_PER_USD = 1500;
+    const MIN_WD_USD = 10;
+    const MIN_WD_POINTS = MIN_WD_USD * POINTS_PER_USD;
+    const MIN_WD_ADS = 500;
     const TON_PRICE_USD = 5.00;
 
     const I18N = {
@@ -1279,10 +1279,10 @@
         walletInvalidErr: "Invalid TON wallet address format (use EQ..., UQ..., or 0:...).",
         walletSavedMsg: "TON wallet address saved!",
         walletClearedMsg: "Wallet address cleared.",
-        convertTitle: (minUsd) => `Convert Points & Request WD (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)} Min)`,
-        ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD ${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}`,
-        wdAdReqNeed: (minAds) => `Watch ${minAds} ad in Roll / Box / Check-in first`,
-        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd < 0.01 ? minUsd.toFixed(4) : minUsd.toFixed(2)})...`,
+        convertTitle: (minUsd) => `Convert Points & Request WD ($${minUsd.toFixed(2)} Min)`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `Watch ${minAds} ads in Roll / Box / Check-in first`,
+        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd.toFixed(2)})...`,
         maxBtn: "MAX",
         previewUsdLabel: "USD Value",
         previewTonLabel: "Est. TON",
@@ -1299,7 +1299,7 @@
         txHashRequiredErr: "Enter a valid TON transaction hash (TX hash) first before processing WD.",
         txHashDuplicateErr: "This TX hash has already been used for a previous WD request.",
         wdHistoryTitle: "Withdrawal History (WD)",
-        wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) and submit to your TON wallet.`,
+        wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points ($${minUsd.toFixed(2)}) and submit to your TON wallet.`,
         wdPendingStatus: "Pending",
         wdDestPrefix: "To",
         wdTxPrefix: "TX",
@@ -1307,8 +1307,8 @@
         wdCopiedMsg: "WD details copied to clipboard.",
         wdCopyErrMsg: "Auto-copy failed. Copy manually from history.",
         wdNeedWalletErr: "Paste and save your TON wallet address before requesting WD.",
-        wdNeedAdErr: (minAds) => `Watch at least ${minAds} ad in Daily Lucky Roll, Gift Box, or Check-in X2 before requesting WD.`,
-        wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)} USD).`,
+        wdNeedAdErr: (minAds) => `Watch at least ${minAds} ads in Daily Lucky Roll, Gift Box, or Check-in X2 before requesting WD.`,
+        wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points ($${minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Insufficient point balance.",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded and sent!`,
         adLoading: "Loading ad...",
@@ -1395,10 +1395,10 @@
         walletInvalidErr: "Неверный формат адреса TON (используйте EQ..., UQ... или 0:...).",
         walletSavedMsg: "Адрес кошелька TON сохранён!",
         walletClearedMsg: "Адрес кошелька удалён.",
-        convertTitle: (minUsd) => `Обмен очков и вывод (Мин. ${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)})`,
-        ratePill: (ptsRate, usdRate, minUsd) => `Курс: ${ptsRate} очк. = $${usdRate.toFixed(2)} USD (TON) • Мин. вывод ${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}`,
-        wdAdReqNeed: (minAds) => `Сначала посмотрите ${minAds} рекламу в Рулетке / Боксе / Входе`,
-        wdInputPlaceholder: (minPts, minUsd) => `Мин. ${minPts} очк. (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)})...`,
+        convertTitle: (minUsd) => `Обмен очков и вывод (Мин. $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Курс: ${ptsRate} очк. = $${usdRate.toFixed(2)} USD (TON) • Мин. вывод $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `Сначала посмотрите ${minAds} рекл. в Рулетке / Боксе / Входе`,
+        wdInputPlaceholder: (minPts, minUsd) => `Мин. ${minPts} очк. ($${minUsd.toFixed(2)})...`,
         maxBtn: "МАКС",
         previewUsdLabel: "Сумма в USD",
         previewTonLabel: "Примерно TON",
@@ -1415,7 +1415,7 @@
         txHashRequiredErr: "Сначала введите корректный хэш транзакции (TX hash) перед обработкой вывода.",
         txHashDuplicateErr: "Этот TX hash уже был использован в предыдущей заявке на вывод.",
         wdHistoryTitle: "История выводов",
-        wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
+        wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков ($${minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
         wdPendingStatus: "В обработке",
         wdDestPrefix: "Кошелёк",
         wdTxPrefix: "TX",
@@ -1423,8 +1423,8 @@
         wdCopiedMsg: "Данные заявки скопированы в буфер обмена.",
         wdCopyErrMsg: "Не удалось скопировать автоматически. Скопируйте вручную.",
         wdNeedWalletErr: "Сначала укажите и сохраните адрес кошелька TON.",
-        wdNeedAdErr: (minAds) => `Сначала посмотрите минимум ${minAds} рекламу в Рулетке, Боксе или Ежедневном входе X2.`,
-        wdMinErr: (minPts, minUsd) => `Минимальный вывод — ${minPts} очков (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)} USD).`,
+        wdNeedAdErr: (minAds) => `Сначала посмотрите минимум ${minAds} рекл. в Рулетке, Боксе или Ежедневном входе X2.`,
+        wdMinErr: (minPts, minUsd) => `Минимальный вывод — ${minPts} очков ($${minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Недостаточно очков на балансе.",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Заявка на вывод ${ptsStr} очков ($${usdStr} / ${tonStr} TON) записана и отправлена!`,
         adLoading: "Загрузка рекламы...",
@@ -2281,8 +2281,8 @@
       const shouldShowNotice = showWdAdRequirementNotice && state.points >= MIN_WD_POINTS && currentWdAds < MIN_WD_ADS;
       wdAdReqPillEl.classList.toggle("visible", shouldShowNotice);
       if (shouldShowNotice) {
-        wdAdReqTextEl.textContent = tr.wdAdReqNeed(MIN_WD_ADS);
-        wdAdReqCountEl.textContent = `${Math.min(currentWdAds, MIN_WD_ADS)} / ${MIN_WD_ADS}`;
+        wdAdReqTextEl.textContent = tr.wdAdReqNeed(formatInt(MIN_WD_ADS));
+        wdAdReqCountEl.textContent = `${formatInt(Math.min(currentWdAds, MIN_WD_ADS))} / ${formatInt(MIN_WD_ADS)}`;
       }
 
       const shouldShowTonGate = pendingTonGatePoints !== null && currentWdAds >= MIN_WD_ADS && state.points >= pendingTonGatePoints;
@@ -2650,7 +2650,7 @@
         showWdAdRequirementNotice = true;
         renderWalletUI();
         wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = tr.wdNeedAdErr(MIN_WD_ADS);
+        wdStatusMsgEl.textContent = tr.wdNeedAdErr(formatInt(MIN_WD_ADS));
         return;
       }
 
@@ -2725,7 +2725,7 @@
         pendingTonGatePoints = null;
         renderWalletUI();
         wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = tr.wdNeedAdErr(MIN_WD_ADS);
+        wdStatusMsgEl.textContent = tr.wdNeedAdErr(formatInt(MIN_WD_ADS));
         return;
       }
 
