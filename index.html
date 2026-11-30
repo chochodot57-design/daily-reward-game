@@ -384,81 +384,6 @@
       line-height: 1.5;
     }
 
-    .partner-ad-slot {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-      margin-top: 12px;
-      min-height: 92px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      overflow: hidden;
-    }
-
-    .partner-ad-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .partner-ad-label {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--muted);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .partner-ad-quota {
-      font-size: 11px;
-      font-weight: 800;
-      color: #7dd3fc;
-      white-space: nowrap;
-    }
-
-    .partner-ad-body {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .monetag-trigger-btn {
-      width: auto;
-      padding: 8px 14px;
-      font-size: 12px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .monetag-trigger-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .partner-ad-note {
-      font-size: 11px;
-      color: #86efac;
-      min-height: 14px;
-      text-align: center;
-    }
-
-    .partner-ad-note.err {
-      color: #fca5a5;
-    }
-
     .wheel-header-row {
       display: flex;
       align-items: center;
@@ -899,84 +824,6 @@
       margin-bottom: 6px;
     }
 
-    .lb-top-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .lb-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 460px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .lb-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .lb-item.me {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
-    }
-
-    .lb-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .lb-rank {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: #334155;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 12.5px;
-      flex-shrink: 0;
-    }
-
-    .lb-rank.top1 { background: #eab308; color: #1f1600; }
-    .lb-rank.top2 { background: #cbd5e1; color: #0f172a; }
-    .lb-rank.top3 { background: #d97706; color: #fff7ed; }
-
-    .lb-name {
-      font-weight: 700;
-      font-size: 13.5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .lb-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .lb-pts {
-      font-weight: 800;
-      font-size: 13.5px;
-      color: #7dd3fc;
-      white-space: nowrap;
-    }
-
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -985,7 +832,7 @@
       background: rgba(21, 32, 54, 0.96);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 20;
     }
@@ -1142,48 +989,10 @@
             <strong id="refCountText">0</strong>
           </div>
         </div>
-
-        <div class="partner-ad-slot" id="monetagSlotInvite">
-          <div class="partner-ad-header">
-            <span class="partner-ad-label">Sponsored • Zone 12379263</span>
-            <span class="partner-ad-quota" id="monetagQuotaInvite">20 / 20 Left</span>
-          </div>
-          <div class="partner-ad-body" id="monetagBodyInvite">
-            <button class="monetag-trigger-btn monetag-btn" data-slot="invite" type="button">Watch Bonus Ad (+15 Pts)</button>
-            <div class="partner-ad-note monetag-note" id="monetagNoteInvite"></div>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- TAB 4: LEADERBOARD (TOP 50 AD WATCHERS) -->
-    <section id="page-leaderboard" class="page">
-      <div class="card">
-        <h2 id="lbTitle">Ad Watchers Leaderboard</h2>
-        <p id="lbDesc">Global top 50 rankings based on completed ads/videos.</p>
-
-        <div class="lb-top-meta">
-          <span id="lbSyncMeta">Hourly update (1h)</span>
-          <button id="refreshLbBtn" class="btn-mini" type="button">↻ Refresh</button>
-        </div>
-
-        <div id="leaderboardList" class="lb-list"></div>
-        <div id="lbStatusMsg" class="status-msg"></div>
-
-        <div class="partner-ad-slot" id="monetagSlotRanks">
-          <div class="partner-ad-header">
-            <span class="partner-ad-label">Sponsored • Zone 12379263</span>
-            <span class="partner-ad-quota" id="monetagQuotaRanks">20 / 20 Left</span>
-          </div>
-          <div class="partner-ad-body" id="monetagBodyRanks">
-            <button class="monetag-trigger-btn monetag-btn" data-slot="ranks" type="button">Watch Bonus Ad (+15 Pts)</button>
-            <div class="partner-ad-note monetag-note" id="monetagNoteRanks"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD $1.00 -->
+    <!-- TAB 4: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD $1.00 -->
     <section id="page-wallet" class="page">
       <div class="card">
         <h2 id="walletTitleText">TON Wallet Address</h2>
@@ -1255,10 +1064,6 @@
       <span>👥</span>
       <span class="nav-label" data-i18n="navInvite">Invite</span>
     </button>
-    <button class="nav-btn" data-tab="page-leaderboard" type="button">
-      <span>🏆</span>
-      <span class="nav-label" data-i18n="navLb">Ranks</span>
-    </button>
     <button class="nav-btn" data-tab="page-wallet" type="button">
       <span>💎</span>
       <span class="nav-label" data-i18n="navWallet">Wallet</span>
@@ -1270,20 +1075,12 @@
 
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
-    const MONETAG_ZONE_ID = "12379263";
     const MONETAG_SDK_FN = "show_12379263";
-    const MONETAG_BONUS_POINTS = 15;
-    const MONETAG_SLOT_DAILY_LIMIT = 20;
-    const MONETAG_RESET_MS = 24 * 60 * 60 * 1000;
 
     // Ad pacing: 30s cooldown between ads, 1h break after 10 watched ads
     const AD_COOLDOWN_MS = 30 * 1000;
     const MAX_ADS_BEFORE_BREAK = 10;
     const LONG_BREAK_MS = 60 * 60 * 1000;
-
-    // Global leaderboard top 50, refreshed every 1 hour
-    const LEADERBOARD_LIMIT = 50;
-    const LEADERBOARD_REFRESH_MS = 60 * 60 * 1000;
 
     // Point scheme
     const CLICKS_PER_AD_CYCLE = 100;
@@ -1322,7 +1119,6 @@
         navGame: "Game",
         navDaily: "Daily",
         navInvite: "Invite",
-        navLb: "Ranks",
         navWallet: "Wallet",
         cycleTapLabel: "Tap Cycle",
         totalTapLabel: "Total Taps",
@@ -1378,24 +1174,6 @@
         refBanner: (pct) => `Referral Commission: <strong>${pct}% of point earnings</strong> from friends who join via your link.`,
         refIdLabel: "Your Code / ID",
         refCountLabel: "Detected Invites",
-        monetagQuotaText: (left, maxLimit) => `${left} / ${maxLimit} Left`,
-        monetagBtnText: (pts) => `Watch Bonus Ad (+${pts} Pts)`,
-        monetagLimitBtnText: (dur) => `Reset in ${dur}`,
-        monetagLimitMsg: (maxLimit) => `Daily ${maxLimit}/${maxLimit} limit reached for this slot.`,
-        monetagNotReady: "Ad unavailable right now. Please try again later.",
-        monetagRewardedMsg: (pts) => `Ad completed! +${pts} points added.`,
-        lbAdsTitle: "Ad Watchers Leaderboard",
-        lbAdsDesc: "Global top 50 rankings based on completed ads/videos.",
-        lbRefreshBtn: "↻ Refresh",
-        lbRefreshingBtn: "↻ ...",
-        lbRefreshingStatus: "Updating leaderboard...",
-        lbUpdatedStatus: "Leaderboard updated.",
-        lbFailedStatus: "Could not reach server. Showing cached/local rank.",
-        lbHourlyNote: (dur) => `Auto-update in ${dur} (Top 50)`,
-        lbNoServerNote: "Connect API_ENDPOINT for global top 50",
-        lbAdsUnit: "Ads",
-        lbAdsTag: "Ad Watcher",
-        lbMeTag: "You",
         walletTitle: "TON Wallet Address",
         walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
         savedWalletLabel: "Saved Wallet Address",
@@ -1438,7 +1216,6 @@
         navGame: "Игра",
         navDaily: "Ежедневно",
         navInvite: "Друзья",
-        navLb: "Топ",
         navWallet: "Кошелёк",
         cycleTapLabel: "Цикл тапов",
         totalTapLabel: "Всего тапов",
@@ -1494,24 +1271,6 @@
         refBanner: (pct) => `Реферальный бонус: <strong>${pct}% от заработанных очков</strong> друзей по вашей ссылке.`,
         refIdLabel: "Ваш код / ID",
         refCountLabel: "Приглашено друзей",
-        monetagQuotaText: (left, maxLimit) => `Осталось ${left} / ${maxLimit}`,
-        monetagBtnText: (pts) => `Бонусная реклама (+${pts} очк.)`,
-        monetagLimitBtnText: (dur) => `Сброс через ${dur}`,
-        monetagLimitMsg: (maxLimit) => `Лимит ${maxLimit}/${maxLimit} для этого слота на сегодня исчерпан.`,
-        monetagNotReady: "Реклама сейчас недоступна. Попробуйте позже.",
-        monetagRewardedMsg: (pts) => `Реклама просмотрена! Начислено +${pts} очков.`,
-        lbAdsTitle: "Топ по просмотру рекламы",
-        lbAdsDesc: "Глобальный топ-50 по количеству просмотренных видео/рекламы.",
-        lbRefreshBtn: "↻ Обновить",
-        lbRefreshingBtn: "↻ ...",
-        lbRefreshingStatus: "Обновление рейтинга...",
-        lbUpdatedStatus: "Рейтинг обновлён.",
-        lbFailedStatus: "Нет связи с сервером. Показаны сохранённые данные.",
-        lbHourlyNote: (dur) => `Обновление через ${dur} (Топ-50)`,
-        lbNoServerNote: "Укажите API_ENDPOINT для глобального топ-50",
-        lbAdsUnit: "Реклам",
-        lbAdsTag: "Зритель",
-        lbMeTag: "Вы",
         walletTitle: "Адрес кошелька TON",
         walletDesc: "Вставьте адрес кошелька TON для вывода средств (например, Tonkeeper или Кошелёк Telegram).",
         savedWalletLabel: "Сохранённый адрес кошелька",
@@ -1584,7 +1343,6 @@
     }
 
     const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
-    const LB_CACHE_KEY = `daily_reward_game_lb_cache_${playerId}`;
 
     const defaultState = {
       cycleClicks: 0,
@@ -1600,9 +1358,6 @@
       lastBoxClaimAt: 0,
       rollsUsedToday: 0,
       rollWindowStartAt: 0,
-      monetagInviteUsedToday: 0,
-      monetagRanksUsedToday: 0,
-      monetagWindowStartAt: 0,
       lastWheelWin: null,
       invitedCount: 0,
       claimedFromRef: null,
@@ -1630,9 +1385,6 @@
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
           rollWindowStartAt: Number(parsed.rollWindowStartAt) || 0,
-          monetagInviteUsedToday: Math.max(0, Math.floor(Number(parsed.monetagInviteUsedToday) || 0)),
-          monetagRanksUsedToday: Math.max(0, Math.floor(Number(parsed.monetagRanksUsedToday) || 0)),
-          monetagWindowStartAt: Number(parsed.monetagWindowStartAt) || 0,
           lastWheelWin: parsed.lastWheelWin !== undefined && parsed.lastWheelWin !== null ? Number(parsed.lastWheelWin) : null,
           walletAddress: fallbackTon,
           wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
@@ -1642,27 +1394,7 @@
       }
     }
 
-    function loadLbCache() {
-      try {
-        const raw = localStorage.getItem(LB_CACHE_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        if (parsed && Array.isArray(parsed.ads)) {
-          return { ads: parsed.ads, fetchedAt: Number(parsed.fetchedAt) || 0 };
-        }
-      } catch (e) {}
-      return { ads: [], fetchedAt: 0 };
-    }
-
-    function saveLbCache(data) {
-      try {
-        localStorage.setItem(LB_CACHE_KEY, JSON.stringify(data));
-      } catch (e) {}
-    }
-
     const state = loadState();
-    let lbCache = loadLbCache();
-    let isRefreshingLb = false;
-    let lastAutoLbAttemptAt = 0;
 
     if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
       state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1714,18 +1446,8 @@
       }
     }
 
-    function syncMonetagWindow() {
-      const now = Date.now();
-      if (!state.monetagWindowStartAt || (now - state.monetagWindowStartAt) >= MONETAG_RESET_MS) {
-        state.monetagWindowStartAt = now;
-        state.monetagInviteUsedToday = 0;
-        state.monetagRanksUsedToday = 0;
-      }
-    }
-
     syncAdPacing();
     syncRollWindow();
-    syncMonetagWindow();
 
     const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
       ? String(tg.initDataUnsafe.start_param)
@@ -1781,81 +1503,6 @@
         return data;
       } catch (e) {
         return null;
-      }
-    }
-
-    function normalizeLbRows(rawList) {
-      if (!Array.isArray(rawList)) return [];
-      return rawList.slice(0, LEADERBOARD_LIMIT).map((item, i) => ({
-        id: String(item.id || item.user_id || ""),
-        rank: Number(item.rank) || (i + 1),
-        name: item.name || item.first_name || item.player_name || "Player",
-        score: Number(item.score) || 0,
-        is_me: Boolean(item.is_me || String(item.id || item.user_id || "") === playerId)
-      }));
-    }
-
-    async function fetchGlobalLeaderboard(force = false, showFeedback = false) {
-      const tr = t();
-      const lbStatusMsgEl = document.getElementById("lbStatusMsg");
-      const refreshLbBtn = document.getElementById("refreshLbBtn");
-
-      if (!hasBackendConfigured()) {
-        renderLeaderboard();
-        return;
-      }
-      const now = Date.now();
-      const isFresh = lbCache.fetchedAt && (now - lbCache.fetchedAt) < LEADERBOARD_REFRESH_MS;
-      if (!force && isFresh && lbCache.ads.length > 0) {
-        renderLeaderboard();
-        return;
-      }
-
-      if (isRefreshingLb) return;
-      isRefreshingLb = true;
-      lastAutoLbAttemptAt = now;
-      if (refreshLbBtn) {
-        refreshLbBtn.disabled = true;
-        refreshLbBtn.textContent = tr.lbRefreshingBtn;
-      }
-      if (showFeedback && lbStatusMsgEl) {
-        lbStatusMsgEl.classList.remove("err");
-        lbStatusMsgEl.textContent = tr.lbRefreshingStatus;
-      }
-
-      try {
-        const url = `${API_ENDPOINT}?action=leaderboard&user_id=${encodeURIComponent(playerId)}&player_name=${encodeURIComponent(playerName)}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && data.ok) {
-          const lbObj = data.leaderboard || data;
-          const adsRows = normalizeLbRows(lbObj.ads);
-          lbCache = {
-            ads: adsRows,
-            fetchedAt: Date.now()
-          };
-          saveLbCache(lbCache);
-          renderLeaderboard();
-          if (showFeedback && lbStatusMsgEl) {
-            lbStatusMsgEl.classList.remove("err");
-            lbStatusMsgEl.textContent = tr.lbUpdatedStatus;
-          }
-        } else if (showFeedback && lbStatusMsgEl) {
-          lbStatusMsgEl.classList.add("err");
-          lbStatusMsgEl.textContent = tr.lbFailedStatus;
-        }
-      } catch (e) {
-        renderLeaderboard();
-        if (showFeedback && lbStatusMsgEl) {
-          lbStatusMsgEl.classList.add("err");
-          lbStatusMsgEl.textContent = tr.lbFailedStatus;
-        }
-      } finally {
-        isRefreshingLb = false;
-        if (refreshLbBtn) {
-          refreshLbBtn.disabled = false;
-          refreshLbBtn.textContent = t().lbRefreshBtn;
-        }
       }
     }
 
@@ -1941,17 +1588,6 @@
     const refCountLabelEl = document.getElementById("refCountLabel");
     const refIdTextEl = document.getElementById("refIdText");
     const refCountTextEl = document.getElementById("refCountText");
-    const monetagQuotaInviteEl = document.getElementById("monetagQuotaInvite");
-    const monetagQuotaRanksEl = document.getElementById("monetagQuotaRanks");
-    const monetagNoteInviteEl = document.getElementById("monetagNoteInvite");
-    const monetagNoteRanksEl = document.getElementById("monetagNoteRanks");
-    const monetagBtns = document.querySelectorAll(".monetag-btn");
-
-    const lbTitleEl = document.getElementById("lbTitle");
-    const lbDescEl = document.getElementById("lbDesc");
-    const lbSyncMetaEl = document.getElementById("lbSyncMeta");
-    const refreshLbBtn = document.getElementById("refreshLbBtn");
-    const leaderboardListEl = document.getElementById("leaderboardList");
 
     const walletTitleTextEl = document.getElementById("walletTitleText");
     const walletDescTextEl = document.getElementById("walletDescText");
@@ -1987,7 +1623,6 @@
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
     let isAdLoading = false;
-    let isMonetagShowing = false;
 
     function showMonetagRewardedInterstitial() {
       const fn = window[MONETAG_SDK_FN];
@@ -1995,27 +1630,6 @@
         return Promise.reject(new Error("MONETAG_SDK_NOT_READY"));
       }
       return Promise.resolve(fn());
-    }
-
-    function getMonetagSlotUsed(slot) {
-      return slot === "ranks"
-        ? Math.max(0, Math.floor(Number(state.monetagRanksUsedToday) || 0))
-        : Math.max(0, Math.floor(Number(state.monetagInviteUsedToday) || 0));
-    }
-
-    function incrementMonetagSlotUsed(slot) {
-      if (slot === "ranks") {
-        state.monetagRanksUsedToday = getMonetagSlotUsed("ranks") + 1;
-      } else {
-        state.monetagInviteUsedToday = getMonetagSlotUsed("invite") + 1;
-      }
-    }
-
-    function setSlotNote(slot, msg, isErr) {
-      const el = slot === "ranks" ? monetagNoteRanksEl : monetagNoteInviteEl;
-      if (!el) return;
-      el.textContent = msg || "";
-      el.classList.toggle("err", Boolean(isErr));
     }
 
     function renderClickLockUI() {
@@ -2043,42 +1657,8 @@
       }
     }
 
-    function renderMonetagSlotsUI() {
-      syncMonetagWindow();
-      const tr = t();
-      const resetRemaining = MONETAG_RESET_MS - (Date.now() - state.monetagWindowStartAt);
-      const pacing = checkAdPacing();
-
-      monetagBtns.forEach((btn) => {
-        const slot = btn.getAttribute("data-slot") || "invite";
-        const used = getMonetagSlotUsed(slot);
-        const left = Math.max(0, MONETAG_SLOT_DAILY_LIMIT - used);
-        const quotaEl = slot === "ranks" ? monetagQuotaRanksEl : monetagQuotaInviteEl;
-
-        if (quotaEl) {
-          quotaEl.textContent = tr.monetagQuotaText(left, MONETAG_SLOT_DAILY_LIMIT);
-        }
-
-        if (isMonetagShowing) {
-          btn.disabled = true;
-        } else if (left <= 0) {
-          btn.disabled = true;
-          btn.textContent = tr.monetagLimitBtnText(formatDuration(resetRemaining));
-        } else if (!pacing.allowed) {
-          btn.disabled = true;
-          const dur = formatDuration(pacing.remainingMs);
-          btn.textContent = pacing.reason === "break"
-            ? tr.adBreakBtn(dur)
-            : tr.adCooldownBtn(dur);
-        } else {
-          btn.disabled = false;
-          btn.textContent = tr.monetagBtnText(MONETAG_BONUS_POINTS);
-        }
-      });
-    }
-
     async function runRewardedAd(onSuccess, onFail) {
-      if (isAdLoading || isMonetagShowing) return false;
+      if (isAdLoading) return false;
       const pacing = checkAdPacing();
       if (!pacing.allowed) {
         if (typeof onFail === "function") {
@@ -2091,9 +1671,7 @@
       }
 
       isAdLoading = true;
-      isMonetagShowing = true;
       renderClickLockUI();
-      renderMonetagSlotsUI();
 
       try {
         await showMonetagRewardedInterstitial();
@@ -2107,9 +1685,7 @@
         return false;
       } finally {
         isAdLoading = false;
-        isMonetagShowing = false;
         renderClickLockUI();
-        renderMonetagSlotsUI();
       }
     }
 
@@ -2264,10 +1840,6 @@
       refCommissionBannerEl.innerHTML = tr.refBanner(pctRef);
       refIdLabelEl.textContent = tr.refIdLabel;
       refCountLabelEl.textContent = tr.refCountLabel;
-
-      if (!isRefreshingLb) {
-        refreshLbBtn.textContent = tr.lbRefreshBtn;
-      }
 
       walletTitleTextEl.textContent = tr.walletTitle;
       walletDescTextEl.textContent = tr.walletDesc;
@@ -2446,67 +2018,6 @@
       }
     }
 
-    function renderLeaderboard() {
-      const tr = t();
-
-      if (!hasBackendConfigured()) {
-        lbSyncMetaEl.textContent = tr.lbNoServerNote;
-      } else if (lbCache.fetchedAt) {
-        const elapsed = Date.now() - Number(lbCache.fetchedAt);
-        const rem = Math.max(0, LEADERBOARD_REFRESH_MS - elapsed);
-        lbSyncMetaEl.textContent = tr.lbHourlyNote(formatDuration(rem));
-      } else {
-        lbSyncMetaEl.textContent = tr.lbHourlyNote(formatDuration(0));
-      }
-
-      const sourceList = lbCache.ads || [];
-      const myScore = Number(state.adsWatched) || 0;
-      const unitLabel = tr.lbAdsUnit;
-      const defaultTag = tr.lbAdsTag;
-
-      let rows = sourceList.slice(0, LEADERBOARD_LIMIT).map((item, i) => ({
-        rank: Number(item.rank) || (i + 1),
-        name: item.name || "Player",
-        score: Number(item.score) || 0,
-        tag: (item.id === playerId || item.is_me) ? tr.lbMeTag : defaultTag,
-        isMe: Boolean(item.id === playerId || item.is_me)
-      }));
-
-      if (!rows.some((r) => r.isMe)) {
-        rows.push({
-          rank: rows.length + 1,
-          name: playerName,
-          score: myScore,
-          tag: tr.lbMeTag,
-          isMe: true
-        });
-        rows.sort((a, b) => b.score - a.score);
-        rows = rows.slice(0, LEADERBOARD_LIMIT).map((r, idx) => ({ ...r, rank: idx + 1 }));
-      }
-
-      lbTitleEl.textContent = tr.lbAdsTitle;
-      lbDescEl.textContent = tr.lbAdsDesc;
-
-      leaderboardListEl.innerHTML = rows
-        .map((row) => {
-          const rank = row.rank;
-          const topClass = rank === 1 ? "top1" : rank === 2 ? "top2" : rank === 3 ? "top3" : "";
-          return `
-            <div class="lb-item ${row.isMe ? "me" : ""}">
-              <div class="lb-left">
-                <div class="lb-rank ${topClass}">#${rank}</div>
-                <div>
-                  <div class="lb-name">${row.name}</div>
-                  <div class="lb-sub">${row.tag}</div>
-                </div>
-              </div>
-              <div class="lb-pts">${formatInt(row.score)} ${unitLabel}</div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
     function renderWalletUI() {
       const tr = t();
       if (state.walletAddress) {
@@ -2524,7 +2035,6 @@
     function renderAll() {
       syncAdPacing();
       syncRollWindow();
-      syncMonetagWindow();
       const tr = t();
       applyStaticTranslations();
 
@@ -2562,8 +2072,6 @@
       renderStreakGrid();
       renderBoxUI();
       renderWheelUI();
-      renderMonetagSlotsUI();
-      renderLeaderboard();
       renderWalletUI();
       saveState();
     }
@@ -2600,50 +2108,6 @@
         }
       );
     }
-
-    monetagBtns.forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        syncMonetagWindow();
-        const tr = t();
-        const slot = btn.getAttribute("data-slot") || "invite";
-        const used = getMonetagSlotUsed(slot);
-
-        if (isMonetagShowing || isAdLoading) return;
-        if (used >= MONETAG_SLOT_DAILY_LIMIT) {
-          setSlotNote(slot, tr.monetagLimitMsg(MONETAG_SLOT_DAILY_LIMIT), true);
-          renderMonetagSlotsUI();
-          return;
-        }
-
-        const pacing = checkAdPacing();
-        if (!pacing.allowed) {
-          const dur = formatDuration(pacing.remainingMs);
-          const msg = pacing.reason === "break" ? tr.adBreakMsg(dur) : tr.adCooldownMsg(dur);
-          setSlotNote(slot, msg, true);
-          renderMonetagSlotsUI();
-          return;
-        }
-
-        isMonetagShowing = true;
-        renderMonetagSlotsUI();
-        setSlotNote(slot, tr.adLoading, false);
-
-        try {
-          await showMonetagRewardedInterstitial();
-          recordCompletedAd();
-          incrementMonetagSlotUsed(slot);
-          state.points = roundPts(state.points + MONETAG_BONUS_POINTS);
-          setSlotNote(slot, tr.monetagRewardedMsg(MONETAG_BONUS_POINTS), false);
-          renderAll();
-          syncWithBackend({ earnedPoints: MONETAG_BONUS_POINTS, adDelta: 1 });
-        } catch (e) {
-          setSlotNote(slot, tr.monetagNotReady, true);
-        } finally {
-          isMonetagShowing = false;
-          renderMonetagSlotsUI();
-        }
-      });
-    });
 
     langBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2840,10 +2304,6 @@
       }
     });
 
-    refreshLbBtn.addEventListener("click", () => {
-      fetchGlobalLeaderboard(true, true);
-    });
-
     saveWalletBtn.addEventListener("click", () => {
       const tr = t();
       walletStatusMsgEl.classList.remove("err");
@@ -2943,10 +2403,7 @@
         btn.classList.add("active");
         const activePage = document.getElementById(targetPageId);
         if (activePage) activePage.classList.add("active");
-        if (targetPageId === "page-leaderboard") {
-          fetchGlobalLeaderboard(false, false);
-          renderLeaderboard();
-        } else if (targetPageId === "page-daily") {
+        if (targetPageId === "page-daily") {
           renderStreakGrid();
           renderBoxUI();
           renderWheelUI();
@@ -2984,23 +2441,12 @@
       if (!isWheelSpinning) {
         renderWheelUI();
       }
-
-      if (!isMonetagShowing) {
-        renderMonetagSlotsUI();
-      }
-
-      if (hasBackendConfigured() && lbCache.fetchedAt && (now - Number(lbCache.fetchedAt)) >= LEADERBOARD_REFRESH_MS && (now - lastAutoLbAttemptAt) >= 60000) {
-        fetchGlobalLeaderboard(true, false);
-      } else {
-        renderLeaderboard();
-      }
     }, 1000);
 
     buildWheelSvg();
     renderAll();
     syncWithBackend({ earnedPoints: 0, adDelta: 0 }).then(() => {
       renderAll();
-      fetchGlobalLeaderboard(true, false);
     });
   </script>
 </body>
