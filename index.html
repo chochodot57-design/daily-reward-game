@@ -1103,6 +1103,8 @@
     const SAFELINK_URL = "https://sfl.gl/qLRFYoi";
     const SAFELINK_REWARD_POINTS = 1000;
     const SAFELINK_MIN_SECONDS = 15;
+    const SAFELINK_MIN_AWAY_SECONDS = 10;
+    const SAFELINK_MAX_SESSION_MS = 10 * 60 * 1000;
     const SAFELINK_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
     // Point scheme & limits
@@ -1182,12 +1184,15 @@
         openSafelinkBtn: "Open Safelink",
         claimSafelinkBtn: (pts) => `Claim +${pts} Pts`,
         safelinkDoneBtn: "Claimed",
-        safelinkOpenedMsg: (pts) => `Safelink opened! Complete the steps and return to claim +${pts} points.`,
+        safelinkOpenedMsg: (pts, awaySec) => `Safelink opened! Leave this screen to finish the link (${awaySec}s+) and return to claim +${pts} points.`,
         safelinkCooldownMsg: (dur) => `Safelink mission already claimed. Next available in ${dur}.`,
         safelinkNotStartedMsg: "Tap Open Safelink first before claiming.",
+        safelinkNoAwayMsg: (sec) => `You must actually open & spend at least ${sec}s on the Safelink page before claiming.`,
+        safelinkExpiredMsg: "Safelink session expired. Tap Open Safelink again to start fresh.",
         safelinkWaitMsg: (sec) => `Please finish the Safelink step first (${sec}s remaining).`,
-        safelinkReadyHint: (pts, sec) => `Verification timer ready (${sec}s+). Tap Claim +${pts} Pts now!`,
+        safelinkReadyHint: (pts, sec) => `Safelink visit verified (${sec}s+). Tap Claim +${pts} Pts now!`,
         safelinkProgressHint: (sec, pts) => `Task in progress... (${sec}s left before claiming +${pts} Pts)`,
+        safelinkNeedReturnHint: (sec) => `Open Safelink and stay on the external page for at least ${sec}s, then return here.`,
         safelinkSuccessMsg: (pts) => `Safelink mission completed! +${pts} points added.`,
         boxTitle: "Open Gift Box",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
@@ -1298,12 +1303,15 @@
         openSafelinkBtn: "Open Safelink",
         claimSafelinkBtn: (pts) => `Забрать +${pts} Очк.`,
         safelinkDoneBtn: "Получено",
-        safelinkOpenedMsg: (pts) => `Safelink открыт! Пройдите шаги и вернитесь за +${pts} очками.`,
+        safelinkOpenedMsg: (pts, awaySec) => `Safelink открыт! Перейдите по ссылке (${awaySec}с+) и вернитесь за +${pts} очками.`,
         safelinkCooldownMsg: (dur) => `Задание уже выполнено. Повтор через ${dur}.`,
         safelinkNotStartedMsg: "Сначала нажмите Open Safelink.",
+        safelinkNoAwayMsg: (sec) => `Нужно перейти на страницу Safelink и провести там минимум ${sec}с перед получением.`,
+        safelinkExpiredMsg: "Время сессии Safelink истекло. Нажмите Open Safelink снова.",
         safelinkWaitMsg: (sec) => `Завершите шаг Safelink (осталось ${sec}с).`,
-        safelinkReadyHint: (pts, sec) => `Таймер пройден (${sec}с+). Нажмите получение +${pts} очков!`,
+        safelinkReadyHint: (pts, sec) => `Переход по Safelink подтверждён (${sec}с+). Нажмите получение +${pts} очков!`,
         safelinkProgressHint: (sec, pts) => `Выполнение... (осталось ${sec}с до получения +${pts} очк.)`,
+        safelinkNeedReturnHint: (sec) => `Откройте Safelink и проведите на внешней странице минимум ${sec}с, затем вернитесь сюда.`,
         safelinkSuccessMsg: (pts) => `Задание Safelink выполнено! Начислено +${pts} очков.`,
         boxTitle: "Открыть бокс",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 боксов (+${pts} очк.).`,
@@ -1427,6 +1435,10 @@
       lastClaimAt: 0,
       // Safelink mission tracking
       safelinkStartedAt: 0,
+      safelinkLeftAt: 0,
+      safelinkAwayMs: 0,
+      safelinkReturnedAt: 0,
+      safelinkSessionId: "",
       safelinkLastClaimedAt: 0,
       // Box tracking
       boxesUsedToday: 0,
@@ -1463,6 +1475,10 @@
           adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           safelinkStartedAt: Number(parsed.safelinkStartedAt) || 0,
+          safelinkLeftAt: Number(parsed.safelinkLeftAt) || 0,
+          safelinkAwayMs: Math.max(0, Number(parsed.safelinkAwayMs) || 0),
+          safelinkReturnedAt: Number(parsed.safelinkReturnedAt) || 0,
+          safelinkSessionId: typeof parsed.safelinkSessionId === "string" ? parsed.safelinkSessionId : "",
           safelinkLastClaimedAt: Number(parsed.safelinkLastClaimedAt) || 0,
           boxesUsedToday: Math.max(0, Math.floor(Number(parsed.boxesUsedToday) || 0)),
           boxBatchCount: Math.max(0, Math.floor(Number(parsed.boxBatchCount) || 0)),
@@ -1997,37 +2013,145 @@
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
     }
 
+    function resetSafelinkSession() {
+      state.safelinkStartedAt = 0;
+      state.safelinkLeftAt = 0;
+      state.safelinkAwayMs = 0;
+      state.safelinkReturnedAt = 0;
+      state.safelinkSessionId = "";
+    }
+
+    function getEffectiveSafelinkAwaySec(now = Date.now()) {
+      let awayMs = Number(state.safelinkAwayMs) || 0;
+      if (state.safelinkLeftAt > 0 && document.hidden) {
+        awayMs += Math.max(0, now - state.safelinkLeftAt);
+      }
+      return Math.floor(awayMs / 1000);
+    }
+
+    function evaluateSafelinkEligibility(now = Date.now()) {
+      const cdRem = SAFELINK_COOLDOWN_MS - (now - (Number(state.safelinkLastClaimedAt) || 0));
+      if (cdRem > 0) {
+        return { eligible: false, reason: "cooldown", cooldownRem: cdRem };
+      }
+      if (!state.safelinkStartedAt || !state.safelinkSessionId) {
+        return { eligible: false, reason: "not_started" };
+      }
+      if ((now - state.safelinkStartedAt) > SAFELINK_MAX_SESSION_MS) {
+        return { eligible: false, reason: "expired" };
+      }
+      const totalElapsedSec = Math.floor((now - state.safelinkStartedAt) / 1000);
+      const awaySec = getEffectiveSafelinkAwaySec(now);
+      const hasReturned = Number(state.safelinkReturnedAt) > 0 && !document.hidden;
+
+      if (!hasReturned || awaySec < SAFELINK_MIN_AWAY_SECONDS) {
+        return {
+          eligible: false,
+          reason: "need_away",
+          awayLeftSec: Math.max(0, SAFELINK_MIN_AWAY_SECONDS - awaySec)
+        };
+      }
+      if (totalElapsedSec < SAFELINK_MIN_SECONDS) {
+        return {
+          eligible: false,
+          reason: "wait_total",
+          totalLeftSec: Math.max(0, SAFELINK_MIN_SECONDS - totalElapsedSec)
+        };
+      }
+      return { eligible: true, reason: "ready", awaySec };
+    }
+
+    function handleSafelinkAwayStart(now = Date.now()) {
+      if (!state.safelinkStartedAt || !state.safelinkSessionId) return;
+      if ((now - state.safelinkStartedAt) > SAFELINK_MAX_SESSION_MS) {
+        resetSafelinkSession();
+        saveState();
+        return;
+      }
+      if (!state.safelinkLeftAt) {
+        state.safelinkLeftAt = now;
+        saveState();
+      }
+    }
+
+    function handleSafelinkReturn(now = Date.now()) {
+      if (!state.safelinkStartedAt || !state.safelinkSessionId) return;
+      if ((now - state.safelinkStartedAt) > SAFELINK_MAX_SESSION_MS) {
+        resetSafelinkSession();
+        renderSafelinkUI();
+        saveState();
+        return;
+      }
+      if (state.safelinkLeftAt > 0) {
+        state.safelinkAwayMs = (Number(state.safelinkAwayMs) || 0) + Math.max(0, now - state.safelinkLeftAt);
+        state.safelinkLeftAt = 0;
+        state.safelinkReturnedAt = now;
+        renderSafelinkUI();
+        saveState();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      const now = Date.now();
+      if (document.hidden) {
+        handleSafelinkAwayStart(now);
+      } else {
+        handleSafelinkReturn(now);
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      handleSafelinkAwayStart(Date.now());
+    });
+
+    window.addEventListener("focus", () => {
+      if (!document.hidden) {
+        handleSafelinkReturn(Date.now());
+      }
+    });
+
     function renderSafelinkUI() {
       const tr = t();
       const now = Date.now();
-      const cdRem = SAFELINK_COOLDOWN_MS - (now - (Number(state.safelinkLastClaimedAt) || 0));
+      const evalRes = evaluateSafelinkEligibility(now);
 
-      if (cdRem > 0) {
+      if (evalRes.reason === "cooldown") {
         openSafelinkBtn.disabled = true;
         claimSafelinkBtn.disabled = true;
         claimSafelinkBtn.textContent = tr.safelinkDoneBtn;
         safelinkStatusEl.classList.remove("err");
-        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(cdRem));
+        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(evalRes.cooldownRem));
+        return;
+      }
+
+      if (evalRes.reason === "expired") {
+        resetSafelinkSession();
+        openSafelinkBtn.disabled = false;
+        claimSafelinkBtn.disabled = true;
+        claimSafelinkBtn.textContent = tr.claimSafelinkBtn(formatInt(SAFELINK_REWARD_POINTS));
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkExpiredMsg;
         return;
       }
 
       openSafelinkBtn.disabled = false;
       claimSafelinkBtn.textContent = tr.claimSafelinkBtn(formatInt(SAFELINK_REWARD_POINTS));
 
-      if (state.safelinkStartedAt > 0) {
-        const elapsedSec = Math.floor((now - state.safelinkStartedAt) / 1000);
-        if (elapsedSec >= SAFELINK_MIN_SECONDS) {
-          claimSafelinkBtn.disabled = false;
-          safelinkStatusEl.classList.remove("err");
-          safelinkStatusEl.textContent = tr.safelinkReadyHint(formatInt(SAFELINK_REWARD_POINTS), SAFELINK_MIN_SECONDS);
-        } else {
-          claimSafelinkBtn.disabled = true;
-          safelinkStatusEl.classList.remove("err");
-          safelinkStatusEl.textContent = tr.safelinkProgressHint(
-            SAFELINK_MIN_SECONDS - elapsedSec,
-            formatInt(SAFELINK_REWARD_POINTS)
-          );
-        }
+      if (evalRes.eligible) {
+        claimSafelinkBtn.disabled = false;
+        safelinkStatusEl.classList.remove("err");
+        safelinkStatusEl.textContent = tr.safelinkReadyHint(formatInt(SAFELINK_REWARD_POINTS), evalRes.awaySec);
+      } else if (evalRes.reason === "wait_total") {
+        claimSafelinkBtn.disabled = true;
+        safelinkStatusEl.classList.remove("err");
+        safelinkStatusEl.textContent = tr.safelinkProgressHint(
+          evalRes.totalLeftSec,
+          formatInt(SAFELINK_REWARD_POINTS)
+        );
+      } else if (state.safelinkStartedAt > 0) {
+        claimSafelinkBtn.disabled = true;
+        safelinkStatusEl.classList.remove("err");
+        safelinkStatusEl.textContent = tr.safelinkNeedReturnHint(SAFELINK_MIN_AWAY_SECONDS);
       } else {
         claimSafelinkBtn.disabled = true;
       }
@@ -2351,8 +2475,12 @@
       }
 
       state.safelinkStartedAt = now;
+      state.safelinkLeftAt = 0;
+      state.safelinkAwayMs = 0;
+      state.safelinkReturnedAt = 0;
+      state.safelinkSessionId = `${playerId}_${now}_${Math.random().toString(36).slice(2, 8)}`;
       safelinkStatusEl.classList.remove("err");
-      safelinkStatusEl.textContent = tr.safelinkOpenedMsg(formatInt(SAFELINK_REWARD_POINTS));
+      safelinkStatusEl.textContent = tr.safelinkOpenedMsg(formatInt(SAFELINK_REWARD_POINTS), SAFELINK_MIN_AWAY_SECONDS);
       renderAll();
 
       if (tg && typeof tg.openLink === "function") {
@@ -2365,35 +2493,51 @@
     claimSafelinkBtn.addEventListener("click", () => {
       const tr = t();
       const now = Date.now();
-      const cdRem = SAFELINK_COOLDOWN_MS - (now - (Number(state.safelinkLastClaimedAt) || 0));
-      if (cdRem > 0) {
+      const evalRes = evaluateSafelinkEligibility(now);
+
+      if (evalRes.reason === "cooldown") {
         safelinkStatusEl.classList.add("err");
-        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(cdRem));
+        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(evalRes.cooldownRem));
         renderSafelinkUI();
         return;
       }
 
-      if (!state.safelinkStartedAt) {
+      if (evalRes.reason === "not_started") {
         safelinkStatusEl.classList.add("err");
         safelinkStatusEl.textContent = tr.safelinkNotStartedMsg;
         return;
       }
 
-      const elapsedSec = Math.floor((now - state.safelinkStartedAt) / 1000);
-      if (elapsedSec < SAFELINK_MIN_SECONDS) {
+      if (evalRes.reason === "expired") {
+        resetSafelinkSession();
         safelinkStatusEl.classList.add("err");
-        safelinkStatusEl.textContent = tr.safelinkWaitMsg(SAFELINK_MIN_SECONDS - elapsedSec);
+        safelinkStatusEl.textContent = tr.safelinkExpiredMsg;
+        renderAll();
+        return;
+      }
+
+      if (evalRes.reason === "need_away") {
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkNoAwayMsg(SAFELINK_MIN_AWAY_SECONDS);
         renderSafelinkUI();
         return;
       }
 
+      if (evalRes.reason === "wait_total") {
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkWaitMsg(evalRes.totalLeftSec);
+        renderSafelinkUI();
+        return;
+      }
+
+      const claimedSessionId = state.safelinkSessionId;
       state.points = roundPts(state.points + SAFELINK_REWARD_POINTS);
       state.safelinkLastClaimedAt = now;
-      state.safelinkStartedAt = 0;
+      resetSafelinkSession();
       safelinkStatusEl.classList.remove("err");
       safelinkStatusEl.textContent = tr.safelinkSuccessMsg(formatInt(SAFELINK_REWARD_POINTS));
       renderAll();
-      syncWithBackend({ earnedPoints: SAFELINK_REWARD_POINTS, adDelta: 0 });
+      syncWithBackend({ earnedPoints: SAFELINK_REWARD_POINTS, adDelta: 0, safelinkSessionId: claimedSessionId });
     });
 
     claimDailyX1Btn.addEventListener("click", () => {
