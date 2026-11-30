@@ -403,12 +403,6 @@
       white-space: nowrap;
     }
 
-    .quota-pill.gold {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fde047;
-    }
-
     .daily-mult-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -973,7 +967,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD $1.00 -->
+    <!-- TAB 4: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD -->
     <section id="page-wallet" class="page">
       <div class="card">
         <h2 id="walletTitleText">TON Wallet Address</h2>
@@ -1001,11 +995,11 @@
       </div>
 
       <div class="card">
-        <h3 id="convertTitleText">Convert Points &amp; Request WD ($1.00 Min)</h3>
-        <div class="convert-rate-pill" id="rateInfoPill">Rate: 100,000 Pts = $1.00 USD (TON) • Min WD $1.00</div>
+        <h3 id="convertTitleText">Convert Points &amp; Request WD ($0.0005 Min)</h3>
+        <div class="convert-rate-pill" id="rateInfoPill">Rate: 100,000 Pts = $1.00 USD (TON) • Min WD $0.0005</div>
 
         <div class="input-row">
-          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 100,000 pts ($1)..." />
+          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 50 pts ($0.0005)..." />
           <button id="maxPointsBtn" class="btn-mini" type="button">MAX</button>
         </div>
 
@@ -1020,7 +1014,7 @@
           </div>
         </div>
 
-        <button id="submitWdBtn" class="btn btn-success" type="button">Convert &amp; Request WD to TON Wallet</button>
+        <button id="submitWdBtn" class="btn btn-success" type="button">Watch 1 Ad &amp; Request WD</button>
         <div id="wdStatusMsg" class="status-msg"></div>
       </div>
 
@@ -1185,7 +1179,9 @@
         maxBtn: "MAX",
         previewUsdLabel: "USD Value",
         previewTonLabel: "Est. TON",
-        submitWdBtn: "Convert & Request WD to TON Wallet",
+        submitWdBtn: "Watch 1 Ad & Request WD",
+        wdProcessingBtn: "Processing WD...",
+        wdAdClosedMsg: "Ad was not completed or no ad available. Withdrawal was not processed.",
         wdHistoryTitle: "Withdrawal History (WD)",
         wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) and submit to your TON wallet.`,
         wdPendingStatus: "Pending",
@@ -1196,7 +1192,7 @@
         wdNeedWalletErr: "Paste and save your TON wallet address before requesting WD.",
         wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Insufficient point balance.",
-        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded and sent!`,
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Ad watched! WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded and sent!`,
         adLoading: "Loading ad...",
         adClickFailMsg: "Ad not finished or unavailable right now. Please try again.",
         shareText: "Play Daily Reward Game on Telegram and earn points together!"
@@ -1287,7 +1283,9 @@
         maxBtn: "МАКС",
         previewUsdLabel: "Сумма в USD",
         previewTonLabel: "Примерно TON",
-        submitWdBtn: "Обменять и запросить вывод на TON",
+        submitWdBtn: "1 реклама и запрос вывода",
+        wdProcessingBtn: "Обработка вывода...",
+        wdAdClosedMsg: "Реклама не досмотрена или недоступна. Заявка на вывод не создана.",
         wdHistoryTitle: "История выводов",
         wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
         wdPendingStatus: "В обработке",
@@ -1298,7 +1296,7 @@
         wdNeedWalletErr: "Сначала укажите и сохраните адрес кошелька TON.",
         wdMinErr: (minPts, minUsd) => `Минимальный вывод — ${minPts} очков (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Недостаточно очков на балансе.",
-        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Заявка на вывод ${ptsStr} очков ($${usdStr} / ${tonStr} TON) отправлена!`,
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Реклама просмотрена! Заявка на вывод ${ptsStr} очков ($${usdStr} / ${tonStr} TON) отправлена!`,
         adLoading: "Загрузка рекламы...",
         adClickFailMsg: "Реклама не завершена или пока недоступна. Попробуйте ещё раз.",
         shareText: "Играй в Daily Reward Game в Telegram и зарабатывай очки вместе!"
@@ -1589,7 +1587,7 @@
       } catch (e) {}
     }
 
-    // Elemen UI
+    // UI Elements
     const langLabelEl = document.getElementById("langLabel");
     const langBtns = document.querySelectorAll(".lang-btn");
     const avatarInitialEl = document.getElementById("avatarInitial");
@@ -1682,6 +1680,7 @@
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
     let isAdLoading = false;
+    let isWdSubmitting = false;
 
     function showMonetagRewardedInterstitial() {
       const fn = window[MONETAG_SDK_FN];
@@ -1689,6 +1688,18 @@
         return Promise.reject(new Error("MONETAG_SDK_NOT_READY"));
       }
       return Promise.resolve(fn());
+    }
+
+    function renderWdActionButton() {
+      const tr = t();
+      submitWdBtn.disabled = isAdLoading || isWdSubmitting;
+      if (isWdSubmitting) {
+        submitWdBtn.textContent = tr.wdProcessingBtn;
+      } else if (isAdLoading) {
+        submitWdBtn.textContent = tr.adLoading;
+      } else {
+        submitWdBtn.textContent = tr.submitWdBtn;
+      }
     }
 
     function renderClickLockUI() {
@@ -1708,6 +1719,7 @@
       if (isAdLoading) return false;
       isAdLoading = true;
       renderClickLockUI();
+      renderWdActionButton();
 
       try {
         await showMonetagRewardedInterstitial();
@@ -1720,6 +1732,7 @@
       } finally {
         isAdLoading = false;
         renderClickLockUI();
+        renderWdActionButton();
       }
     }
 
@@ -1897,7 +1910,7 @@
       maxPointsBtn.textContent = tr.maxBtn;
       previewUsdLabelEl.textContent = tr.previewUsdLabel;
       previewTonLabelEl.textContent = tr.previewTonLabel;
-      submitWdBtn.textContent = tr.submitWdBtn;
+      renderWdActionButton();
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
     }
 
@@ -2102,6 +2115,7 @@
       } else {
         walletAddressTextEl.textContent = tr.walletNotSet;
       }
+      renderWdActionButton();
       updateConvertPreview();
       renderWdHistory();
     }
@@ -2383,8 +2397,10 @@
       updateConvertPreview();
     });
 
-    submitWdBtn.addEventListener("click", () => {
+    submitWdBtn.addEventListener("click", async () => {
       const tr = t();
+      if (isWdSubmitting || isAdLoading) return;
+
       wdStatusMsgEl.classList.remove("err");
 
       if (!state.walletAddress) {
@@ -2406,30 +2422,53 @@
         return;
       }
 
-      const usdAmount = pointsToUsd(reqPoints).toFixed(2);
-      const tonAmount = pointsToTon(reqPoints).toFixed(4);
-      const nowText = new Date().toLocaleString(tr.locale, {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      isWdSubmitting = true;
+      renderWdActionButton();
 
-      state.points = roundPts(state.points - reqPoints);
-      const wdRecord = {
-        points: reqPoints,
-        usdAmount,
-        tonAmount,
-        address: state.walletAddress,
-        status: "pending",
-        dateText: nowText
-      };
-      state.wdHistory.unshift(wdRecord);
+      try {
+        await runRewardedAd(
+          () => {
+            const freshPoints = Math.floor(Number(wdPointsInputEl.value || reqPoints));
+            const finalPoints = freshPoints >= MIN_WD_POINTS && freshPoints <= state.points
+              ? freshPoints
+              : reqPoints;
 
-      wdPointsInputEl.value = "";
-      wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(reqPoints), usdAmount, tonAmount);
-      renderAll();
-      notifyBackendWd(wdRecord);
+            const usdAmount = pointsToUsd(finalPoints).toFixed(2);
+            const tonAmount = pointsToTon(finalPoints).toFixed(4);
+            const nowText = new Date().toLocaleString(tr.locale, {
+              day: "2-digit",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit"
+            });
+
+            state.points = roundPts(state.points - finalPoints);
+            const wdRecord = {
+              points: finalPoints,
+              usdAmount,
+              tonAmount,
+              address: state.walletAddress,
+              status: "pending",
+              dateText: nowText
+            };
+            state.wdHistory.unshift(wdRecord);
+
+            wdPointsInputEl.value = "";
+            wdStatusMsgEl.classList.remove("err");
+            wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(finalPoints), usdAmount, tonAmount);
+            renderAll();
+            notifyBackendWd(wdRecord);
+          },
+          () => {
+            wdStatusMsgEl.classList.add("err");
+            wdStatusMsgEl.textContent = tr.wdAdClosedMsg;
+            renderAll();
+          }
+        );
+      } finally {
+        isWdSubmitting = false;
+        renderWdActionButton();
+      }
     });
 
     const navButtons = document.querySelectorAll(".nav-btn");
