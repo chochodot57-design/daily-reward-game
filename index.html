@@ -714,13 +714,13 @@
     }
 
     .wd-req-pill {
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      color: #86efac;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde047;
       border-radius: 12px;
       padding: 9px 12px;
       font-size: 12px;
@@ -728,10 +728,8 @@
       margin-bottom: 12px;
     }
 
-    .wd-req-pill.locked {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fde047;
+    .wd-req-pill.visible {
+      display: flex;
     }
 
     .input-row {
@@ -1018,8 +1016,8 @@
       <div class="card">
         <h3 id="convertTitleText">Convert Points &amp; Request WD ($0.0005 Min)</h3>
         <div class="convert-rate-pill" id="rateInfoPill">Rate: 100,000 Pts = $1.00 USD (TON) • Min WD $0.0005</div>
-        <div class="wd-req-pill locked" id="wdAdReqPill">
-          <span id="wdAdReqText">Ad Requirement: Watch 1 ad in Roll / Box / Check-in</span>
+        <div class="wd-req-pill" id="wdAdReqPill">
+          <span id="wdAdReqText">Watch 1 ad in Roll / Box / Check-in first</span>
           <strong id="wdAdReqCount">0 / 1</strong>
         </div>
 
@@ -1201,7 +1199,6 @@
         walletClearedMsg: "Wallet address cleared.",
         convertTitle: (minUsd) => `Convert Points & Request WD (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)} Min)`,
         ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD ${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}`,
-        wdAdReqReady: "Ad Requirement Met (Roll / Box / Check-in)",
         wdAdReqNeed: (minAds) => `Watch ${minAds} ad in Roll / Box / Check-in first`,
         wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd < 0.01 ? minUsd.toFixed(4) : minUsd.toFixed(2)})...`,
         maxBtn: "MAX",
@@ -1306,7 +1303,6 @@
         walletClearedMsg: "Адрес кошелька удалён.",
         convertTitle: (minUsd) => `Обмен очков и вывод (Мин. ${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)})`,
         ratePill: (ptsRate, usdRate, minUsd) => `Курс: ${ptsRate} очк. = $${usdRate.toFixed(2)} USD (TON) • Мин. вывод ${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}`,
-        wdAdReqReady: "Условие рекламы выполнено (Рулетка / Бокс / Вход)",
         wdAdReqNeed: (minAds) => `Сначала посмотрите ${minAds} рекламу в Рулетке / Боксе / Входе`,
         wdInputPlaceholder: (minPts, minUsd) => `Мин. ${minPts} очк. (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)})...`,
         maxBtn: "МАКС",
@@ -1432,6 +1428,7 @@
     }
 
     const state = loadState();
+    let showWdAdRequirementNotice = false;
 
     if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
       state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1744,6 +1741,9 @@
         await showMonetagRewardedInterstitial();
         state.adsWatched = (Number(state.adsWatched) || 0) + 1;
         state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
+        if (state.wdAdsCount >= MIN_WD_ADS) {
+          showWdAdRequirementNotice = false;
+        }
         if (typeof onSuccess === "function") onSuccess();
         return true;
       } catch (err) {
@@ -2136,10 +2136,12 @@
       }
 
       const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
-      const adReady = currentWdAds >= MIN_WD_ADS;
-      wdAdReqPillEl.classList.toggle("locked", !adReady);
-      wdAdReqTextEl.textContent = adReady ? tr.wdAdReqReady : tr.wdAdReqNeed(MIN_WD_ADS);
-      wdAdReqCountEl.textContent = `${Math.min(currentWdAds, MIN_WD_ADS)} / ${MIN_WD_ADS}`;
+      const shouldShowNotice = showWdAdRequirementNotice && state.points >= MIN_WD_POINTS && currentWdAds < MIN_WD_ADS;
+      wdAdReqPillEl.classList.toggle("visible", shouldShowNotice);
+      if (shouldShowNotice) {
+        wdAdReqTextEl.textContent = tr.wdAdReqNeed(MIN_WD_ADS);
+        wdAdReqCountEl.textContent = `${Math.min(currentWdAds, MIN_WD_ADS)} / ${MIN_WD_ADS}`;
+      }
 
       updateConvertPreview();
       renderWdHistory();
@@ -2432,26 +2434,33 @@
         return;
       }
 
-      const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
-      if (currentWdAds < MIN_WD_ADS) {
-        wdStatusMsgEl.classList.add("err");
-        wdStatusMsgEl.textContent = tr.wdNeedAdErr(MIN_WD_ADS);
-        return;
-      }
-
       const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
       if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
+        showWdAdRequirementNotice = false;
+        renderWalletUI();
         wdStatusMsgEl.classList.add("err");
         wdStatusMsgEl.textContent = tr.wdMinErr(formatInt(MIN_WD_POINTS), MIN_WD_USD);
         return;
       }
 
       if (reqPoints > state.points) {
+        showWdAdRequirementNotice = false;
+        renderWalletUI();
         wdStatusMsgEl.classList.add("err");
         wdStatusMsgEl.textContent = tr.wdLowBalanceErr;
         return;
       }
 
+      const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
+      if (currentWdAds < MIN_WD_ADS) {
+        showWdAdRequirementNotice = true;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedAdErr(MIN_WD_ADS);
+        return;
+      }
+
+      showWdAdRequirementNotice = false;
       const usdAmount = pointsToUsd(reqPoints).toFixed(2);
       const tonAmount = pointsToTon(reqPoints).toFixed(4);
       const nowText = new Date().toLocaleString(tr.locale, {
