@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Daily Reward Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <script src="https://libtl.com/sdk.js" data-zone="12379263" data-sdk="show_12379263"></script>
   <style>
     :root {
@@ -1271,7 +1270,6 @@
 
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
-    const ADSGRAM_BLOCK_ID = "62516";
     const MONETAG_ZONE_ID = "12379263";
     const MONETAG_SDK_FN = "show_12379263";
     const MONETAG_BONUS_POINTS = 15;
@@ -1990,14 +1988,6 @@
     let isWheelSpinning = false;
     let isAdLoading = false;
     let isMonetagShowing = false;
-    let adsgramController = null;
-
-    function getAdsGramController() {
-      if (!adsgramController && window.Adsgram && typeof window.Adsgram.init === "function") {
-        adsgramController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
-      }
-      return adsgramController;
-    }
 
     function showMonetagRewardedInterstitial() {
       const fn = window[MONETAG_SDK_FN];
@@ -2088,7 +2078,7 @@
     }
 
     async function runRewardedAd(onSuccess, onFail) {
-      if (isAdLoading) return false;
+      if (isAdLoading || isMonetagShowing) return false;
       const pacing = checkAdPacing();
       if (!pacing.allowed) {
         if (typeof onFail === "function") {
@@ -2101,45 +2091,15 @@
       }
 
       isAdLoading = true;
+      isMonetagShowing = true;
       renderClickLockUI();
+      renderMonetagSlotsUI();
 
       try {
-        const controller = getAdsGramController();
-        if (controller && typeof controller.show === "function") {
-          try {
-            await controller.show();
-            recordCompletedAd();
-            if (typeof onSuccess === "function") onSuccess();
-            return true;
-          } catch (adsgramErr) {
-            if (!isMonetagShowing) {
-              isMonetagShowing = true;
-              try {
-                await showMonetagRewardedInterstitial();
-                recordCompletedAd();
-                if (typeof onSuccess === "function") onSuccess();
-                return true;
-              } finally {
-                isMonetagShowing = false;
-              }
-            }
-            throw adsgramErr;
-          }
-        }
-
-        if (!isMonetagShowing) {
-          isMonetagShowing = true;
-          try {
-            await showMonetagRewardedInterstitial();
-            recordCompletedAd();
-            if (typeof onSuccess === "function") onSuccess();
-            return true;
-          } finally {
-            isMonetagShowing = false;
-          }
-        }
-
-        throw new Error("NO_AD_SDK_READY");
+        await showMonetagRewardedInterstitial();
+        recordCompletedAd();
+        if (typeof onSuccess === "function") onSuccess();
+        return true;
       } catch (err) {
         if (typeof onFail === "function") {
           onFail(err);
@@ -2147,7 +2107,9 @@
         return false;
       } finally {
         isAdLoading = false;
+        isMonetagShowing = false;
         renderClickLockUI();
+        renderMonetagSlotsUI();
       }
     }
 
@@ -2646,7 +2608,7 @@
         const slot = btn.getAttribute("data-slot") || "invite";
         const used = getMonetagSlotUsed(slot);
 
-        if (isMonetagShowing) return;
+        if (isMonetagShowing || isAdLoading) return;
         if (used >= MONETAG_SLOT_DAILY_LIMIT) {
           setSlotNote(slot, tr.monetagLimitMsg(MONETAG_SLOT_DAILY_LIMIT), true);
           renderMonetagSlotsUI();
