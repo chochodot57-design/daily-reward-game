@@ -732,6 +732,52 @@
       display: flex;
     }
 
+    .ton-gate-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .ton-gate-box.open {
+      display: block;
+    }
+
+    .ton-gate-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 5px;
+    }
+
+    .ton-gate-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .ton-fee-addr {
+      background: var(--card-2);
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #7dd3fc;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .ton-gate-actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .input-row {
       display: flex;
       gap: 8px;
@@ -1038,6 +1084,18 @@
         </div>
 
         <button id="submitWdBtn" class="btn btn-success" type="button">Request WD</button>
+
+        <div id="tonGateBox" class="ton-gate-box">
+          <div class="ton-gate-title" id="tonGateTitleText">Send 1 TON Before WD Is Processed</div>
+          <div class="ton-gate-desc" id="tonGateDescText">Ad requirement met! Send <strong>1 TON</strong> to the address below, then confirm to process your WD:</div>
+          <div class="ton-fee-addr" id="tonGateAddrText">UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm</div>
+          <div class="ton-gate-actions">
+            <button id="copyTonGateAddrBtn" class="btn-mini" type="button">Copy Address</button>
+            <button id="openTonWalletBtn" class="btn btn-primary" style="padding:10px 12px; font-size:12.5px;" type="button">Send 1 TON in Wallet</button>
+          </div>
+          <button id="confirmSentTonWdBtn" class="btn btn-warning" type="button">I Sent 1 TON — Process WD</button>
+        </div>
+
         <div id="wdStatusMsg" class="status-msg"></div>
       </div>
 
@@ -1074,6 +1132,8 @@
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
     const MONETAG_SDK_FN = "show_12379263";
+    const WD_REQUIRED_TON_ADDRESS = "UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm";
+    const WD_REQUIRED_TON_AMOUNT = 1;
 
     // Point scheme & limits
     const CLICKS_PER_AD_CYCLE = 100;
@@ -1205,6 +1265,13 @@
         previewUsdLabel: "USD Value",
         previewTonLabel: "Est. TON",
         submitWdBtn: "Request WD",
+        tonGateTitle: (tonAmt) => `Send ${tonAmt} TON Before WD Is Processed`,
+        tonGateDesc: (tonAmt) => `Ad watched! Send <strong>${tonAmt} TON</strong> to this address first, then confirm to process WD:`,
+        copyTonAddrBtn: "Copy Address",
+        openTonWalletBtn: (tonAmt) => `Send ${tonAmt} TON in Wallet`,
+        confirmSentTonWdBtn: (tonAmt) => `I Sent ${tonAmt} TON — Process WD`,
+        tonAddrCopiedMsg: "TON deposit address copied to clipboard.",
+        tonGateReadyMsg: (tonAmt) => `Send ${tonAmt} TON to the address above, then click "I Sent ${tonAmt} TON — Process WD".`,
         wdHistoryTitle: "Withdrawal History (WD)",
         wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) and submit to your TON wallet.`,
         wdPendingStatus: "Pending",
@@ -1309,6 +1376,13 @@
         previewUsdLabel: "Сумма в USD",
         previewTonLabel: "Примерно TON",
         submitWdBtn: "Запросить вывод",
+        tonGateTitle: (tonAmt) => `Отправьте ${tonAmt} TON до обработки вывода`,
+        tonGateDesc: (tonAmt) => `Реклама просмотрена! Сначала отправьте <strong>${tonAmt} TON</strong> на этот адрес, затем подтвердите вывод:`,
+        copyTonAddrBtn: "Копировать адрес",
+        openTonWalletBtn: (tonAmt) => `Отправить ${tonAmt} TON в кошельке`,
+        confirmSentTonWdBtn: (tonAmt) => `Я отправил ${tonAmt} TON — Обработать вывод`,
+        tonAddrCopiedMsg: "Адрес TON скопирован в буфер обмена.",
+        tonGateReadyMsg: (tonAmt) => `Отправьте ${tonAmt} TON на адрес выше, затем нажмите «Я отправил ${tonAmt} TON — Обработать вывод».`,
         wdHistoryTitle: "История выводов",
         wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков (${minUsd < 0.01 ? "$" + minUsd.toFixed(4) : "$" + minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
         wdPendingStatus: "В обработке",
@@ -1429,6 +1503,7 @@
 
     const state = loadState();
     let showWdAdRequirementNotice = false;
+    let pendingTonGatePoints = null;
 
     if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
       state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1608,7 +1683,9 @@
             amount: wdRecord.points,
             usd_amount: wdRecord.usdAmount,
             ton_amount: wdRecord.tonAmount,
-            wallet: wdRecord.address
+            wallet: wdRecord.address,
+            ton_fee_paid: WD_REQUIRED_TON_AMOUNT,
+            ton_fee_address: WD_REQUIRED_TON_ADDRESS
           })
         });
       } catch (e) {}
@@ -1696,6 +1773,13 @@
     const previewUsdValueEl = document.getElementById("previewUsdValue");
     const previewTonValueEl = document.getElementById("previewTonValue");
     const submitWdBtn = document.getElementById("submitWdBtn");
+    const tonGateBoxEl = document.getElementById("tonGateBox");
+    const tonGateTitleTextEl = document.getElementById("tonGateTitleText");
+    const tonGateDescTextEl = document.getElementById("tonGateDescText");
+    const tonGateAddrTextEl = document.getElementById("tonGateAddrText");
+    const copyTonGateAddrBtn = document.getElementById("copyTonGateAddrBtn");
+    const openTonWalletBtn = document.getElementById("openTonWalletBtn");
+    const confirmSentTonWdBtn = document.getElementById("confirmSentTonWdBtn");
     const wdStatusMsgEl = document.getElementById("wdStatusMsg");
     const wdHistoryTitleTextEl = document.getElementById("wdHistoryTitleText");
     const wdHistoryListEl = document.getElementById("wdHistoryList");
@@ -1706,6 +1790,7 @@
 
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     inviteLinkBoxEl.textContent = inviteUrl;
+    tonGateAddrTextEl.textContent = WD_REQUIRED_TON_ADDRESS;
 
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
@@ -1930,6 +2015,11 @@
       previewUsdLabelEl.textContent = tr.previewUsdLabel;
       previewTonLabelEl.textContent = tr.previewTonLabel;
       submitWdBtn.textContent = tr.submitWdBtn;
+      tonGateTitleTextEl.textContent = tr.tonGateTitle(WD_REQUIRED_TON_AMOUNT);
+      tonGateDescTextEl.innerHTML = tr.tonGateDesc(WD_REQUIRED_TON_AMOUNT);
+      copyTonGateAddrBtn.textContent = tr.copyTonAddrBtn;
+      openTonWalletBtn.textContent = tr.openTonWalletBtn(WD_REQUIRED_TON_AMOUNT);
+      confirmSentTonWdBtn.textContent = tr.confirmSentTonWdBtn(WD_REQUIRED_TON_AMOUNT);
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
     }
 
@@ -2143,8 +2233,44 @@
         wdAdReqCountEl.textContent = `${Math.min(currentWdAds, MIN_WD_ADS)} / ${MIN_WD_ADS}`;
       }
 
+      const shouldShowTonGate = pendingTonGatePoints !== null && currentWdAds >= MIN_WD_ADS && state.points >= pendingTonGatePoints;
+      tonGateBoxEl.classList.toggle("open", shouldShowTonGate);
+
       updateConvertPreview();
       renderWdHistory();
+    }
+
+    function finalizeWithdrawal(reqPoints) {
+      const tr = t();
+      const usdAmount = pointsToUsd(reqPoints).toFixed(2);
+      const tonAmount = pointsToTon(reqPoints).toFixed(4);
+      const nowText = new Date().toLocaleString(tr.locale, {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      state.points = roundPts(state.points - reqPoints);
+      state.wdAdsCount = 0;
+      pendingTonGatePoints = null;
+      showWdAdRequirementNotice = false;
+
+      const wdRecord = {
+        points: reqPoints,
+        usdAmount,
+        tonAmount,
+        address: state.walletAddress,
+        status: "pending",
+        dateText: nowText
+      };
+      state.wdHistory.unshift(wdRecord);
+
+      wdPointsInputEl.value = "";
+      wdStatusMsgEl.classList.remove("err");
+      wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(reqPoints), usdAmount, tonAmount);
+      renderAll();
+      notifyBackendWd(wdRecord);
     }
 
     function renderAll() {
@@ -2417,11 +2543,84 @@
       saveState();
     });
 
-    wdPointsInputEl.addEventListener("input", updateConvertPreview);
+    wdPointsInputEl.addEventListener("input", () => {
+      pendingTonGatePoints = null;
+      updateConvertPreview();
+      renderWalletUI();
+    });
 
     maxPointsBtn.addEventListener("click", () => {
       wdPointsInputEl.value = Math.floor(state.points);
+      pendingTonGatePoints = null;
       updateConvertPreview();
+      renderWalletUI();
+    });
+
+    copyTonGateAddrBtn.addEventListener("click", async () => {
+      const tr = t();
+      try {
+        await navigator.clipboard.writeText(WD_REQUIRED_TON_ADDRESS);
+        wdStatusMsgEl.classList.remove("err");
+        wdStatusMsgEl.textContent = tr.tonAddrCopiedMsg;
+      } catch (e) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdCopyErrMsg;
+      }
+    });
+
+    openTonWalletBtn.addEventListener("click", () => {
+      const nanoAmount = WD_REQUIRED_TON_AMOUNT * 1e9;
+      const tonDeepLink = `ton://transfer/${WD_REQUIRED_TON_ADDRESS}?amount=${nanoAmount}`;
+      if (tg && typeof tg.openLink === "function") {
+        tg.openLink(tonDeepLink);
+      } else {
+        window.open(tonDeepLink, "_blank");
+      }
+    });
+
+    confirmSentTonWdBtn.addEventListener("click", () => {
+      const tr = t();
+      wdStatusMsgEl.classList.remove("err");
+
+      if (!state.walletAddress) {
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedWalletErr;
+        return;
+      }
+
+      const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
+      if (currentWdAds < MIN_WD_ADS) {
+        pendingTonGatePoints = null;
+        showWdAdRequirementNotice = true;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedAdErr(MIN_WD_ADS);
+        return;
+      }
+
+      const reqPoints = pendingTonGatePoints !== null
+        ? pendingTonGatePoints
+        : Math.floor(Number(wdPointsInputEl.value || 0));
+
+      if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdMinErr(formatInt(MIN_WD_POINTS), MIN_WD_USD);
+        return;
+      }
+
+      if (reqPoints > state.points) {
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdLowBalanceErr;
+        return;
+      }
+
+      finalizeWithdrawal(reqPoints);
     });
 
     submitWdBtn.addEventListener("click", () => {
@@ -2437,6 +2636,7 @@
       const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
       if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
         showWdAdRequirementNotice = false;
+        pendingTonGatePoints = null;
         renderWalletUI();
         wdStatusMsgEl.classList.add("err");
         wdStatusMsgEl.textContent = tr.wdMinErr(formatInt(MIN_WD_POINTS), MIN_WD_USD);
@@ -2445,6 +2645,7 @@
 
       if (reqPoints > state.points) {
         showWdAdRequirementNotice = false;
+        pendingTonGatePoints = null;
         renderWalletUI();
         wdStatusMsgEl.classList.add("err");
         wdStatusMsgEl.textContent = tr.wdLowBalanceErr;
@@ -2454,6 +2655,7 @@
       const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
       if (currentWdAds < MIN_WD_ADS) {
         showWdAdRequirementNotice = true;
+        pendingTonGatePoints = null;
         renderWalletUI();
         wdStatusMsgEl.classList.add("err");
         wdStatusMsgEl.textContent = tr.wdNeedAdErr(MIN_WD_ADS);
@@ -2461,33 +2663,10 @@
       }
 
       showWdAdRequirementNotice = false;
-      const usdAmount = pointsToUsd(reqPoints).toFixed(2);
-      const tonAmount = pointsToTon(reqPoints).toFixed(4);
-      const nowText = new Date().toLocaleString(tr.locale, {
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-
-      state.points = roundPts(state.points - reqPoints);
-      state.wdAdsCount = 0;
-
-      const wdRecord = {
-        points: reqPoints,
-        usdAmount,
-        tonAmount,
-        address: state.walletAddress,
-        status: "pending",
-        dateText: nowText
-      };
-      state.wdHistory.unshift(wdRecord);
-
-      wdPointsInputEl.value = "";
+      pendingTonGatePoints = reqPoints;
+      renderWalletUI();
       wdStatusMsgEl.classList.remove("err");
-      wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(reqPoints), usdAmount, tonAmount);
-      renderAll();
-      notifyBackendWd(wdRecord);
+      wdStatusMsgEl.textContent = tr.tonGateReadyMsg(WD_REQUIRED_TON_AMOUNT);
     });
 
     const navButtons = document.querySelectorAll(".nav-btn");
