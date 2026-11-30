@@ -403,10 +403,40 @@
       white-space: nowrap;
     }
 
+    .quota-pill.gold {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde047;
+    }
+
     .daily-mult-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .safelink-stage {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), var(--card-2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .safelink-url-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #7dd3fc;
+      word-break: break-all;
     }
 
     .wheel-stage {
@@ -897,7 +927,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: DAILY CHECK-IN (X1 / X2 AD), GIFT BOX & LUCKY ROLL -->
+    <!-- TAB 2: DAILY CHECK-IN (X1 / X2 AD), SAFELINK MISSION, GIFT BOX & LUCKY ROLL -->
     <section id="page-daily" class="page">
       <div class="card">
         <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
@@ -908,6 +938,23 @@
           <button id="claimDailyX2Btn" class="btn btn-warning" type="button">Ad X2 (+50 Pts)</button>
         </div>
         <div id="dailyStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header-row">
+          <h2 id="safelinkTitleText" style="margin:0;">Safelink Mission</h2>
+          <span class="quota-pill gold" id="safelinkRewardPill">+1,000 Pts</span>
+        </div>
+        <p id="safelinkDescText">Complete the Safelink step and return to the bot to claim +1,000 points!</p>
+        <div class="safelink-stage">
+          <div id="safelinkStepsText">1. Tap <strong>Open Safelink</strong> and finish verification.<br>2. Wait at least 15 seconds until redirected back.<br>3. Tap <strong>Claim +1,000 Pts</strong> below.</div>
+          <div class="safelink-url-tag" id="safelinkUrlDisplay">https://sfl.gl/qLRFYoi</div>
+        </div>
+        <div class="daily-mult-actions">
+          <button id="openSafelinkBtn" class="btn btn-primary" type="button">Open Safelink</button>
+          <button id="claimSafelinkBtn" class="btn btn-success" type="button" disabled>Claim +1,000 Pts</button>
+        </div>
+        <div id="safelinkStatus" class="status-msg"></div>
       </div>
 
       <div class="card">
@@ -1052,6 +1099,12 @@
     const APP_SHORT_NAME = "daily_reward";
     const MONETAG_SDK_FN = "show_12379263";
 
+    // Safelink mission config
+    const SAFELINK_URL = "https://sfl.gl/qLRFYoi";
+    const SAFELINK_REWARD_POINTS = 1000;
+    const SAFELINK_MIN_SECONDS = 15;
+    const SAFELINK_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
     // Point scheme & limits
     const CLICKS_PER_AD_CYCLE = 100;
     const POINTS_PER_CLICK = 0.2;
@@ -1122,6 +1175,20 @@
         dailyNotReady: "Daily check-in is not available yet.",
         dailyClosedMsg: "Ad was not completed or no ad available. X2 reward was not added.",
         dailySuccessMsg: (d, pts, mult) => `Day ${d} (${mult}) claimed! +${pts} points added.`,
+        safelinkTitle: "Safelink Mission",
+        safelinkRewardPill: (pts) => `+${pts} Pts`,
+        safelinkDesc: (pts) => `Complete the Safelink step and return to the bot to claim +${pts} points!`,
+        safelinkSteps: (pts, sec) => `1. Tap <strong>Open Safelink</strong> and finish verification.<br>2. Wait at least ${sec} seconds until redirected back.<br>3. Tap <strong>Claim +${pts} Pts</strong> below.`,
+        openSafelinkBtn: "Open Safelink",
+        claimSafelinkBtn: (pts) => `Claim +${pts} Pts`,
+        safelinkDoneBtn: "Claimed",
+        safelinkOpenedMsg: (pts) => `Safelink opened! Complete the steps and return to claim +${pts} points.`,
+        safelinkCooldownMsg: (dur) => `Safelink mission already claimed. Next available in ${dur}.`,
+        safelinkNotStartedMsg: "Tap Open Safelink first before claiming.",
+        safelinkWaitMsg: (sec) => `Please finish the Safelink step first (${sec}s remaining).`,
+        safelinkReadyHint: (pts, sec) => `Verification timer ready (${sec}s+). Tap Claim +${pts} Pts now!`,
+        safelinkProgressHint: (sec, pts) => `Task in progress... (${sec}s left before claiming +${pts} Pts)`,
+        safelinkSuccessMsg: (pts) => `Safelink mission completed! +${pts} points added.`,
         boxTitle: "Open Gift Box",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
         boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
@@ -1224,6 +1291,20 @@
         dailyNotReady: "Ежедневный бонус пока недоступен.",
         dailyClosedMsg: "Реклама не досмотрена или недоступна. Награда X2 не начислена.",
         dailySuccessMsg: (d, pts, mult) => `День ${d} (${mult}) получен! Начислено +${pts} очков.`,
+        safelinkTitle: "Задание Safelink",
+        safelinkRewardPill: (pts) => `+${pts} Очк.`,
+        safelinkDesc: (pts) => `Пройдите проверку Safelink и вернитесь в бот, чтобы получить +${pts} очков!`,
+        safelinkSteps: (pts, sec) => `1. Нажмите <strong>Open Safelink</strong> и пройдите проверку.<br>2. Подождите минимум ${sec} секунд до возврата.<br>3. Нажмите <strong>Claim +${pts} Pts</strong> ниже.`,
+        openSafelinkBtn: "Open Safelink",
+        claimSafelinkBtn: (pts) => `Забрать +${pts} Очк.`,
+        safelinkDoneBtn: "Получено",
+        safelinkOpenedMsg: (pts) => `Safelink открыт! Пройдите шаги и вернитесь за +${pts} очками.`,
+        safelinkCooldownMsg: (dur) => `Задание уже выполнено. Повтор через ${dur}.`,
+        safelinkNotStartedMsg: "Сначала нажмите Open Safelink.",
+        safelinkWaitMsg: (sec) => `Завершите шаг Safelink (осталось ${sec}с).`,
+        safelinkReadyHint: (pts, sec) => `Таймер пройден (${sec}с+). Нажмите получение +${pts} очков!`,
+        safelinkProgressHint: (sec, pts) => `Выполнение... (осталось ${sec}с до получения +${pts} очк.)`,
+        safelinkSuccessMsg: (pts) => `Задание Safelink выполнено! Начислено +${pts} очков.`,
         boxTitle: "Открыть бокс",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 боксов (+${pts} очк.).`,
         boxQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
@@ -1344,6 +1425,9 @@
       adsWatched: 0,
       streakIndex: 0,
       lastClaimAt: 0,
+      // Safelink mission tracking
+      safelinkStartedAt: 0,
+      safelinkLastClaimedAt: 0,
       // Box tracking
       boxesUsedToday: 0,
       boxBatchCount: 0,
@@ -1378,6 +1462,8 @@
           points: roundPts(parsed.points || 0),
           adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
+          safelinkStartedAt: Number(parsed.safelinkStartedAt) || 0,
+          safelinkLastClaimedAt: Number(parsed.safelinkLastClaimedAt) || 0,
           boxesUsedToday: Math.max(0, Math.floor(Number(parsed.boxesUsedToday) || 0)),
           boxBatchCount: Math.max(0, Math.floor(Number(parsed.boxBatchCount) || 0)),
           boxBreakUntil: Number(parsed.boxBreakUntil) || 0,
@@ -1508,7 +1594,7 @@
     const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
       ? String(tg.initDataUnsafe.start_param)
       : "";
-    if (startParam && startParam !== playerId && state.claimedFromRef !== startParam) {
+    if (startParam && startParam !== playerId && startParam !== "safelink_done" && state.claimedFromRef !== startParam) {
       state.claimedFromRef = startParam;
       state.points = roundPts(state.points + 20);
     }
@@ -1615,6 +1701,15 @@
     const claimDailyX2Btn = document.getElementById("claimDailyX2Btn");
     const dailyStatusEl = document.getElementById("dailyStatus");
 
+    const safelinkTitleTextEl = document.getElementById("safelinkTitleText");
+    const safelinkRewardPillEl = document.getElementById("safelinkRewardPill");
+    const safelinkDescTextEl = document.getElementById("safelinkDescText");
+    const safelinkStepsTextEl = document.getElementById("safelinkStepsText");
+    const safelinkUrlDisplayEl = document.getElementById("safelinkUrlDisplay");
+    const openSafelinkBtn = document.getElementById("openSafelinkBtn");
+    const claimSafelinkBtn = document.getElementById("claimSafelinkBtn");
+    const safelinkStatusEl = document.getElementById("safelinkStatus");
+
     const boxTitleTextEl = document.getElementById("boxTitleText");
     const boxQuotaPillEl = document.getElementById("boxQuotaPill");
     const boxDescTextEl = document.getElementById("boxDescText");
@@ -1672,6 +1767,7 @@
 
     const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
     inviteLinkBoxEl.textContent = inviteUrl;
+    safelinkUrlDisplayEl.textContent = SAFELINK_URL;
 
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
@@ -1848,6 +1944,13 @@
 
       dailyTitleTextEl.textContent = tr.dailyTitle;
       dailyDescTextEl.textContent = tr.dailyDesc;
+
+      safelinkTitleTextEl.textContent = tr.safelinkTitle;
+      safelinkRewardPillEl.textContent = tr.safelinkRewardPill(formatInt(SAFELINK_REWARD_POINTS));
+      safelinkDescTextEl.textContent = tr.safelinkDesc(formatInt(SAFELINK_REWARD_POINTS));
+      safelinkStepsTextEl.innerHTML = tr.safelinkSteps(formatInt(SAFELINK_REWARD_POINTS), SAFELINK_MIN_SECONDS);
+      openSafelinkBtn.textContent = tr.openSafelinkBtn;
+
       boxTitleTextEl.textContent = tr.boxTitle;
       boxDescTextEl.textContent = tr.boxDesc(
         BOX_DAILY_LIMIT,
@@ -1892,6 +1995,42 @@
       previewTonLabelEl.textContent = tr.previewTonLabel;
       submitWdBtn.textContent = tr.submitWdBtn;
       wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
+    }
+
+    function renderSafelinkUI() {
+      const tr = t();
+      const now = Date.now();
+      const cdRem = SAFELINK_COOLDOWN_MS - (now - (Number(state.safelinkLastClaimedAt) || 0));
+
+      if (cdRem > 0) {
+        openSafelinkBtn.disabled = true;
+        claimSafelinkBtn.disabled = true;
+        claimSafelinkBtn.textContent = tr.safelinkDoneBtn;
+        safelinkStatusEl.classList.remove("err");
+        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(cdRem));
+        return;
+      }
+
+      openSafelinkBtn.disabled = false;
+      claimSafelinkBtn.textContent = tr.claimSafelinkBtn(formatInt(SAFELINK_REWARD_POINTS));
+
+      if (state.safelinkStartedAt > 0) {
+        const elapsedSec = Math.floor((now - state.safelinkStartedAt) / 1000);
+        if (elapsedSec >= SAFELINK_MIN_SECONDS) {
+          claimSafelinkBtn.disabled = false;
+          safelinkStatusEl.classList.remove("err");
+          safelinkStatusEl.textContent = tr.safelinkReadyHint(formatInt(SAFELINK_REWARD_POINTS), SAFELINK_MIN_SECONDS);
+        } else {
+          claimSafelinkBtn.disabled = true;
+          safelinkStatusEl.classList.remove("err");
+          safelinkStatusEl.textContent = tr.safelinkProgressHint(
+            SAFELINK_MIN_SECONDS - elapsedSec,
+            formatInt(SAFELINK_REWARD_POINTS)
+          );
+        }
+      } else {
+        claimSafelinkBtn.disabled = true;
+      }
     }
 
     function renderDailyCheckInUI() {
@@ -2118,6 +2257,7 @@
       renderClickLockUI();
       renderStreakGrid();
       renderDailyCheckInUI();
+      renderSafelinkUI();
       renderBoxUI();
       renderWheelUI();
       renderWalletUI();
@@ -2196,6 +2336,64 @@
 
     openClickAdBtn.addEventListener("click", () => {
       triggerClickCycleRewardAd();
+    });
+
+    // Safelink mission handlers (+1,000 points)
+    openSafelinkBtn.addEventListener("click", () => {
+      const tr = t();
+      const now = Date.now();
+      const cdRem = SAFELINK_COOLDOWN_MS - (now - (Number(state.safelinkLastClaimedAt) || 0));
+      if (cdRem > 0) {
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(cdRem));
+        renderSafelinkUI();
+        return;
+      }
+
+      state.safelinkStartedAt = now;
+      safelinkStatusEl.classList.remove("err");
+      safelinkStatusEl.textContent = tr.safelinkOpenedMsg(formatInt(SAFELINK_REWARD_POINTS));
+      renderAll();
+
+      if (tg && typeof tg.openLink === "function") {
+        tg.openLink(SAFELINK_URL);
+      } else {
+        window.open(SAFELINK_URL, "_blank", "noopener");
+      }
+    });
+
+    claimSafelinkBtn.addEventListener("click", () => {
+      const tr = t();
+      const now = Date.now();
+      const cdRem = SAFELINK_COOLDOWN_MS - (now - (Number(state.safelinkLastClaimedAt) || 0));
+      if (cdRem > 0) {
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkCooldownMsg(formatDuration(cdRem));
+        renderSafelinkUI();
+        return;
+      }
+
+      if (!state.safelinkStartedAt) {
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkNotStartedMsg;
+        return;
+      }
+
+      const elapsedSec = Math.floor((now - state.safelinkStartedAt) / 1000);
+      if (elapsedSec < SAFELINK_MIN_SECONDS) {
+        safelinkStatusEl.classList.add("err");
+        safelinkStatusEl.textContent = tr.safelinkWaitMsg(SAFELINK_MIN_SECONDS - elapsedSec);
+        renderSafelinkUI();
+        return;
+      }
+
+      state.points = roundPts(state.points + SAFELINK_REWARD_POINTS);
+      state.safelinkLastClaimedAt = now;
+      state.safelinkStartedAt = 0;
+      safelinkStatusEl.classList.remove("err");
+      safelinkStatusEl.textContent = tr.safelinkSuccessMsg(formatInt(SAFELINK_REWARD_POINTS));
+      renderAll();
+      syncWithBackend({ earnedPoints: SAFELINK_REWARD_POINTS, adDelta: 0 });
     });
 
     claimDailyX1Btn.addEventListener("click", () => {
@@ -2438,6 +2636,7 @@
         if (targetPageId === "page-daily") {
           renderStreakGrid();
           renderDailyCheckInUI();
+          renderSafelinkUI();
           renderBoxUI();
           renderWheelUI();
         } else if (targetPageId === "page-wallet") {
@@ -2448,6 +2647,7 @@
 
     setInterval(() => {
       renderDailyCheckInUI();
+      renderSafelinkUI();
       renderBoxUI();
       if (state.adRequiredForClicks) {
         renderClickLockUI();
