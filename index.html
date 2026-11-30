@@ -1087,7 +1087,7 @@
 
         <div id="tonGateBox" class="ton-gate-box">
           <div class="ton-gate-title" id="tonGateTitleText">Send 1 TON Before WD Is Processed</div>
-          <div class="ton-gate-desc" id="tonGateDescText">Ad requirement met! Send <strong>1 TON</strong> to the address below, then confirm to process your WD:</div>
+          <div class="ton-gate-desc" id="tonGateDescText">Ad watched! Send <strong>1 TON</strong> to this address first, then confirm to process WD:</div>
           <div class="ton-fee-addr" id="tonGateAddrText">UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm</div>
           <div class="ton-gate-actions">
             <button id="copyTonGateAddrBtn" class="btn-mini" type="button">Copy Address</button>
@@ -1135,7 +1135,6 @@
     const WD_REQUIRED_TON_ADDRESS = "UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm";
     const WD_REQUIRED_TON_AMOUNT = 1;
 
-    // Point scheme & limits
     const CLICKS_PER_AD_CYCLE = 100;
     const POINTS_PER_CLICK = 0.2;
     const CLICK_CYCLE_AD_BONUS = 20;
@@ -1143,7 +1142,6 @@
     const DAILY_X2_MULTIPLIER = 2;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-    // Box rules: 20 ads/day, 1m cooldown per ad, 30m break every 10 boxes
     const BOX_REWARD_POINTS = 40;
     const BOX_DAILY_LIMIT = 20;
     const BOX_AD_COOLDOWN_MS = 60 * 1000;
@@ -1151,7 +1149,6 @@
     const BOX_BATCH_BREAK_MS = 30 * 60 * 1000;
     const BOX_RESET_MS = 24 * 60 * 60 * 1000;
 
-    // Roll rules: 20 ads/day, 1m cooldown per ad, 30m break every 10 rolls
     const ROLL_DAILY_LIMIT = 20;
     const ROLL_AD_COOLDOWN_MS = 60 * 1000;
     const ROLL_BATCH_LIMIT = 10;
@@ -1447,13 +1444,11 @@
       wdAdsCount: 0,
       streakIndex: 0,
       lastClaimAt: 0,
-      // Box tracking
       boxesUsedToday: 0,
       boxBatchCount: 0,
       boxBreakUntil: 0,
       lastBoxAt: 0,
       boxWindowStartAt: 0,
-      // Roll tracking
       rollsUsedToday: 0,
       rollBatchCount: 0,
       rollBreakUntil: 0,
@@ -1691,7 +1686,6 @@
       } catch (e) {}
     }
 
-    // UI Elements
     const langLabelEl = document.getElementById("langLabel");
     const langBtns = document.querySelectorAll(".lang-btn");
     const avatarInitialEl = document.getElementById("avatarInitial");
