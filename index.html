@@ -1664,6 +1664,7 @@
     const state = loadState();
     let lbCache = loadLbCache();
     let isRefreshingLb = false;
+    let lastAutoLbAttemptAt = 0;
 
     if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
       state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1814,6 +1815,7 @@
 
       if (isRefreshingLb) return;
       isRefreshingLb = true;
+      lastAutoLbAttemptAt = now;
       if (refreshLbBtn) {
         refreshLbBtn.disabled = true;
         refreshLbBtn.textContent = tr.lbRefreshingBtn;
@@ -2487,10 +2489,12 @@
 
       if (!hasBackendConfigured()) {
         lbSyncMetaEl.textContent = tr.lbNoServerNote;
-      } else {
-        const elapsed = Date.now() - (Number(lbCache.fetchedAt) || 0);
+      } else if (lbCache.fetchedAt) {
+        const elapsed = Date.now() - Number(lbCache.fetchedAt);
         const rem = Math.max(0, LEADERBOARD_REFRESH_MS - elapsed);
         lbSyncMetaEl.textContent = tr.lbHourlyNote(formatDuration(rem));
+      } else {
+        lbSyncMetaEl.textContent = tr.lbHourlyNote(formatDuration(0));
       }
 
       const sourceList = lbCache.ads || [];
@@ -2992,8 +2996,9 @@
 
     setInterval(() => {
       const tr = t();
-      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
-      const pacing = checkAdPacing();
+      const now = Date.now();
+      const remaining = COOLDOWN_MS - (now - state.lastClaimAt);
+      const pacing = checkAdPacing(now);
 
       if (remaining > 0) {
         claimDailyBtn.disabled = true;
@@ -3022,7 +3027,7 @@
         renderMonetagSlotsUI();
       }
 
-      if (hasBackendConfigured() && (Date.now() - (Number(lbCache.fetchedAt) || 0)) >= LEADERBOARD_REFRESH_MS) {
+      if (hasBackendConfigured() && lbCache.fetchedAt && (now - Number(lbCache.fetchedAt)) >= LEADERBOARD_REFRESH_MS && (now - lastAutoLbAttemptAt) >= 60000) {
         fetchGlobalLeaderboard(true, false);
       } else {
         renderLeaderboard();
