@@ -969,7 +969,7 @@
           <span class="tap-coin-label" id="tapCoinMainLabel">TAP</span>
           <span class="tap-coin-sub" id="tapCoinSubLabel">+0.2 Pts</span>
         </div>
-        <div class="arena-hint" id="arenaHintText">Tap the center button • Every 100 taps watch ad (+20 Pts)</div>
+        <div class="arena-hint" id="arenaHintText">Tap the center button • Every 100 taps watch ad (+20 Pts • 5/day)</div>
 
         <div id="arenaLockOverlay" class="arena-lock-overlay">
           <h3 id="lockTitleText">100 Taps Reached!</h3>
@@ -1163,6 +1163,8 @@
     const CLICKS_PER_AD_CYCLE = 100;
     const POINTS_PER_CLICK = 0.2;
     const CLICK_CYCLE_AD_BONUS = 20;
+    const CLICK_AD_DAILY_LIMIT = 5;
+    const CLICK_AD_RESET_MS = 24 * 60 * 60 * 1000;
     const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
     const DAILY_X2_MULTIPLIER = 2;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -1215,10 +1217,13 @@
         cycleAdRequired: "Watch video ad required!",
         tapCoinMain: "TAP",
         tapCoinSub: (pts) => `+${pts} Pts`,
-        arenaHint: (pts, bonus) => `Tap the center button • Every 100 taps watch ad (+${bonus} Pts)`,
+        arenaHint: (pts, bonus, maxAds) => `Tap the center button • Every 100 taps watch ad (+${bonus} Pts • ${maxAds}/day)`,
         lockTitle: "100 Taps Reached!",
-        lockDesc: (bonus) => `Watch a video ad to claim <strong>+${bonus} Points</strong>, reset the tap cycle back to 0/100, and keep tapping.`,
+        lockDesc: (bonus, left, maxAds) => `Watch a video ad to claim <strong>+${bonus} Points</strong> (${left}/${maxAds} left today), reset tap cycle to 0/100, and keep tapping.`,
+        lockLimitTitle: "Daily Video Limit Reached",
+        lockLimitDesc: (maxAds, dur) => `You have watched all ${maxAds}/${maxAds} tap video ads today. Next reset in <strong>${dur}</strong>.`,
         openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
+        clickAdLimitBtn: (dur) => `Reset in ${dur}`,
         dailyTitle: "Daily Check-In (7 Days)",
         dailyDesc: "Claim X1 reward without ad, or watch 1 ad to get X2 reward!",
         dayLabel: (d) => `Day ${d}`,
@@ -1331,10 +1336,13 @@
         cycleAdRequired: "Нужно посмотреть видео!",
         tapCoinMain: "ТАП",
         tapCoinSub: (pts) => `+${pts} Очк.`,
-        arenaHint: (pts, bonus) => `Тапайте по центру • Каждые 100 тапов видео (+${bonus} очк.)`,
+        arenaHint: (pts, bonus, maxAds) => `Тапайте по центру • Каждые 100 тапов видео (+${bonus} очк. • ${maxAds}/день)`,
         lockTitle: "100 тапов достигнуто!",
-        lockDesc: (bonus) => `Посмотрите видеорекламу, чтобы получить <strong>+${bonus} очков</strong>, сбросить цикл на 0/100 и продолжить.`,
+        lockDesc: (bonus, left, maxAds) => `Посмотрите видеорекламу, чтобы получить <strong>+${bonus} очков</strong> (осталось ${left}/${maxAds} сегодня), сбросить цикл на 0/100 и продолжить.`,
+        lockLimitTitle: "Дневной лимит видео достигнут",
+        lockLimitDesc: (maxAds, dur) => `Вы посмотрели все ${maxAds}/${maxAds} видео за сегодня. Сброс через <strong>${dur}</strong>.`,
         openClickAdBtn: (bonus) => `Смотреть видео (+${bonus} очк.) и сбросить на 0`,
+        clickAdLimitBtn: (dur) => `Сброс через ${dur}`,
         dailyTitle: "Ежедневный вход (7 дней)",
         dailyDesc: "Заберите X1 без рекламы или посмотрите 1 рекламу для награды X2!",
         dayLabel: (d) => `День ${d}`,
@@ -1474,6 +1482,8 @@
       cycleClicks: 0,
       totalClicks: 0,
       adRequiredForClicks: false,
+      clickAdsUsedToday: 0,
+      clickAdWindowStartAt: 0,
       points: 0,
       adsWatched: 0,
       wdAdsCount: 0,
@@ -1508,6 +1518,8 @@
         return {
           ...defaultState,
           ...parsed,
+          clickAdsUsedToday: Math.max(0, Math.floor(Number(parsed.clickAdsUsedToday) || 0)),
+          clickAdWindowStartAt: Number(parsed.clickAdWindowStartAt) || 0,
           points: roundPts(parsed.points || 0),
           adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
           wdAdsCount: Math.max(0, Math.floor(Number(parsed.wdAdsCount) || 0)),
@@ -1534,6 +1546,29 @@
     const state = loadState();
     let showWdAdRequirementNotice = false;
     let pendingTonGatePoints = null;
+
+    function syncClickAdWindow(now = Date.now()) {
+      if (!state.clickAdWindowStartAt || (now - state.clickAdWindowStartAt) >= CLICK_AD_RESET_MS) {
+        state.clickAdWindowStartAt = now;
+        state.clickAdsUsedToday = 0;
+      }
+    }
+
+    function checkClickAdAvailability(now = Date.now()) {
+      syncClickAdWindow(now);
+      if (state.clickAdsUsedToday >= CLICK_AD_DAILY_LIMIT) {
+        return {
+          allowed: false,
+          remainingMs: Math.max(0, CLICK_AD_RESET_MS - (now - state.clickAdWindowStartAt))
+        };
+      }
+      return { allowed: true, remainingMs: 0 };
+    }
+
+    function recordClickAdUse(now = Date.now()) {
+      syncClickAdWindow(now);
+      state.clickAdsUsedToday = (Number(state.clickAdsUsedToday) || 0) + 1;
+    }
 
     if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
       state.cycleClicks = CLICKS_PER_AD_CYCLE;
@@ -1638,6 +1673,7 @@
       }
     }
 
+    syncClickAdWindow();
     syncBoxWindow();
     syncRollWindow();
 
@@ -1838,11 +1874,26 @@
 
     function renderClickLockUI() {
       const tr = t();
+      const avail = checkClickAdAvailability();
+      const left = Math.max(0, CLICK_AD_DAILY_LIMIT - state.clickAdsUsedToday);
+
       if (!state.adRequiredForClicks) {
         arenaLockOverlayEl.classList.remove("open");
         return;
       }
+
       arenaLockOverlayEl.classList.add("open");
+      if (!avail.allowed) {
+        const dur = formatDuration(avail.remainingMs);
+        lockTitleTextEl.textContent = tr.lockLimitTitle;
+        lockDescTextEl.innerHTML = tr.lockLimitDesc(CLICK_AD_DAILY_LIMIT, dur);
+        openClickAdBtn.disabled = true;
+        openClickAdBtn.textContent = tr.clickAdLimitBtn(dur);
+        return;
+      }
+
+      lockTitleTextEl.textContent = tr.lockTitle;
+      lockDescTextEl.innerHTML = tr.lockDesc(CLICK_CYCLE_AD_BONUS, left, CLICK_AD_DAILY_LIMIT);
       openClickAdBtn.disabled = isAdLoading;
       openClickAdBtn.textContent = isAdLoading
         ? tr.adLoading
@@ -2010,9 +2061,7 @@
       cycleBarLabelEl.textContent = tr.cycleBarLabel;
       tapCoinMainLabelEl.textContent = tr.tapCoinMain;
       tapCoinSubLabelEl.textContent = tr.tapCoinSub(formatPoints(POINTS_PER_CLICK));
-      arenaHintTextEl.textContent = tr.arenaHint(formatPoints(POINTS_PER_CLICK), CLICK_CYCLE_AD_BONUS);
-      lockTitleTextEl.textContent = tr.lockTitle;
-      lockDescTextEl.innerHTML = tr.lockDesc(CLICK_CYCLE_AD_BONUS);
+      arenaHintTextEl.textContent = tr.arenaHint(formatPoints(POINTS_PER_CLICK), CLICK_CYCLE_AD_BONUS, CLICK_AD_DAILY_LIMIT);
       openClickAdBtn.textContent = tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
 
       dailyTitleTextEl.textContent = tr.dailyTitle;
@@ -2328,6 +2377,7 @@
     }
 
     function renderAll() {
+      syncClickAdWindow();
       syncBoxWindow();
       syncRollWindow();
       const tr = t();
@@ -2364,8 +2414,15 @@
 
     function triggerClickCycleRewardAd() {
       const tr = t();
+      const avail = checkClickAdAvailability();
+      if (!avail.allowed) {
+        renderAll();
+        return;
+      }
+
       runRewardedAd(
         () => {
+          recordClickAdUse();
           state.cycleClicks = 0;
           state.adRequiredForClicks = false;
           state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
