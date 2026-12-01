@@ -1855,6 +1855,7 @@
     let wheelRotationDeg = 0;
     let isWheelSpinning = false;
     let isAdLoading = false;
+    let isBoxAdLoading = false;
 
     function showMonetagRewardedInterstitial() {
       const fn = window[MONETAG_SDK_FN];
@@ -1862,6 +1863,14 @@
         return Promise.reject(new Error("MONETAG_SDK_NOT_READY"));
       }
       return Promise.resolve(fn());
+    }
+
+    function showMonetagRewardedPopup() {
+      const fn = window[MONETAG_SDK_FN];
+      if (typeof fn !== "function") {
+        return Promise.reject(new Error("MONETAG_SDK_NOT_READY"));
+      }
+      return Promise.resolve(fn("pop"));
     }
 
     function renderClickLockUI() {
@@ -1912,6 +1921,29 @@
       } finally {
         isAdLoading = false;
         renderClickLockUI();
+      }
+    }
+
+    async function runBoxPopupAd(onSuccess, onFail) {
+      if (isBoxAdLoading) return false;
+      isBoxAdLoading = true;
+      renderBoxUI();
+
+      try {
+        await showMonetagRewardedPopup();
+        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+        state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
+        if (state.wdAdsCount >= MIN_WD_ADS) {
+          showWdAdRequirementNotice = false;
+        }
+        if (typeof onSuccess === "function") onSuccess();
+        return true;
+      } catch (err) {
+        if (typeof onFail === "function") onFail(err);
+        return false;
+      } finally {
+        isBoxAdLoading = false;
+        renderBoxUI();
       }
     }
 
@@ -2139,8 +2171,8 @@
       if (avail.allowed) {
         boxVisualIconEl.textContent = "🎁";
         boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
-        openBoxBtn.disabled = isAdLoading;
-        openBoxBtn.textContent = isAdLoading ? tr.adLoading : tr.openBoxBtn(BOX_REWARD_POINTS);
+        openBoxBtn.disabled = isBoxAdLoading;
+        openBoxBtn.textContent = isBoxAdLoading ? tr.adLoading : tr.openBoxBtn(BOX_REWARD_POINTS);
         return;
       }
 
@@ -2538,7 +2570,7 @@
       }
 
       boxStatusEl.classList.remove("err");
-      runRewardedAd(
+      runBoxPopupAd(
         () => {
           const freshAvail = checkBoxAvailability();
           if (freshAvail.allowed) {
