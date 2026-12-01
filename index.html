@@ -821,7 +821,7 @@
 
     .convert-preview {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -1094,10 +1094,6 @@
             <span id="previewUsdLabel">USD Value</span>
             <strong id="previewUsdValue">$0.00 USD</strong>
           </div>
-          <div class="preview-box">
-            <span id="previewTonLabel">Est. TON</span>
-            <strong id="previewTonValue">0.0000 TON</strong>
-          </div>
         </div>
 
         <button id="submitWdBtn" class="btn btn-success" type="button">Request WD</button>
@@ -1290,7 +1286,6 @@
         wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd.toFixed(2)})...`,
         maxBtn: "MAX",
         previewUsdLabel: "USD Value",
-        previewTonLabel: "Est. TON",
         submitWdBtn: "Request WD",
         tonGateTitle: (tonAmt) => `Send ${tonAmt} TON & Enter TX Hash`,
         tonGateDesc: (tonAmt) => `Send <strong>${tonAmt} TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:`,
@@ -1409,7 +1404,6 @@
         wdInputPlaceholder: (minPts, minUsd) => `Мин. ${minPts} очк. ($${minUsd.toFixed(2)})...`,
         maxBtn: "МАКС",
         previewUsdLabel: "Сумма в USD",
-        previewTonLabel: "Примерно TON",
         submitWdBtn: "Запросить вывод",
         tonGateTitle: (tonAmt) => `Отправьте ${tonAmt} TON и введите TX Hash`,
         tonGateDesc: (tonAmt) => `Отправьте <strong>${tonAmt} TON</strong> на этот адрес и вставьте хэш транзакции (TX Hash) для обработки вывода:`,
@@ -1835,9 +1829,7 @@
     const wdPointsInputEl = document.getElementById("wdPointsInput");
     const maxPointsBtn = document.getElementById("maxPointsBtn");
     const previewUsdLabelEl = document.getElementById("previewUsdLabel");
-    const previewTonLabelEl = document.getElementById("previewTonLabel");
     const previewUsdValueEl = document.getElementById("previewUsdValue");
-    const previewTonValueEl = document.getElementById("previewTonValue");
     const submitWdBtn = document.getElementById("submitWdBtn");
     const tonGateBoxEl = document.getElementById("tonGateBox");
     const tonGateTitleTextEl = document.getElementById("tonGateTitleText");
@@ -2036,9 +2028,7 @@
       const rawVal = Number(wdPointsInputEl.value || 0);
       const validPts = Number.isFinite(rawVal) && rawVal > 0 ? Math.floor(rawVal) : 0;
       const usdVal = pointsToUsd(validPts);
-      const tonVal = pointsToTon(validPts);
       previewUsdValueEl.textContent = `$${usdVal.toFixed(2)} USD`;
-      previewTonValueEl.textContent = `${tonVal.toFixed(4)} TON`;
     }
 
     function applyStaticTranslations() {
@@ -2108,7 +2098,6 @@
       wdPointsInputEl.placeholder = tr.wdInputPlaceholder(formatInt(MIN_WD_POINTS), MIN_WD_USD);
       maxPointsBtn.textContent = tr.maxBtn;
       previewUsdLabelEl.textContent = tr.previewUsdLabel;
-      previewTonLabelEl.textContent = tr.previewTonLabel;
       submitWdBtn.textContent = tr.submitWdBtn;
       tonGateTitleTextEl.textContent = tr.tonGateTitle(WD_REQUIRED_TON_AMOUNT);
       tonGateDescTextEl.innerHTML = tr.tonGateDesc(WD_REQUIRED_TON_AMOUNT);
