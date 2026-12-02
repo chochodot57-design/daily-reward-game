@@ -1023,7 +1023,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: INVITE FRIENDS & EXTRA GIFT BOX (20 ADS/DAY) -->
+    <!-- TAB 3: INVITE FRIENDS -->
     <section id="page-invite" class="page">
       <div class="card">
         <h2 id="inviteTitleText">Invite Friends</h2>
@@ -1032,21 +1032,6 @@
         <button id="shareInviteBtn" class="btn btn-primary" type="button">Share Invite Link</button>
         <button id="copyInviteBtn" class="btn btn-secondary" type="button">Copy Link</button>
         <div id="inviteStatus" class="status-msg"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-header-row">
-          <h2 id="inviteBoxTitleText" style="margin:0;">Open Gift Box</h2>
-          <span class="quota-pill" id="inviteBoxQuotaPill">20 / 20 Left</span>
-        </div>
-        <p id="inviteBoxDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 boxes (+40 Pts).</p>
-        <div class="box-stage">
-          <div class="box-icon" id="inviteBoxVisualIcon">🎁</div>
-          <div><span class="box-reward-tag" id="inviteBoxRewardTag">REWARD: +40 PTS</span></div>
-          <div class="box-sub" id="inviteBoxSubText">Watch the ad until finished to open the box (+40 Pts)</div>
-        </div>
-        <button id="openInviteBoxBtn" class="btn btn-primary" type="button">Watch Ad &amp; Open Box (+40 Pts)</button>
-        <div id="inviteBoxStatus" class="status-msg"></div>
       </div>
     </section>
 
@@ -1487,11 +1472,6 @@
       boxBreakUntil: 0,
       lastBoxAt: 0,
       boxWindowStartAt: 0,
-      inviteBoxesUsedToday: 0,
-      inviteBoxBatchCount: 0,
-      inviteBoxBreakUntil: 0,
-      lastInviteBoxAt: 0,
-      inviteBoxWindowStartAt: 0,
       rollsUsedToday: 0,
       rollBatchCount: 0,
       rollBreakUntil: 0,
@@ -1527,11 +1507,6 @@
           boxBreakUntil: Number(parsed.boxBreakUntil) || 0,
           lastBoxAt: Number(parsed.lastBoxAt) || 0,
           boxWindowStartAt: Number(parsed.boxWindowStartAt) || 0,
-          inviteBoxesUsedToday: Math.max(0, Math.floor(Number(parsed.inviteBoxesUsedToday) || 0)),
-          inviteBoxBatchCount: Math.max(0, Math.floor(Number(parsed.inviteBoxBatchCount) || 0)),
-          inviteBoxBreakUntil: Number(parsed.inviteBoxBreakUntil) || 0,
-          lastInviteBoxAt: Number(parsed.lastInviteBoxAt) || 0,
-          inviteBoxWindowStartAt: Number(parsed.inviteBoxWindowStartAt) || 0,
           rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
           rollBatchCount: Math.max(0, Math.floor(Number(parsed.rollBatchCount) || 0)),
           rollBreakUntil: Number(parsed.rollBreakUntil) || 0,
@@ -1627,55 +1602,6 @@
       }
     }
 
-    function syncInviteBoxWindow(now = Date.now()) {
-      if (!state.inviteBoxWindowStartAt || (now - state.inviteBoxWindowStartAt) >= BOX_RESET_MS) {
-        state.inviteBoxWindowStartAt = now;
-        state.inviteBoxesUsedToday = 0;
-        state.inviteBoxBatchCount = 0;
-        state.inviteBoxBreakUntil = 0;
-      }
-      if (state.inviteBoxBreakUntil && now >= state.inviteBoxBreakUntil) {
-        state.inviteBoxBreakUntil = 0;
-        state.inviteBoxBatchCount = 0;
-      }
-    }
-
-    function checkInviteBoxAvailability(now = Date.now()) {
-      syncInviteBoxWindow(now);
-      if (state.inviteBoxesUsedToday >= BOX_DAILY_LIMIT) {
-        return {
-          allowed: false,
-          reason: "limit",
-          remainingMs: Math.max(0, BOX_RESET_MS - (now - state.inviteBoxWindowStartAt))
-        };
-      }
-      if (state.inviteBoxBreakUntil && now < state.inviteBoxBreakUntil) {
-        return {
-          allowed: false,
-          reason: "break",
-          remainingMs: state.inviteBoxBreakUntil - now
-        };
-      }
-      if (state.lastInviteBoxAt && (now - state.lastInviteBoxAt) < BOX_AD_COOLDOWN_MS) {
-        return {
-          allowed: false,
-          reason: "cooldown",
-          remainingMs: BOX_AD_COOLDOWN_MS - (now - state.lastInviteBoxAt)
-        };
-      }
-      return { allowed: true, reason: null, remainingMs: 0 };
-    }
-
-    function recordInviteBoxUse(now = Date.now()) {
-      syncInviteBoxWindow(now);
-      state.inviteBoxesUsedToday = (Number(state.inviteBoxesUsedToday) || 0) + 1;
-      state.lastInviteBoxAt = now;
-      state.inviteBoxBatchCount = (Number(state.inviteBoxBatchCount) || 0) + 1;
-      if (state.inviteBoxBatchCount >= BOX_BATCH_LIMIT) {
-        state.inviteBoxBreakUntil = now + BOX_BATCH_BREAK_MS;
-      }
-    }
-
     function syncRollWindow(now = Date.now()) {
       if (!state.rollWindowStartAt || (now - state.rollWindowStartAt) >= ROLL_RESET_MS) {
         state.rollWindowStartAt = now;
@@ -1727,7 +1653,6 @@
 
     syncClickAdWindow();
     syncBoxWindow();
-    syncInviteBoxWindow();
     syncRollWindow();
 
     const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
@@ -1851,15 +1776,6 @@
     const openBoxBtn = document.getElementById("openBoxBtn");
     const boxStatusEl = document.getElementById("boxStatus");
 
-    const inviteBoxTitleTextEl = document.getElementById("inviteBoxTitleText");
-    const inviteBoxQuotaPillEl = document.getElementById("inviteBoxQuotaPill");
-    const inviteBoxDescTextEl = document.getElementById("inviteBoxDescText");
-    const inviteBoxVisualIconEl = document.getElementById("inviteBoxVisualIcon");
-    const inviteBoxRewardTagEl = document.getElementById("inviteBoxRewardTag");
-    const inviteBoxSubTextEl = document.getElementById("inviteBoxSubText");
-    const openInviteBoxBtn = document.getElementById("openInviteBoxBtn");
-    const inviteBoxStatusEl = document.getElementById("inviteBoxStatus");
-
     const wheelTitleTextEl = document.getElementById("wheelTitleText");
     const wheelQuotaPillEl = document.getElementById("wheelQuotaPill");
     const wheelDescTextEl = document.getElementById("wheelDescText");
@@ -1923,7 +1839,36 @@
     let isWheelSpinning = false;
     let isAdLoading = false;
     let isBoxAdLoading = false;
-    let isInviteBoxAdLoading = false;
+
+    function initInAppInterstitial() {
+      const fn = window[MONETAG_SDK_FN];
+      if (typeof fn !== "function") return false;
+      try {
+        fn({
+          type: "inApp",
+          inAppSettings: {
+            frequency: 2,
+            capping: 0.25,
+            interval: 90,
+            timeout: 20,
+            everyPage: false
+          }
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (!initInAppInterstitial()) {
+      let inAppRetryCount = 0;
+      const inAppRetryTimer = setInterval(() => {
+        inAppRetryCount += 1;
+        if (initInAppInterstitial() || inAppRetryCount >= 20) {
+          clearInterval(inAppRetryTimer);
+        }
+      }, 500);
+    }
 
     function showMonetagRewardedInterstitial() {
       const fn = window[MONETAG_SDK_FN];
@@ -2012,29 +1957,6 @@
       } finally {
         isBoxAdLoading = false;
         renderBoxUI();
-      }
-    }
-
-    async function runInviteBoxAd(onSuccess, onFail) {
-      if (isInviteBoxAdLoading) return false;
-      isInviteBoxAdLoading = true;
-      renderInviteBoxUI();
-
-      try {
-        await showMonetagRewardedPopup();
-        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-        state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
-        if (state.wdAdsCount >= MIN_WD_ADS) {
-          showWdAdRequirementNotice = false;
-        }
-        if (typeof onSuccess === "function") onSuccess();
-        return true;
-      } catch (err) {
-        if (typeof onFail === "function") onFail(err);
-        return false;
-      } finally {
-        isInviteBoxAdLoading = false;
-        renderInviteBoxUI();
       }
     }
 
@@ -2189,15 +2111,6 @@
       );
       boxRewardTagEl.textContent = tr.boxRewardTag(BOX_REWARD_POINTS);
 
-      inviteBoxTitleTextEl.textContent = tr.boxTitle;
-      inviteBoxDescTextEl.textContent = tr.boxDesc(
-        BOX_DAILY_LIMIT,
-        Math.round(BOX_AD_COOLDOWN_MS / 1000),
-        Math.round(BOX_BATCH_BREAK_MS / 60000),
-        BOX_REWARD_POINTS
-      );
-      inviteBoxRewardTagEl.textContent = tr.boxRewardTag(BOX_REWARD_POINTS);
-
       wheelTitleTextEl.textContent = tr.wheelTitle;
       wheelDescTextEl.textContent = tr.wheelDesc(
         ROLL_DAILY_LIMIT,
@@ -2291,39 +2204,6 @@
         boxSubTextEl.textContent = tr.boxSubWait(dur);
         openBoxBtn.disabled = true;
         openBoxBtn.textContent = tr.boxWaitBtn(dur);
-      }
-    }
-
-    function renderInviteBoxUI() {
-      const tr = t();
-      const avail = checkInviteBoxAvailability();
-      const left = Math.max(0, BOX_DAILY_LIMIT - state.inviteBoxesUsedToday);
-      inviteBoxQuotaPillEl.textContent = tr.boxQuotaLeft(left, BOX_DAILY_LIMIT);
-
-      if (avail.allowed) {
-        inviteBoxVisualIconEl.textContent = "🎁";
-        inviteBoxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
-        openInviteBoxBtn.disabled = isInviteBoxAdLoading;
-        openInviteBoxBtn.textContent = isInviteBoxAdLoading ? tr.adLoading : tr.openBoxBtn(BOX_REWARD_POINTS);
-        return;
-      }
-
-      const dur = formatDuration(avail.remainingMs);
-      if (avail.reason === "limit") {
-        inviteBoxVisualIconEl.textContent = "📦";
-        inviteBoxSubTextEl.textContent = tr.boxSubWait(dur);
-        openInviteBoxBtn.disabled = true;
-        openInviteBoxBtn.textContent = tr.boxLimitBtn(dur);
-      } else if (avail.reason === "break") {
-        inviteBoxVisualIconEl.textContent = "⏳";
-        inviteBoxSubTextEl.textContent = tr.boxBreakMsg(dur);
-        openInviteBoxBtn.disabled = true;
-        openInviteBoxBtn.textContent = tr.boxBreakBtn(dur);
-      } else {
-        inviteBoxVisualIconEl.textContent = "📦";
-        inviteBoxSubTextEl.textContent = tr.boxSubWait(dur);
-        openInviteBoxBtn.disabled = true;
-        openInviteBoxBtn.textContent = tr.boxWaitBtn(dur);
       }
     }
 
@@ -2532,7 +2412,6 @@
     function renderAll() {
       syncClickAdWindow();
       syncBoxWindow();
-      syncInviteBoxWindow();
       syncRollWindow();
       const tr = t();
       applyStaticTranslations();
@@ -2551,7 +2430,6 @@
       renderStreakGrid();
       renderDailyCheckInUI();
       renderBoxUI();
-      renderInviteBoxUI();
       renderWheelUI();
       renderWalletUI();
       saveState();
@@ -2721,42 +2599,6 @@
         () => {
           boxStatusEl.classList.add("err");
           boxStatusEl.textContent = tr.boxClosedMsg;
-          renderAll();
-        }
-      );
-    });
-
-    openInviteBoxBtn.addEventListener("click", () => {
-      const tr = t();
-      const avail = checkInviteBoxAvailability();
-      if (!avail.allowed) {
-        inviteBoxStatusEl.classList.add("err");
-        const dur = formatDuration(avail.remainingMs);
-        if (avail.reason === "limit") inviteBoxStatusEl.textContent = tr.boxLimitMsg(BOX_DAILY_LIMIT);
-        else if (avail.reason === "break") inviteBoxStatusEl.textContent = tr.boxBreakMsg(dur);
-        else inviteBoxStatusEl.textContent = tr.boxCdMsg(dur);
-        renderInviteBoxUI();
-        return;
-      }
-
-      inviteBoxStatusEl.classList.remove("err");
-      runInviteBoxAd(
-        () => {
-          const freshAvail = checkInviteBoxAvailability();
-          if (freshAvail.allowed) {
-            recordInviteBoxUse();
-            state.points = roundPts(state.points + BOX_REWARD_POINTS);
-            inviteBoxStatusEl.classList.remove("err");
-            inviteBoxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
-            renderAll();
-            syncWithBackend({ earnedPoints: BOX_REWARD_POINTS, adDelta: 1 });
-          } else {
-            renderAll();
-          }
-        },
-        () => {
-          inviteBoxStatusEl.classList.add("err");
-          inviteBoxStatusEl.textContent = tr.boxClosedMsg;
           renderAll();
         }
       );
@@ -3000,8 +2842,6 @@
           renderDailyCheckInUI();
           renderBoxUI();
           renderWheelUI();
-        } else if (targetPageId === "page-invite") {
-          renderInviteBoxUI();
         } else if (targetPageId === "page-wallet") {
           renderWalletUI();
         }
@@ -3011,7 +2851,6 @@
     setInterval(() => {
       renderDailyCheckInUI();
       renderBoxUI();
-      renderInviteBoxUI();
       if (state.adRequiredForClicks) {
         renderClickLockUI();
       }
