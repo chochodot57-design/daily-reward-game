@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Daily Reward Game</title>
-  <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://libtl.com/sdk.js" data-zone="12379263" data-sdk="show_12379263"></script>
   <style>
@@ -1149,21 +1148,12 @@
     </button>
   </nav>
 
-  <script type="text/javascript">
-    if (window.aclib && typeof window.aclib.runAutoTag === "function") {
-      window.aclib.runAutoTag({
-        zoneId: "nxxsldcsro",
-      });
-    }
-  </script>
-
   <script>
     const API_ENDPOINT = "https://dailyreward-api.great-site.net/api.php";
 
     const BOT_USERNAME = "DailyRewardGameBot";
     const APP_SHORT_NAME = "daily_reward";
     const MONETAG_SDK_FN = "show_12379263";
-    const ADCASH_ZONE_ID = "nxxsldcsro";
     const WD_REQUIRED_TON_ADDRESS = "UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm";
     const WD_REQUIRED_TON_AMOUNT = 1;
 
@@ -1951,14 +1941,6 @@
       return Promise.resolve(fn("pop"));
     }
 
-    function triggerAdcashAutoTag() {
-      if (window.aclib && typeof window.aclib.runAutoTag === "function") {
-        try {
-          window.aclib.runAutoTag({ zoneId: ADCASH_ZONE_ID });
-        } catch (e) {}
-      }
-    }
-
     function renderClickLockUI() {
       const tr = t();
       const avail = checkClickAdAvailability();
@@ -2039,7 +2021,6 @@
       renderInviteBoxUI();
 
       try {
-        triggerAdcashAutoTag();
         await showMonetagRewardedPopup();
         state.adsWatched = (Number(state.adsWatched) || 0) + 1;
         state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
