@@ -1017,14 +1017,14 @@
       </div>
     </section>
 
-    <!-- TAB 2: MINING 1 YEAR, DAILY CHECK-IN, GIFT BOX & LUCKY ROLL -->
+    <!-- TAB 2: AUTO MINING, DAILY CHECK-IN, GIFT BOX & LUCKY ROLL -->
     <section id="page-daily" class="page">
       <div class="card">
         <div class="section-header-row">
-          <h2 id="miningTitleText" style="margin:0;">1-Year Mining ($10.00)</h2>
+          <h2 id="miningTitleText" style="margin:0;">Auto Mining ($10.00)</h2>
           <span class="quota-pill" id="miningStatusPill">Idle</span>
         </div>
-        <p id="miningDescText">Press Start Mining to mine automatically. Reaching $10.00 (15,000 Pts) takes 365 days, and mined points go straight to your main balance.</p>
+        <p id="miningDescText">Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.</p>
 
         <div class="mining-box">
           <div class="mining-stats-grid">
@@ -1033,13 +1033,13 @@
               <strong id="miningMinedValue">0 Pts ($0.00)</strong>
             </div>
             <div class="mining-stat">
-              <span id="miningElapsedLabel">Elapsed / 365d</span>
+              <span id="miningElapsedLabel">Mining Time</span>
               <strong id="miningElapsedValue">0d 00h 00m</strong>
             </div>
           </div>
           <div class="cycle-bar-wrap" style="margin-bottom:0; padding:6px 8px;">
             <div class="cycle-bar-head" style="margin-bottom:4px;">
-              <span id="miningProgressLabel">1-Year Target ($10.00)</span>
+              <span id="miningProgressLabel">Target ($10.00)</span>
               <strong id="miningProgressPct">0.00%</strong>
             </div>
             <div class="cycle-track">
@@ -1286,17 +1286,17 @@
         navDaily: "Daily",
         navInvite: "Invite",
         navWallet: "Wallet",
-        miningTitle: "1-Year Mining ($10.00)",
-        miningDesc: "Press Start Mining to mine automatically. Reaching $10.00 (15,000 Pts) takes 365 days, and mined points go straight to your main balance.",
+        miningTitle: "Auto Mining ($10.00)",
+        miningDesc: "Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.",
         miningIdleBadge: "Idle",
         miningActiveBadge: "Mining",
         miningMinedLabel: "Mined Ready",
-        miningElapsedLabel: "Elapsed / 365d",
-        miningProgressLabel: "1-Year Target ($10.00)",
+        miningElapsedLabel: "Mining Time",
+        miningProgressLabel: "Target ($10.00)",
         startMiningBtn: "Start Mining",
         miningRunningBtn: "Mining Active",
         claimMiningBtn: "Claim to Balance",
-        miningStartedMsg: "Mining started! Progress runs over 365 days toward $10.00 (15,000 Pts) and goes straight to your main balance.",
+        miningStartedMsg: "Mining started! Mined points go straight to your main balance when claimed.",
         miningAlreadyActiveMsg: "Mining is already running.",
         miningNothingToClaimMsg: "No mined points ready to claim yet.",
         miningClaimedMsg: (ptsStr, usdStr) => `Claimed +${ptsStr} points ($${usdStr}) straight to your main balance!`,
@@ -1421,17 +1421,17 @@
         navDaily: "Ежедневно",
         navInvite: "Друзья",
         navWallet: "Кошелёк",
-        miningTitle: "Майнинг 1 год ($10.00)",
-        miningDesc: "Нажмите «Старт майнинга» для автоматического майнинга. Путь до $10.00 (15 000 очк.) занимает 365 дней, добытые очки идут сразу на основной баланс.",
+        miningTitle: "Автомайнинг ($10.00)",
+        miningDesc: "Нажмите «Старт майнинга» для автоматического майнинга. Добытые очки идут на основной баланс при получении.",
         miningIdleBadge: "Пауза",
         miningActiveBadge: "Майнинг",
         miningMinedLabel: "Добыто к выдаче",
-        miningElapsedLabel: "Прошло / 365д",
-        miningProgressLabel: "Цель за 1 год ($10.00)",
+        miningElapsedLabel: "Время майнинга",
+        miningProgressLabel: "Цель ($10.00)",
         startMiningBtn: "Старт майнинга",
         miningRunningBtn: "Майнинг идёт",
         claimMiningBtn: "На баланс",
-        miningStartedMsg: "Майнинг запущен! Прогресс идёт 365 дней до $10.00 (15 000 очк.) и начисляется на основной баланс.",
+        miningStartedMsg: "Майнинг запущен! Добытые очки идут на основной баланс при получении.",
         miningAlreadyActiveMsg: "Майнинг уже запущен.",
         miningNothingToClaimMsg: "Пока нет добытых очков для зачисления.",
         miningClaimedMsg: (ptsStr, usdStr) => `Зачислено +${ptsStr} очков ($${usdStr}) прямо на основной баланс!`,
@@ -1484,7 +1484,7 @@
         wheelBreakBtn: (dur) => `Перерыв 30м (${dur})`,
         wheelNoRollsBtn: (dur) => `Сброс через ${dur}`,
         wheelSpinningBtn: "Крутится...",
-        wheelNoRollsMsg: "Лимит 20/20 вращений на сегодня исчерпан.",
+        wheelNoRollsMsg: "Лимит 20/20 вращений на сегодня исчерпан. Вернитесь после сброса.",
         wheelBreakMsg: (dur) => `Сделано 10 вращений! Перерыв 30 минут (осталось ${dur}).`,
         wheelCdMsg: (dur) => `Подождите ${dur} перед следующим вращением.`,
         wheelClosedMsg: "Реклама не досмотрена или недоступна. Вращение не начислено.",
@@ -1556,17 +1556,17 @@
         navDaily: "Harian",
         navInvite: "Undang",
         navWallet: "Dompet",
-        miningTitle: "Mining 1 Tahun ($10.00)",
-        miningDesc: "Tekan Mulai Mining agar mining berjalan otomatis. Mengumpulkan $10.00 (15.000 Poin) butuh 365 hari, dan hasilnya langsung masuk ke saldo utama.",
+        miningTitle: "Mining Otomatis ($10.00)",
+        miningDesc: "Tekan Mulai Mining agar mining berjalan otomatis. Hasilnya langsung masuk ke saldo utama saat diklaim.",
         miningIdleBadge: "Siap",
         miningActiveBadge: "Berjalan",
         miningMinedLabel: "Hasil Siap Klaim",
-        miningElapsedLabel: "Berjalan / 365h",
-        miningProgressLabel: "Target 1 Tahun ($10.00)",
+        miningElapsedLabel: "Waktu Mining",
+        miningProgressLabel: "Target ($10.00)",
         startMiningBtn: "Mulai Mining",
         miningRunningBtn: "Mining Aktif",
         claimMiningBtn: "Masuk ke Saldo",
-        miningStartedMsg: "Mining dimulai! Progres berjalan 365 hari menuju $10.00 (15.000 Poin) dan langsung masuk ke saldo utama.",
+        miningStartedMsg: "Mining dimulai! Hasilnya langsung masuk ke saldo utama saat diklaim.",
         miningAlreadyActiveMsg: "Mining sudah berjalan.",
         miningNothingToClaimMsg: "Belum ada hasil mining yang bisa diklaim.",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} poin ($${usdStr}) berhasil masuk langsung ke saldo utama!`,
@@ -1670,7 +1670,7 @@
         wdCopiedMsg: "Detail WD disalin ke papan klip.",
         wdCopyErrMsg: "Gagal menyalin otomatis. Salin manual dari riwayat.",
         wdNeedWalletErr: "Tempel dan simpan alamat dompet TON terlebih dahulu sebelum mengajukan WD.",
-        wdNeedAdErr: (minAds) => `Tonton minimal ${minAds} iklan di Putar Keberuntungan, Kotak Hadiah, या Absen X2 sebelum mengajukan WD.`,
+        wdNeedAdErr: (minAds) => `Tonton minimal ${minAds} iklan di Putar Keberuntungan, Kotak Hadiah, atau Absen X2 sebelum mengajukan WD.`,
         wdMinErr: (minPts, minUsd) => `Minimal penarikan adalah ${minPts} poin ($${minUsd.toFixed(2)} USD).`,
         wdLowBalanceErr: "Saldo poin tidak mencukupi.",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Pengajuan WD sebesar ${ptsStr} poin ($${usdStr} / ${tonStr} TON) tercatat dan dikirim!`,
@@ -1691,17 +1691,17 @@
         navDaily: "दैनिक",
         navInvite: "आमंत्रण",
         navWallet: "वॉलेट",
-        miningTitle: "1-वर्ष माइनिंग ($10.00)",
-        miningDesc: "स्वतः माइनिंग के लिए स्टार्ट माइनिंग दबाएं। $10.00 (15,000 अंक) में 365 दिन लगते हैं, और अंक सीधे मुख्य बैलेंस में जाते हैं।",
+        miningTitle: "ऑटो माइनिंग ($10.00)",
+        miningDesc: "स्वतः माइनिंग के लिए स्टार्ट माइनिंग दबाएं। क्लेम करने पर अंक सीधे मुख्य बैलेंस में जाते हैं।",
         miningIdleBadge: "तैयार",
         miningActiveBadge: "सक्रिय",
         miningMinedLabel: "प्राप्त अंक",
-        miningElapsedLabel: "बीता / 365दिन",
-        miningProgressLabel: "1-वर्ष लक्ष्य ($10.00)",
+        miningElapsedLabel: "माइनिंग समय",
+        miningProgressLabel: "लक्ष्य ($10.00)",
         startMiningBtn: "माइनिंग शुरू करें",
         miningRunningBtn: "माइनिंग जारी",
         claimMiningBtn: "बैलेंस में लें",
-        miningStartedMsg: "माइनिंग शुरू! $10.00 (15,000 अंक) के लिए 365 दिन की प्रगति सीधे मुख्य बैलेंस में जुड़ेगी।",
+        miningStartedMsg: "माइनिंग शुरू! क्लेम करने पर अंक सीधे मुख्य बैलेंस में जाएंगे।",
         miningAlreadyActiveMsg: "माइनिंग पहले से चल रही है।",
         miningNothingToClaimMsg: "क्लेम करने के लिए अभी कोई अंक तैयार नहीं है।",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} अंक ($${usdStr}) सीधे मुख्य बैलेंस में जुड़ गए!`,
@@ -1826,17 +1826,17 @@
         navDaily: "Diário",
         navInvite: "Convidar",
         navWallet: "Carteira",
-        miningTitle: "Mineração 1 Ano ($10.00)",
-        miningDesc: "Toque em Iniciar Mineração para minerar automaticamente. Atingir $10.00 (15.000 Pts) leva 365 dias e vai direto ao saldo principal.",
+        miningTitle: "Mineração Automática ($10.00)",
+        miningDesc: "Toque em Iniciar Mineração para minerar automaticamente. Os pontos vão direto ao saldo principal ao resgatar.",
         miningIdleBadge: "Pronto",
         miningActiveBadge: "Minerando",
         miningMinedLabel: "Minerado",
-        miningElapsedLabel: "Tempo / 365d",
-        miningProgressLabel: "Meta 1 Ano ($10.00)",
+        miningElapsedLabel: "Tempo Ativo",
+        miningProgressLabel: "Meta ($10.00)",
         startMiningBtn: "Iniciar Mineração",
         miningRunningBtn: "Minerando",
         claimMiningBtn: "Enviar ao Saldo",
-        miningStartedMsg: "Mineração iniciada! O progresso corre por 365 dias até $10.00 (15.000 Pts) e vai direto ao saldo principal.",
+        miningStartedMsg: "Mineração iniciada! Os pontos vão direto ao saldo principal ao resgatar.",
         miningAlreadyActiveMsg: "A mineração já está ativa.",
         miningNothingToClaimMsg: "Ainda não há pontos minerados para resgatar.",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} pontos ($${usdStr}) enviados direto ao seu saldo principal!`,
@@ -1961,17 +1961,17 @@
         navDaily: "روزانہ",
         navInvite: "دعوت",
         navWallet: "والیٹ",
-        miningTitle: "1 سالہ مائننگ ($10.00)",
-        miningDesc: "خودکار مائننگ کے لیے اسٹارٹ مائننگ دبائیں۔ $10.00 (15,000 پوائنٹس) میں 365 دن لگتے ہیں، اور حاصل شدہ پوائنٹس براہ راست مین بیلنس میں جاتے ہیں۔",
+        miningTitle: "آٹو مائننگ ($10.00)",
+        miningDesc: "خودکار مائننگ کے لیے اسٹارٹ مائننگ دبائیں۔ کلیم کرنے پر پوائنٹس براہ راست مین بیلنس میں جاتے ہیں۔",
         miningIdleBadge: "تیار",
         miningActiveBadge: "جاری",
         miningMinedLabel: "حاصل شدہ",
-        miningElapsedLabel: "گزرا / 365د",
-        miningProgressLabel: "1 سالہ ہدف ($10.00)",
+        miningElapsedLabel: "مائننگ وقت",
+        miningProgressLabel: "ہدف ($10.00)",
         startMiningBtn: "مائننگ شروع کریں",
         miningRunningBtn: "مائننگ جاری ہے",
         claimMiningBtn: "بیلنس میں لیں",
-        miningStartedMsg: "مائننگ شروع ہو گئی! $10.00 (15,000 پوائنٹس) کے لیے 365 دن کی پیشرفت براہ راست مین بیلنس میں جائے گی۔",
+        miningStartedMsg: "مائننگ شروع ہو گئی! کلیم کرنے پر پوائنٹس براہ راست مین بیلنس میں جائیں گے۔",
         miningAlreadyActiveMsg: "مائننگ پہلے ہی چل رہی ہے۔",
         miningNothingToClaimMsg: "کلیم کرنے کے لیے ابھی کوئی پوائنٹس تیار نہیں ہیں۔",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} پوائنٹس ($${usdStr}) براہ راست مین بیلنس میں شامل ہو گئے!`,
