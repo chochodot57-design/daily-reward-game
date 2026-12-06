@@ -386,6 +386,27 @@
       line-height: 1.5;
     }
 
+    .mining-gif-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .mining-gif-img {
+      width: 100%;
+      max-width: 260px;
+      max-height: 155px;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
     .mining-box {
       background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), var(--card-2));
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -928,7 +949,7 @@
       background: rgba(21, 32, 54, 0.96);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 20;
     }
@@ -1017,8 +1038,8 @@
       </div>
     </section>
 
-    <!-- TAB 2: AUTO MINING, DAILY CHECK-IN, GIFT BOX & LUCKY ROLL -->
-    <section id="page-daily" class="page">
+    <!-- TAB 2: AUTO MINING -->
+    <section id="page-mining" class="page">
       <div class="card">
         <div class="section-header-row">
           <h2 id="miningTitleText" style="margin:0;">Auto Mining ($10.00)</h2>
@@ -1026,6 +1047,15 @@
         </div>
         <p id="miningDescText">Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.</p>
 
+        <div class="mining-gif-wrap">
+          <img
+            id="miningGifImg"
+            class="mining-gif-img"
+            src="./1796497507367.gif"
+            alt="Auto Mining Animation"
+            loading="lazy"
+          />
+        </div>
         <div class="mining-box">
           <div class="mining-stats-grid">
             <div class="mining-stat">
@@ -1054,7 +1084,10 @@
         </div>
         <div id="miningStatusMsg" class="status-msg"></div>
       </div>
+    </section>
 
+    <!-- TAB 3: DAILY CHECK-IN, GIFT BOX & LUCKY ROLL -->
+    <section id="page-daily" class="page">
       <div class="card">
         <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
         <p id="dailyDescText">Claim X1 reward without ad, or watch 1 ad to get X2 reward!</p>
@@ -1107,7 +1140,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: INVITE FRIENDS -->
+    <!-- TAB 4: INVITE FRIENDS -->
     <section id="page-invite" class="page">
       <div class="card">
         <h2 id="inviteTitleText">Invite Friends</h2>
@@ -1119,7 +1152,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD -->
+    <!-- TAB 5: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD -->
     <section id="page-wallet" class="page">
       <div class="card">
         <h2 id="walletTitleText">TON Wallet Address</h2>
@@ -1203,6 +1236,10 @@
       <span>🎯</span>
       <span class="nav-label" data-i18n="navGame">Game</span>
     </button>
+    <button class="nav-btn" data-tab="page-mining" type="button">
+      <span>⛏️</span>
+      <span class="nav-label" data-i18n="navMining">Mining</span>
+    </button>
     <button class="nav-btn" data-tab="page-daily" type="button">
       <span>🎁</span>
       <span class="nav-label" data-i18n="navDaily">Daily</span>
@@ -1283,6 +1320,7 @@
         playerLabel: "Player",
         pointsPrefix: "Points",
         navGame: "Game",
+        navMining: "Mining",
         navDaily: "Daily",
         navInvite: "Invite",
         navWallet: "Wallet",
@@ -1418,6 +1456,7 @@
         playerLabel: "Игрок",
         pointsPrefix: "Очки",
         navGame: "Игра",
+        navMining: "Майнинг",
         navDaily: "Ежедневно",
         navInvite: "Друзья",
         navWallet: "Кошелёк",
@@ -1553,6 +1592,7 @@
         playerLabel: "Pemain",
         pointsPrefix: "Poin",
         navGame: "Game",
+        navMining: "Mining",
         navDaily: "Harian",
         navInvite: "Undang",
         navWallet: "Dompet",
@@ -1688,6 +1728,7 @@
         playerLabel: "खिलाड़ी",
         pointsPrefix: "अंक",
         navGame: "गेम",
+        navMining: "माइनिंग",
         navDaily: "दैनिक",
         navInvite: "आमंत्रण",
         navWallet: "वॉलेट",
@@ -1823,6 +1864,7 @@
         playerLabel: "Jogador",
         pointsPrefix: "Pontos",
         navGame: "Jogo",
+        navMining: "Mineração",
         navDaily: "Diário",
         navInvite: "Convidar",
         navWallet: "Carteira",
@@ -1958,6 +2000,7 @@
         playerLabel: "کھلاڑی",
         pointsPrefix: "پوائنٹس",
         navGame: "گیم",
+        navMining: "مائننگ",
         navDaily: "روزانہ",
         navInvite: "دعوت",
         navWallet: "والیٹ",
@@ -2076,7 +2119,7 @@
         wdCopyErrMsg: "خودکار کاپی ناکام رہی۔ ہسٹری سے دستی طور پر کاپی کریں۔",
         wdNeedWalletErr: "WD درخواست دینے سے پہلے TON والیٹ ایڈریس پیسٹ اور محفوظ کریں۔",
         wdNeedAdErr: (minAds) => `WD درخواست دینے سے پہلے لکی رول، گفٹ باکس یا چیک ان X2 میں کم از کم ${minAds} اشتہارات دیکھیں۔`,
-        wdMinErr: (minPts, minUsd) => `کم از کم نکالنے کی حد ${minPts} پوائنٹس ($${minUsd.toFixed(2)} USD) ہے۔`,
+        wdMinErr: (minPts, minUsd) => `کم از کم نکالنے کی حد ${minPts} پوائنٹس ($${minUsd.toFixed(2)} USD) ہے ہے۔`,
         wdLowBalanceErr: "ناکافی پوائنٹس بیلنس۔",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `${ptsStr} پوائنٹس ($${usdStr} / ${tonStr} TON) کی WD درخواست ریکارڈ اور بھیج دی گئی!`,
         adLoading: "اشتہار لوڈ ہو رہا ہے...",
@@ -3622,8 +3665,9 @@
         btn.classList.add("active");
         const activePage = document.getElementById(targetPageId);
         if (activePage) activePage.classList.add("active");
-        if (targetPageId === "page-daily") {
+        if (targetPageId === "page-mining") {
           renderMiningUI();
+        } else if (targetPageId === "page-daily") {
           renderStreakGrid();
           renderDailyCheckInUI();
           renderBoxUI();
