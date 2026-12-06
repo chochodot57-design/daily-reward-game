@@ -451,7 +451,6 @@
       gap: 8px;
     }
 
-    /* Mining $10 Box Card */
     .usd10-box-card {
       background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.95));
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -490,38 +489,6 @@
       font-size: 12px;
       color: #cbd5e1;
       line-height: 1.4;
-    }
-
-    .tier-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 6px;
-      margin: 10px 0 12px;
-    }
-
-    .tier-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .tier-item.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      color: #f8fafc;
-      font-weight: 700;
-    }
-
-    .tier-item.done {
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #86efac;
     }
 
     .section-header-row {
@@ -1159,17 +1126,17 @@
         </div>
         <div id="miningStatusMsg" class="status-msg"></div>
 
-        <!-- $10.00 TIERED AD BOX -->
+        <!-- $10.00 BOX (PROGRESS FROM TAP / BOX / SPIN / CHECK-IN X2 ADS) -->
         <div class="usd10-box-card">
           <div class="usd10-hero">
             <div class="usd10-icon" id="usd10BoxIcon">🧰</div>
             <div class="usd10-meta">
               <h3 id="usd10BoxTitle">$10.00 Reward Box</h3>
-              <p id="usd10BoxDesc">Watch ads to reach 100% and unlock a $10.00 (15,000 Pts) reward.</p>
+              <p id="usd10BoxDesc">Progress increases from ads watched in Tap-Tap, Daily Box, Spin &amp; Check-In X2.</p>
             </div>
           </div>
 
-          <div class="cycle-bar-wrap" style="margin-bottom:8px; padding:8px 10px;">
+          <div class="cycle-bar-wrap" style="margin-bottom:10px; padding:8px 10px;">
             <div class="cycle-bar-head" style="margin-bottom:5px;">
               <span id="usd10ProgLabel">Box Progress ($10.00)</span>
               <strong id="usd10ProgPct">0.00%</strong>
@@ -1179,22 +1146,7 @@
             </div>
           </div>
 
-          <div class="tier-list">
-            <div class="tier-item" id="tierItem1">
-              <span id="tier1Label">0% → 50%</span>
-              <strong id="tier1Ads">10 Ads (5%/ad)</strong>
-            </div>
-            <div class="tier-item" id="tierItem2">
-              <span id="tier2Label">50% → 90%</span>
-              <strong id="tier2Ads">40 Ads (1%/ad)</strong>
-            </div>
-            <div class="tier-item" id="tierItem3">
-              <span id="tier3Label">90% → 100%</span>
-              <strong id="tier3Ads">800 Ads (0.0125%/ad)</strong>
-            </div>
-          </div>
-
-          <button id="usd10BoxActionBtn" class="btn btn-warning" type="button">Watch Ad for $10.00 Box</button>
+          <button id="usd10BoxActionBtn" class="btn btn-warning" type="button" disabled>Box Progress: 0.00%</button>
           <div id="usd10BoxStatus" class="status-msg"></div>
         </div>
       </div>
@@ -1423,12 +1375,13 @@
     const MINING_TARGET_POINTS = MINING_TARGET_USD * POINTS_PER_USD;
     const MINING_POINTS_PER_MS = MINING_TARGET_POINTS / MINING_DURATION_MS;
 
-    // $10.00 Box: 0->50% = 10 ads, 50->90% = 40 ads, 90->100% = 800 ads
+    // $10.00 Box: 0->50% = 10 ads, 50->90% = 40 ads, 90->100% = 800 ads (total 850 ads)
     const USD10_BOX_REWARD_USD = 10;
     const USD10_BOX_REWARD_POINTS = USD10_BOX_REWARD_USD * POINTS_PER_USD;
     const USD10_TIER1_ADS = 10;
     const USD10_TIER2_ADS = 40;
     const USD10_TIER3_ADS = 800;
+    const USD10_TOTAL_ADS = USD10_TIER1_ADS + USD10_TIER2_ADS + USD10_TIER3_ADS;
 
     const I18N = {
       en: {
@@ -1460,18 +1413,10 @@
         miningNothingToClaimMsg: "No mined points ready to claim yet.",
         miningClaimedMsg: (ptsStr, usdStr) => `Claimed +${ptsStr} points ($${usdStr}) straight to your main balance!`,
         usd10BoxTitle: "$10.00 Reward Box",
-        usd10BoxDesc: "Reach 100% by watching ads across 3 stages to unlock $10.00 (15,000 Pts).",
+        usd10BoxDesc: "Progress increases from ads watched in Tap-Tap, Daily Box, Spin & Check-In X2.",
         usd10ProgLabel: "Box Progress ($10.00)",
-        tier1Label: "0% → 50%",
-        tier1Ads: (used, total) => `${used}/${total} Ads (5%/ad)`,
-        tier2Label: "50% → 90%",
-        tier2Ads: (used, total) => `${used}/${total} Ads (1%/ad)`,
-        tier3Label: "90% → 100%",
-        tier3Ads: (used, total) => `${used}/${total} Ads (0.0125%/ad)`,
-        usd10WatchAdBtn: (pctStr) => `Watch Ad for $10 Box (${pctStr}%)`,
+        usd10ProgressBtn: (pctStr) => `Box Progress: ${pctStr}%`,
         usd10ClaimBtn: "Claim $10.00 (+15,000 Pts)",
-        usd10AdAddedMsg: (pctStr) => `Ad counted! $10.00 box progress is now ${pctStr}%.`,
-        usd10AdFailMsg: "Ad not completed or unavailable. Progress not added.",
         usd10ClaimedMsg: (ptsStr) => `Congratulations! $10.00 box unlocked and +${ptsStr} points added to your balance!`,
         cycleTapLabel: "Tap Cycle",
         totalTapLabel: "Total Taps",
@@ -1610,18 +1555,10 @@
         miningNothingToClaimMsg: "Пока нет добытых очков для зачисления.",
         miningClaimedMsg: (ptsStr, usdStr) => `Зачислено +${ptsStr} очков ($${usdStr}) прямо на основной баланс!`,
         usd10BoxTitle: "Бокс награды $10.00",
-        usd10BoxDesc: "Дойдите до 100%, смотря рекламу в 3 этапа, чтобы открыть $10.00 (15,000 очк.).",
+        usd10BoxDesc: "Прогресс растёт за просмотр рекламы в Тапах, Боксе, Рулетке и Входе X2.",
         usd10ProgLabel: "Прогресс бокса ($10.00)",
-        tier1Label: "0% → 50%",
-        tier1Ads: (used, total) => `${used}/${total} рекл. (5%/рекл.)`,
-        tier2Label: "50% → 90%",
-        tier2Ads: (used, total) => `${used}/${total} рекл. (1%/рекл.)`,
-        tier3Label: "90% → 100%",
-        tier3Ads: (used, total) => `${used}/${total} рекл. (0.0125%/рекл.)`,
-        usd10WatchAdBtn: (pctStr) => `Реклама для бокса $10 (${pctStr}%)`,
+        usd10ProgressBtn: (pctStr) => `Прогресс бокса: ${pctStr}%`,
         usd10ClaimBtn: "Забрать $10.00 (+15,000 очк.)",
-        usd10AdAddedMsg: (pctStr) => `Реклама учтена! Прогресс бокса $10.00: ${pctStr}%.`,
-        usd10AdFailMsg: "Реклама не досмотрена или недоступна. Прогресс не добавлен.",
         usd10ClaimedMsg: (ptsStr) => `Поздравляем! Бокс $10.00 открыт и +${ptsStr} очков добавлено на баланс!`,
         cycleTapLabel: "Цикл тапов",
         totalTapLabel: "Всего тапов",
@@ -1760,18 +1697,10 @@
         miningNothingToClaimMsg: "Belum ada hasil mining yang bisa diklaim.",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} poin ($${usdStr}) berhasil masuk langsung ke saldo utama!`,
         usd10BoxTitle: "Box Hadiah $10.00",
-        usd10BoxDesc: "Capai 100% dengan menonton iklan di 3 tahap untuk membuka hadiah $10.00 (15.000 Poin).",
+        usd10BoxDesc: "Persen bertambah dari iklan yang ditonton di Tap-Tap, Box Harian, Spin & Absen X2.",
         usd10ProgLabel: "Progres Box ($10.00)",
-        tier1Label: "0% → 50%",
-        tier1Ads: (used, total) => `${used}/${total} Iklan (5%/iklan)`,
-        tier2Label: "50% → 90%",
-        tier2Ads: (used, total) => `${used}/${total} Iklan (1%/iklan)`,
-        tier3Label: "90% → 100%",
-        tier3Ads: (used, total) => `${used}/${total} Iklan (0,0125%/iklan)`,
-        usd10WatchAdBtn: (pctStr) => `Tonton Iklan Box $10 (${pctStr}%)`,
+        usd10ProgressBtn: (pctStr) => `Progres Box: ${pctStr}%`,
         usd10ClaimBtn: "Klaim $10.00 (+15.000 Poin)",
-        usd10AdAddedMsg: (pctStr) => `Iklan terhitung! Progres box $10.00 sekarang ${pctStr}%.`,
-        usd10AdFailMsg: "Iklan belum selesai atau tidak tersedia. Progres tidak bertambah.",
         usd10ClaimedMsg: (ptsStr) => `Selamat! Box $10.00 terbuka dan +${ptsStr} poin masuk ke saldo utama!`,
         cycleTapLabel: "Siklus Tap",
         totalTapLabel: "Total Tap",
@@ -1910,18 +1839,10 @@
         miningNothingToClaimMsg: "क्लेम करने के लिए अभी कोई अंक तैयार नहीं है।",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} अंक ($${usdStr}) सीधे मुख्य बैलेंस में जुड़ गए!`,
         usd10BoxTitle: "$10.00 इनाम बॉक्स",
-        usd10BoxDesc: "$10.00 (15,000 अंक) पाने के लिए 3 चरणों में विज्ञापन देखकर 100% पूरा करें।",
+        usd10BoxDesc: "टैप-टैप, बॉक्स, स्पिन और चेक-इन X2 के विज्ञापनों से प्रगति बढ़ती है।",
         usd10ProgLabel: "बॉक्स प्रगति ($10.00)",
-        tier1Label: "0% → 50%",
-        tier1Ads: (used, total) => `${used}/${total} विज्ञ. (5%/विज्ञ.)`,
-        tier2Label: "50% → 90%",
-        tier2Ads: (used, total) => `${used}/${total} विज्ञ. (1%/विज्ञ.)`,
-        tier3Label: "90% → 100%",
-        tier3Ads: (used, total) => `${used}/${total} विज्ञ. (0.0125%/विज्ञ.)`,
-        usd10WatchAdBtn: (pctStr) => `$10 बॉक्स के लिए विज्ञापन देखें (${pctStr}%)`,
+        usd10ProgressBtn: (pctStr) => `बॉक्स प्रगति: ${pctStr}%`,
         usd10ClaimBtn: "$10.00 क्लेम करें (+15,000 अंक)",
-        usd10AdAddedMsg: (pctStr) => `विज्ञापन जुड़ गया! $10.00 बॉक्स प्रगति अब ${pctStr}% है।`,
-        usd10AdFailMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। प्रगति नहीं जुड़ी।",
         usd10ClaimedMsg: (ptsStr) => `बधाई हो! $10.00 बॉक्स खुल गया और +${ptsStr} अंक बैलेंस में जुड़ गए!`,
         cycleTapLabel: "टैप चक्र",
         totalTapLabel: "कुल टैप",
@@ -2060,18 +1981,10 @@
         miningNothingToClaimMsg: "Ainda não há pontos minerados para resgatar.",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} pontos ($${usdStr}) enviados direto ao seu saldo principal!`,
         usd10BoxTitle: "Caixa de Prêmio $10.00",
-        usd10BoxDesc: "Chegue a 100% assistindo a anúncios em 3 etapas para liberar $10.00 (15.000 Pts).",
+        usd10BoxDesc: "O progresso aumenta com anúncios assistidos em Tap-Tap, Caixa, Giro e Check-In X2.",
         usd10ProgLabel: "Progresso da Caixa ($10.00)",
-        tier1Label: "0% → 50%",
-        tier1Ads: (used, total) => `${used}/${total} Anúncios (5%/anún.)`,
-        tier2Label: "50% → 90%",
-        tier2Ads: (used, total) => `${used}/${total} Anúncios (1%/anún.)`,
-        tier3Label: "90% → 100%",
-        tier3Ads: (used, total) => `${used}/${total} Anúncios (0,0125%/anún.)`,
-        usd10WatchAdBtn: (pctStr) => `Ver Anúncio Caixa $10 (${pctStr}%)`,
+        usd10ProgressBtn: (pctStr) => `Progresso da Caixa: ${pctStr}%`,
         usd10ClaimBtn: "Resgatar $10.00 (+15.000 Pts)",
-        usd10AdAddedMsg: (pctStr) => `Anúncio contado! Progresso da caixa de $10.00 agora em ${pctStr}%.`,
-        usd10AdFailMsg: "O anúncio não foi concluído ou não está disponível. Progresso não adicionado.",
         usd10ClaimedMsg: (ptsStr) => `Parabéns! Caixa de $10.00 aberta e +${ptsStr} pontos adicionados ao saldo!`,
         cycleTapLabel: "Ciclo de Toques",
         totalTapLabel: "Total de Toques",
@@ -2210,18 +2123,10 @@
         miningNothingToClaimMsg: "کلیم کرنے کے لیے ابھی کوئی پوائنٹس تیار نہیں ہیں۔",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} پوائنٹس ($${usdStr}) براہ راست مین بیلنس میں شامل ہو گئے!`,
         usd10BoxTitle: "$10.00 انعامی باکس",
-        usd10BoxDesc: "$10.00 (15,000 پوائنٹس) حاصل کرنے کے لیے 3 مراحل میں اشتہارات دیکھ کر 100% مکمل کریں۔",
+        usd10BoxDesc: "ٹیپ ٹیپ، باکس، اسپن اور چیک ان X2 کے اشتہارات سے پیشرفت بڑھتی ہے۔",
         usd10ProgLabel: "باکس پیشرفت ($10.00)",
-        tier1Label: "0% → 50%",
-        tier1Ads: (used, total) => `${used}/${total} اشتہار (5%/اشتہار)`,
-        tier2Label: "50% → 90%",
-        tier2Ads: (used, total) => `${used}/${total} اشتہار (1%/اشتہار)`,
-        tier3Label: "90% → 100%",
-        tier3Ads: (used, total) => `${used}/${total} اشتہار (0.0125%/اشتہار)`,
-        usd10WatchAdBtn: (pctStr) => `$10 باکس کے لیے اشتہار دیکھیں (${pctStr}%)`,
+        usd10ProgressBtn: (pctStr) => `باکس پیشرفت: ${pctStr}%`,
         usd10ClaimBtn: "$10.00 کلیم کریں (+15,000 پوائنٹس)",
-        usd10AdAddedMsg: (pctStr) => `اشتہار شامل ہو گیا! $10.00 باکس پیشرفت اب ${pctStr}% ہے۔`,
-        usd10AdFailMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ پیشرفت شامل نہیں ہوئی۔",
         usd10ClaimedMsg: (ptsStr) => `مبارک ہو! $10.00 باکس کھل گیا اور +${ptsStr} پوائنٹس بیلنس میں شامل ہو گئے!`,
         cycleTapLabel: "ٹیپ سائیکل",
         totalTapLabel: "کل ٹیپس",
@@ -2328,7 +2233,7 @@
         wdLowBalanceErr: "ناکافی پوائنٹس بیلنس۔",
         wdSuccessMsg: (ptsStr, usdStr, tonStr) => `${ptsStr} پوائنٹس ($${usdStr} / ${tonStr} TON) کی WD درخواست ریکارڈ اور بھیج دی گئی!`,
         adLoading: "اشتہار لوڈ ہو رہا ہے...",
-        adClickFailMsg: "اشتہار مکمل نہیں ہوا یا ابھی دستیاب نہیں ہے۔ براہ کرم دوبارہ کوشش کریں۔",
+        adClickFailMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ براہ کرم دوبارہ کوشش کریں۔",
         shareText: "ٹیلیگرام پر Daily Reward Game کھیلیں اور مل کر پوائنٹس کمائیں!"
       }
     };
@@ -2434,7 +2339,7 @@
           miningActive: Boolean(parsed.miningActive),
           miningStartedAt: Number(parsed.miningStartedAt) || 0,
           miningElapsedMs: Math.max(0, Math.min(MINING_DURATION_MS, Number(parsed.miningElapsedMs) || 0)),
-          usd10BoxAds: Math.max(0, Math.min(USD10_TIER1_ADS + USD10_TIER2_ADS + USD10_TIER3_ADS, Math.floor(Number(parsed.usd10BoxAds) || 0))),
+          usd10BoxAds: Math.max(0, Math.min(USD10_TOTAL_ADS, Math.floor(Number(parsed.usd10BoxAds) || 0))),
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           boxesUsedToday: Math.max(0, Math.floor(Number(parsed.boxesUsedToday) || 0)),
           boxBatchCount: Math.max(0, Math.floor(Number(parsed.boxBatchCount) || 0)),
@@ -2460,7 +2365,7 @@
     let pendingTonGatePoints = null;
 
     function getUsd10BoxProgressPct(adsCount = state.usd10BoxAds) {
-      const ads = Math.max(0, Math.min(USD10_TIER1_ADS + USD10_TIER2_ADS + USD10_TIER3_ADS, Math.floor(Number(adsCount) || 0)));
+      const ads = Math.max(0, Math.min(USD10_TOTAL_ADS, Math.floor(Number(adsCount) || 0)));
       if (ads <= USD10_TIER1_ADS) {
         return Math.min(50, ads * 5);
       }
@@ -2468,6 +2373,13 @@
         return Math.min(90, 50 + (ads - USD10_TIER1_ADS) * 1);
       }
       return Math.min(100, 90 + (ads - USD10_TIER1_ADS - USD10_TIER2_ADS) * 0.0125);
+    }
+
+    function incrementUsd10BoxFromAd() {
+      const prevAds = Math.max(0, Math.min(USD10_TOTAL_ADS, Math.floor(Number(state.usd10BoxAds) || 0)));
+      if (prevAds < USD10_TOTAL_ADS) {
+        state.usd10BoxAds = prevAds + 1;
+      }
     }
 
     function getMiningElapsedMs(now = Date.now()) {
@@ -2730,15 +2642,6 @@
     const usd10ProgLabelEl = document.getElementById("usd10ProgLabel");
     const usd10ProgPctEl = document.getElementById("usd10ProgPct");
     const usd10ProgFillEl = document.getElementById("usd10ProgFill");
-    const tierItem1El = document.getElementById("tierItem1");
-    const tier1LabelEl = document.getElementById("tier1Label");
-    const tier1AdsEl = document.getElementById("tier1Ads");
-    const tierItem2El = document.getElementById("tierItem2");
-    const tier2LabelEl = document.getElementById("tier2Label");
-    const tier2AdsEl = document.getElementById("tier2Ads");
-    const tierItem3El = document.getElementById("tierItem3");
-    const tier3LabelEl = document.getElementById("tier3Label");
-    const tier3AdsEl = document.getElementById("tier3Ads");
     const usd10BoxActionBtn = document.getElementById("usd10BoxActionBtn");
     const usd10BoxStatusEl = document.getElementById("usd10BoxStatus");
 
@@ -2838,7 +2741,6 @@
     let isWheelSpinning = false;
     let isAdLoading = false;
     let isBoxAdLoading = false;
-    let isUsd10AdLoading = false;
 
     function initInAppInterstitial() {
       const fn = window[MONETAG_SDK_FN];
@@ -2923,6 +2825,7 @@
         await showMonetagRewardedInterstitial();
         state.adsWatched = (Number(state.adsWatched) || 0) + 1;
         state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
+        incrementUsd10BoxFromAd();
         if (state.wdAdsCount >= MIN_WD_ADS) {
           showWdAdRequirementNotice = false;
         }
@@ -2946,6 +2849,7 @@
         await showMonetagRewardedPopup();
         state.adsWatched = (Number(state.adsWatched) || 0) + 1;
         state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
+        incrementUsd10BoxFromAd();
         if (state.wdAdsCount >= MIN_WD_ADS) {
           showWdAdRequirementNotice = false;
         }
@@ -2960,57 +2864,25 @@
       }
     }
 
-    async function runUsd10BoxAd() {
+    function claimUsd10BoxReward() {
       const tr = t();
-      const totalAdsNeeded = USD10_TIER1_ADS + USD10_TIER2_ADS + USD10_TIER3_ADS;
+      const ads = Math.max(0, Math.floor(Number(state.usd10BoxAds) || 0));
+      const pct = getUsd10BoxProgressPct(ads);
+      if (ads < USD10_TOTAL_ADS && pct < 100) return;
 
-      if (state.usd10BoxAds >= totalAdsNeeded) {
-        state.points = roundPts(state.points + USD10_BOX_REWARD_POINTS);
-        state.usd10BoxAds = 0;
-        usd10BoxStatusEl.classList.remove("err");
-        usd10BoxStatusEl.textContent = tr.usd10ClaimedMsg(formatInt(USD10_BOX_REWARD_POINTS));
-        renderAll();
-        syncWithBackend({ earnedPoints: USD10_BOX_REWARD_POINTS, adDelta: 0 });
-        return;
-      }
-
-      if (isUsd10AdLoading) return;
-      isUsd10AdLoading = true;
-      renderUsd10BoxUI();
-
-      try {
-        await showMonetagRewardedInterstitial();
-        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
-        state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
-        if (state.wdAdsCount >= MIN_WD_ADS) {
-          showWdAdRequirementNotice = false;
-        }
-        state.usd10BoxAds = Math.min(totalAdsNeeded, (Number(state.usd10BoxAds) || 0) + 1);
-        const pctNow = getUsd10BoxProgressPct(state.usd10BoxAds);
-        const pctStr = pctNow >= 90 && pctNow < 100 ? pctNow.toFixed(4) : pctNow.toFixed(2);
-        usd10BoxStatusEl.classList.remove("err");
-        usd10BoxStatusEl.textContent = tr.usd10AdAddedMsg(pctStr);
-        renderAll();
-        syncWithBackend({ earnedPoints: 0, adDelta: 1 });
-      } catch (err) {
-        usd10BoxStatusEl.classList.add("err");
-        usd10BoxStatusEl.textContent = tr.usd10AdFailMsg;
-      } finally {
-        isUsd10AdLoading = false;
-        renderUsd10BoxUI();
-      }
+      state.points = roundPts(state.points + USD10_BOX_REWARD_POINTS);
+      state.usd10BoxAds = 0;
+      usd10BoxStatusEl.classList.remove("err");
+      usd10BoxStatusEl.textContent = tr.usd10ClaimedMsg(formatInt(USD10_BOX_REWARD_POINTS));
+      renderAll();
+      syncWithBackend({ earnedPoints: USD10_BOX_REWARD_POINTS, adDelta: 0 });
     }
 
     function renderUsd10BoxUI() {
       const tr = t();
       const ads = Math.max(0, Math.floor(Number(state.usd10BoxAds) || 0));
-      const totalAdsNeeded = USD10_TIER1_ADS + USD10_TIER2_ADS + USD10_TIER3_ADS;
       const pct = getUsd10BoxProgressPct(ads);
-      const isComplete = ads >= totalAdsNeeded || pct >= 100;
-
-      const t1Used = Math.min(USD10_TIER1_ADS, ads);
-      const t2Used = Math.max(0, Math.min(USD10_TIER2_ADS, ads - USD10_TIER1_ADS));
-      const t3Used = Math.max(0, Math.min(USD10_TIER3_ADS, ads - USD10_TIER1_ADS - USD10_TIER2_ADS));
+      const isComplete = ads >= USD10_TOTAL_ADS || pct >= 100;
 
       usd10BoxIconEl.textContent = isComplete ? "💎" : "🧰";
       usd10BoxTitleEl.textContent = tr.usd10BoxTitle;
@@ -3021,28 +2893,14 @@
       usd10ProgPctEl.textContent = `${pctStr}%`;
       usd10ProgFillEl.style.width = `${Math.min(100, pct)}%`;
 
-      tier1LabelEl.textContent = tr.tier1Label;
-      tier1AdsEl.textContent = tr.tier1Ads(t1Used, USD10_TIER1_ADS);
-      tierItem1El.className = "tier-item" + (t1Used >= USD10_TIER1_ADS ? " done" : " active");
-
-      tier2LabelEl.textContent = tr.tier2Label;
-      tier2AdsEl.textContent = tr.tier2Ads(t2Used, USD10_TIER2_ADS);
-      tierItem2El.className = "tier-item" + (t2Used >= USD10_TIER2_ADS ? " done" : (t1Used >= USD10_TIER1_ADS ? " active" : ""));
-
-      tier3LabelEl.textContent = tr.tier3Label;
-      tier3AdsEl.textContent = tr.tier3Ads(t3Used, USD10_TIER3_ADS);
-      tierItem3El.className = "tier-item" + (isComplete ? " done" : (t2Used >= USD10_TIER2_ADS ? " active" : ""));
-
       if (isComplete) {
         usd10BoxActionBtn.className = "btn btn-success";
-        usd10BoxActionBtn.disabled = isUsd10AdLoading;
+        usd10BoxActionBtn.disabled = false;
         usd10BoxActionBtn.textContent = tr.usd10ClaimBtn;
       } else {
         usd10BoxActionBtn.className = "btn btn-warning";
-        usd10BoxActionBtn.disabled = isUsd10AdLoading;
-        usd10BoxActionBtn.textContent = isUsd10AdLoading
-          ? tr.adLoading
-          : tr.usd10WatchAdBtn(pctStr);
+        usd10BoxActionBtn.disabled = true;
+        usd10BoxActionBtn.textContent = tr.usd10ProgressBtn(pctStr);
       }
     }
 
@@ -3635,7 +3493,7 @@
     });
 
     usd10BoxActionBtn.addEventListener("click", () => {
-      runUsd10BoxAd();
+      claimUsd10BoxReward();
     });
 
     targetEl.addEventListener("pointerdown", (e) => {
