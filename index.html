@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Daily Reward Game</title>
+  <title>Daily Reward Game • Christmas Edition</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://libtl.com/sdk.js" data-zone="12379263" data-sdk="show_12379263"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #152036;
-      --card-2: #0f172a;
-      --border: #273859;
+      --bg: #071917;
+      --card: #102a25;
+      --card-2: #0a1e1b;
+      --border: #1f4d43;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #6366f1;
-      --danger: #ff4d5a;
+      --muted: #a7c4bc;
+      --accent: #fbbf24;
+      --accent-2: #e11d48;
+      --danger: #e11d48;
       --success: #22c55e;
       --warning: #f59e0b;
     }
@@ -34,12 +34,37 @@
     body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at top, #172544 0%, var(--bg) 62%);
+      background:
+        radial-gradient(circle at 50% -5%, rgba(225, 29, 72, 0.22), transparent 45%),
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.14), transparent 50%),
+        radial-gradient(circle at top, #12362e 0%, var(--bg) 68%);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @keyframes snowDrift {
+      0% { background-position: 0px 0px, 0px 0px, 0px 0px; }
+      100% { background-position: 80px 260px, -60px 220px, 40px 180px; }
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+      background-image:
+        radial-gradient(2px 2px at 18% 20%, #ffffff 70%, transparent),
+        radial-gradient(2.5px 2.5px at 54% 12%, #fef08a 70%, transparent),
+        radial-gradient(2px 2px at 82% 32%, #ffffff 70%, transparent);
+      background-size: 220px 260px, 260px 280px, 200px 240px;
+      animation: snowDrift 12s linear infinite;
     }
 
     .app {
@@ -48,6 +73,25 @@
       margin: 0 auto;
       padding: 14px 14px 96px;
       flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .xmas-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fde047;
+      background: linear-gradient(90deg, rgba(190, 18, 60, 0.35), rgba(21, 128, 61, 0.35), rgba(190, 18, 60, 0.35));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 12px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
     }
 
     .lang-strip {
@@ -56,7 +100,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(10, 30, 27, 0.9);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 8px 10px;
@@ -89,9 +133,9 @@
     }
 
     .lang-btn.active {
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(251, 191, 36, 0.2);
       border-color: var(--accent);
-      color: #e0f2fe;
+      color: #fef08a;
     }
 
     .top-bar {
@@ -99,12 +143,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: rgba(21, 32, 54, 0.92);
-      border: 1px solid var(--border);
+      background: rgba(16, 42, 37, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 16px;
       padding: 11px 14px;
       margin-bottom: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
 
     .player-wrap {
@@ -118,13 +162,14 @@
       width: 38px;
       height: 38px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #061326;
+      background: linear-gradient(135deg, #e11d48, #fbbf24);
+      color: #1a060b;
       font-weight: 900;
       font-size: 16px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
     }
 
     .player-info {
@@ -144,9 +189,9 @@
     }
 
     .points-badge {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.25), rgba(251, 191, 36, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fef08a;
       padding: 7px 13px;
       border-radius: 999px;
       font-weight: 800;
@@ -194,7 +239,7 @@
     }
 
     .hud-box.cycle strong {
-      color: #38bdf8;
+      color: #fde047;
     }
 
     .cycle-bar-wrap {
@@ -228,7 +273,7 @@
     .cycle-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      background: linear-gradient(90deg, #e11d48, #fbbf24, #22c55e);
       transition: width 0.1s ease;
     }
 
@@ -241,12 +286,13 @@
       align-items: center;
       justify-content: center;
       background:
-        radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.14), transparent 62%),
+        radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.16), transparent 62%),
+        radial-gradient(circle at 20% 20%, rgba(225, 29, 72, 0.14), transparent 55%),
         var(--card-2);
-      border: 2px solid rgba(56, 189, 248, 0.65);
+      border: 2px solid rgba(251, 191, 36, 0.65);
       border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45), inset 0 0 24px rgba(56, 189, 248, 0.08);
+      box-shadow: 0 12px 30px rgba(2, 18, 15, 0.55), inset 0 0 24px rgba(251, 191, 36, 0.08);
     }
 
     .arena-hint {
@@ -256,7 +302,7 @@
       bottom: 12px;
       text-align: center;
       font-size: 12px;
-      color: rgba(148, 163, 184, 0.85);
+      color: rgba(226, 240, 234, 0.88);
       pointer-events: none;
       padding: 0 12px;
     }
@@ -264,7 +310,7 @@
     .arena-lock-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 17, 32, 0.92);
+      background: rgba(7, 25, 23, 0.94);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -287,13 +333,17 @@
     .arena-lock-overlay p {
       margin: 0 0 14px;
       font-size: 13.5px;
-      color: #cbd5e1;
+      color: #d1fae5;
       line-height: 1.5;
     }
 
     @keyframes pulseTapCoin {
-      0%, 100% { box-shadow: 0 0 28px rgba(255, 77, 90, 0.65), inset 0 6px 16px rgba(255, 255, 255, 0.25); }
-      50% { box-shadow: 0 0 42px rgba(255, 77, 90, 0.95), inset 0 6px 20px rgba(255, 255, 255, 0.35); }
+      0%, 100% {
+        box-shadow: 0 0 28px rgba(225, 29, 72, 0.7), 0 0 16px rgba(251, 191, 36, 0.35), inset 0 6px 16px rgba(255, 255, 255, 0.28);
+      }
+      50% {
+        box-shadow: 0 0 44px rgba(225, 29, 72, 0.95), 0 0 24px rgba(251, 191, 36, 0.6), inset 0 6px 20px rgba(255, 255, 255, 0.38);
+      }
     }
 
     .tap-coin {
@@ -301,8 +351,8 @@
       width: 162px;
       height: 162px;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #ff9aa2, var(--danger) 58%, #991b1b);
-      border: 4px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 32% 28%, #fda4af, var(--danger) 58%, #881337);
+      border: 4px solid #fde047;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -316,9 +366,16 @@
     .tap-coin::before {
       content: "";
       position: absolute;
-      inset: 14px;
+      inset: 13px;
       border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.42);
+      border: 2px dashed rgba(254, 240, 138, 0.65);
+      pointer-events: none;
+    }
+
+    .tap-coin-star {
+      font-size: 16px;
+      line-height: 1;
+      margin-bottom: 2px;
       pointer-events: none;
     }
 
@@ -366,7 +423,7 @@
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
     .card h2 {
@@ -410,8 +467,8 @@
     }
 
     .mining-box {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), var(--card-2));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.12), var(--card-2));
+      border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
@@ -425,7 +482,7 @@
     }
 
     .mining-stat {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(10, 30, 27, 0.88);
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 9px 10px;
@@ -452,8 +509,8 @@
     }
 
     .usd10-box-card {
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.95));
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(145deg, rgba(225, 29, 72, 0.16), rgba(10, 30, 27, 0.96));
+      border: 1px solid rgba(251, 191, 36, 0.5);
       border-radius: 16px;
       padding: 14px;
       margin-top: 14px;
@@ -470,8 +527,8 @@
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.55);
       display: grid;
       place-items: center;
       font-size: 28px;
@@ -487,7 +544,7 @@
     .usd10-meta p {
       margin: 0;
       font-size: 12px;
-      color: #cbd5e1;
+      color: #d1fae5;
       line-height: 1.4;
     }
 
@@ -500,9 +557,9 @@
     }
 
     .quota-pill {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef08a;
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 12px;
@@ -546,8 +603,8 @@
       height: 244px;
       border-radius: 50%;
       padding: 8px;
-      background: linear-gradient(145deg, #cbd5e1, #475569);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 20px rgba(99, 102, 241, 0.25);
+      background: linear-gradient(145deg, #fde047, #e11d48, #15803d);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 20px rgba(251, 191, 36, 0.25);
     }
 
     .wheel-spinner {
@@ -599,8 +656,8 @@
     }
 
     .box-stage {
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), var(--card-2));
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: linear-gradient(145deg, rgba(225, 29, 72, 0.16), rgba(21, 128, 61, 0.14), var(--card-2));
+      border: 1px solid rgba(251, 191, 36, 0.48);
       border-radius: 16px;
       padding: 16px 14px;
       text-align: center;
@@ -616,8 +673,8 @@
 
     .box-reward-tag {
       display: inline-block;
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.5);
       color: #86efac;
       font-size: 12px;
       font-weight: 800;
@@ -647,13 +704,13 @@
     }
 
     .streak-day.done {
-      border-color: rgba(34, 197, 94, 0.55);
-      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(34, 197, 94, 0.14);
     }
 
     .streak-day.next {
-      border-color: var(--warning);
-      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--accent);
+      background: rgba(251, 191, 36, 0.16);
     }
 
     .streak-day small {
@@ -691,23 +748,25 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: #061829;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #ffffff;
+      border: 1px solid rgba(251, 191, 36, 0.35);
     }
 
     .btn-success {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
+      background: linear-gradient(135deg, #22c55e, #15803d);
       color: #052e16;
     }
 
     .btn-warning {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #271500;
+      background: linear-gradient(135deg, #fde047, #eab308);
+      color: #1f1300;
     }
 
     .btn-secondary {
-      background: #283652;
+      background: #1b3d35;
       color: var(--text);
+      border: 1px solid var(--border);
       margin-top: 8px;
     }
 
@@ -716,20 +775,20 @@
       padding: 8px 12px;
       font-size: 12px;
       border-radius: 10px;
-      background: #283652;
-      color: #bae6fd;
-      border: 1px solid #3b4f75;
+      background: #1b3d35;
+      color: #fef08a;
+      border: 1px solid var(--border);
       font-weight: 800;
       cursor: pointer;
     }
 
     .link-box {
       background: var(--card-2);
-      border: 1px dashed #475569;
+      border: 1px dashed rgba(251, 191, 36, 0.5);
       border-radius: 12px;
       padding: 12px;
       font-size: 13px;
-      color: #bae6fd;
+      color: #fef08a;
       word-break: break-all;
       margin-bottom: 12px;
     }
@@ -742,7 +801,7 @@
     }
 
     .status-msg.err {
-      color: #fca5a5;
+      color: #fda4af;
     }
 
     .wallet-status-card {
@@ -763,14 +822,14 @@
     .wallet-address {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12.5px;
-      color: #7dd3fc;
+      color: #fde047;
       word-break: break-all;
     }
 
     .field-label {
       display: block;
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
@@ -800,9 +859,9 @@
 
     .convert-rate-pill {
       display: inline-block;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fef08a;
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 12px;
@@ -815,8 +874,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       color: #fde047;
       border-radius: 12px;
       padding: 9px 12px;
@@ -831,8 +890,8 @@
 
     .ton-gate-box {
       display: none;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(225, 29, 72, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 14px;
       padding: 13px;
       margin-top: 12px;
@@ -851,19 +910,19 @@
 
     .ton-gate-desc {
       font-size: 12.5px;
-      color: #cbd5e1;
+      color: #d1fae5;
       line-height: 1.45;
       margin-bottom: 10px;
     }
 
     .ton-fee-addr {
       background: var(--card-2);
-      border: 1px dashed #64748b;
+      border: 1px dashed rgba(251, 191, 36, 0.5);
       border-radius: 10px;
       padding: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11.5px;
-      color: #7dd3fc;
+      color: #fef08a;
       word-break: break-all;
       margin-bottom: 10px;
     }
@@ -889,7 +948,7 @@
     }
 
     .tx-hash-input:focus {
-      border-color: var(--warning);
+      border-color: var(--accent);
     }
 
     .input-row {
@@ -970,8 +1029,8 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fde047;
     }
 
@@ -988,8 +1047,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(21, 32, 54, 0.96);
-      border-top: 1px solid var(--border);
+      background: rgba(16, 42, 37, 0.97);
+      border-top: 1px solid rgba(251, 191, 36, 0.35);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
@@ -1012,13 +1071,19 @@
     }
 
     .nav-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
+      background: rgba(225, 29, 72, 0.22);
+      color: #fde047;
     }
   </style>
 </head>
 <body>
   <div class="app">
+    <div class="xmas-banner" aria-hidden="true">
+      <span>🎄</span>
+      <span>MERRY CHRISTMAS • HOLIDAY REWARDS</span>
+      <span>❄️✨</span>
+    </div>
+
     <div class="lang-strip" aria-label="Language selector">
       <span class="lang-label" id="langLabel">🌐 Language</span>
       <div class="lang-btns" role="group">
@@ -1067,6 +1132,7 @@
 
       <div class="arena" id="arena">
         <div class="tap-coin" id="target" role="button" aria-label="Tap button">
+          <span class="tap-coin-star">⭐</span>
           <span class="tap-coin-label" id="tapCoinMainLabel">TAP</span>
           <span class="tap-coin-sub" id="tapCoinSubLabel">+0.2 Pts</span>
         </div>
@@ -1084,7 +1150,7 @@
     <section id="page-mining" class="page">
       <div class="card">
         <div class="section-header-row">
-          <h2 id="miningTitleText" style="margin:0;">Auto Mining ($10.00)</h2>
+          <h2 id="miningTitleText" style="margin:0;">🎄 Auto Mining ($10.00)</h2>
           <span class="quota-pill" id="miningStatusPill">Idle</span>
         </div>
         <p id="miningDescText">Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.</p>
@@ -1129,7 +1195,7 @@
         <!-- $10.00 BOX (PROGRESS FROM TAP / BOX / SPIN / CHECK-IN X2 ADS) -->
         <div class="usd10-box-card">
           <div class="usd10-hero">
-            <div class="usd10-icon" id="usd10BoxIcon">🧰</div>
+            <div class="usd10-icon" id="usd10BoxIcon">🎄</div>
             <div class="usd10-meta">
               <h3 id="usd10BoxTitle">$10.00 Reward Box</h3>
               <p id="usd10BoxDesc">Progress increases from ads watched in Tap-Tap, Daily Box, Spin &amp; Check-In X2.</p>
@@ -1155,7 +1221,7 @@
     <!-- TAB 3: DAILY CHECK-IN, GIFT BOX & LUCKY ROLL -->
     <section id="page-daily" class="page">
       <div class="card">
-        <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
+        <h2 id="dailyTitleText">🎅 Daily Check-In (7 Days)</h2>
         <p id="dailyDescText">Claim X1 reward without ad, or watch 1 ad to get X2 reward!</p>
         <div id="streakGrid" class="streak-grid"></div>
         <div class="daily-mult-actions">
@@ -1167,7 +1233,7 @@
 
       <div class="card">
         <div class="section-header-row">
-          <h2 id="boxTitleText" style="margin:0;">Open Gift Box</h2>
+          <h2 id="boxTitleText" style="margin:0;">🎁 Open Gift Box</h2>
           <span class="quota-pill" id="boxQuotaPill">20 / 20 Left</span>
         </div>
         <p id="boxDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 boxes (+40 Pts).</p>
@@ -1182,7 +1248,7 @@
 
       <div class="card">
         <div class="section-header-row">
-          <h2 id="wheelTitleText" style="margin:0;">Daily Lucky Roll</h2>
+          <h2 id="wheelTitleText" style="margin:0;">❄️ Daily Lucky Roll</h2>
           <span class="quota-pill" id="wheelQuotaPill">20 / 20 Left</span>
         </div>
         <p id="wheelDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 rolls.</p>
@@ -1209,7 +1275,7 @@
     <!-- TAB 4: INVITE FRIENDS -->
     <section id="page-invite" class="page">
       <div class="card">
-        <h2 id="inviteTitleText">Invite Friends</h2>
+        <h2 id="inviteTitleText">🎄 Invite Friends</h2>
         <p id="inviteDescText">Share this Telegram invite link with friends to earn a <strong>10% point earnings bonus</strong> from your friends' activity.</p>
         <div id="inviteLinkBox" class="link-box">Loading invite link...</div>
         <button id="shareInviteBtn" class="btn btn-primary" type="button">Share Invite Link</button>
@@ -1221,7 +1287,7 @@
     <!-- TAB 5: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD -->
     <section id="page-wallet" class="page">
       <div class="card">
-        <h2 id="walletTitleText">TON Wallet Address</h2>
+        <h2 id="walletTitleText">✨ TON Wallet Address</h2>
         <p id="walletDescText">Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).</p>
 
         <div class="wallet-status-card">
@@ -1299,7 +1365,7 @@
   <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn active" data-tab="page-game" type="button">
-      <span>🎯</span>
+      <span>🎄</span>
       <span class="nav-label" data-i18n="navGame">Game</span>
     </button>
     <button class="nav-btn" data-tab="page-mining" type="button">
@@ -1311,7 +1377,7 @@
       <span class="nav-label" data-i18n="navDaily">Daily</span>
     </button>
     <button class="nav-btn" data-tab="page-invite" type="button">
-      <span>👥</span>
+      <span>❄️</span>
       <span class="nav-label" data-i18n="navInvite">Invite</span>
     </button>
     <button class="nav-btn" data-tab="page-wallet" type="button">
@@ -1352,14 +1418,14 @@
     const ROLL_RESET_MS = 24 * 60 * 60 * 1000;
 
     const WHEEL_SEGMENTS = [
-      { points: 10, color: "#7c3aed", weight: 24 },
-      { points: 15, color: "#0284c7", weight: 22 },
-      { points: 20, color: "#6d28d9", weight: 18 },
-      { points: 25, color: "#0369a1", weight: 14 },
-      { points: 35, color: "#5b21b6", weight: 10 },
-      { points: 50, color: "#0ea5e9", weight: 7 },
-      { points: 75, color: "#4c1d95", weight: 3.5 },
-      { points: 120, color: "#2563eb", weight: 1.5 }
+      { points: 10, color: "#be123c", weight: 24 },
+      { points: 15, color: "#15803d", weight: 22 },
+      { points: 20, color: "#9f1239", weight: 18 },
+      { points: 25, color: "#166534", weight: 14 },
+      { points: 35, color: "#881337", weight: 10 },
+      { points: 50, color: "#14532d", weight: 7 },
+      { points: 75, color: "#b45309", weight: 3.5 },
+      { points: 120, color: "#92400e", weight: 1.5 }
     ];
 
     const REF_COMMISSION_RATE = 0.10;
@@ -1375,7 +1441,6 @@
     const MINING_TARGET_POINTS = MINING_TARGET_USD * POINTS_PER_USD;
     const MINING_POINTS_PER_MS = MINING_TARGET_POINTS / MINING_DURATION_MS;
 
-    // $10.00 Box: 0->50% = 10 ads, 50->90% = 40 ads, 90->100% = 800 ads (total 850 ads)
     const USD10_BOX_REWARD_USD = 10;
     const USD10_BOX_REWARD_POINTS = USD10_BOX_REWARD_USD * POINTS_PER_USD;
     const USD10_TIER1_ADS = 10;
@@ -1398,7 +1463,7 @@
         navDaily: "Daily",
         navInvite: "Invite",
         navWallet: "Wallet",
-        miningTitle: "Auto Mining ($10.00)",
+        miningTitle: "🎄 Auto Mining ($10.00)",
         miningDesc: "Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.",
         miningIdleBadge: "Idle",
         miningActiveBadge: "Mining",
@@ -1417,7 +1482,7 @@
         usd10ProgLabel: "Box Progress ($10.00)",
         usd10ProgressBtn: (pctStr) => `Box Progress: ${pctStr}%`,
         usd10ClaimBtn: "Claim $10.00 (+15,000 Pts)",
-        usd10ClaimedMsg: (ptsStr) => `Congratulations! $10.00 box unlocked and +${ptsStr} points added to your balance!`,
+        usd10ClaimedMsg: (ptsStr) => `Merry Christmas! $10.00 box unlocked and +${ptsStr} points added to your balance!`,
         cycleTapLabel: "Tap Cycle",
         totalTapLabel: "Total Taps",
         cycleBarLabel: "Progress to Video Ad",
@@ -1432,7 +1497,7 @@
         lockLimitDesc: (maxAds, dur) => `You have watched all ${maxAds}/${maxAds} tap video ads today. Next reset in <strong>${dur}</strong>.`,
         openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
         clickAdLimitBtn: (dur) => `Reset in ${dur}`,
-        dailyTitle: "Daily Check-In (7 Days)",
+        dailyTitle: "🎅 Daily Check-In (7 Days)",
         dailyDesc: "Claim X1 reward without ad, or watch 1 ad to get X2 reward!",
         dayLabel: (d) => `Day ${d}`,
         claimX1Btn: (pts) => `Claim X1 (+${pts} Pts)`,
@@ -1441,7 +1506,7 @@
         dailyNotReady: "Daily check-in is not available yet.",
         dailyClosedMsg: "Ad was not completed or no ad available. X2 reward was not added.",
         dailySuccessMsg: (d, pts, mult) => `Day ${d} (${mult}) claimed! +${pts} points added.`,
-        boxTitle: "Open Gift Box",
+        boxTitle: "🎁 Open Gift Box",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
         boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
         boxRewardTag: (pts) => `REWARD: +${pts} PTS`,
@@ -1457,7 +1522,7 @@
         boxCdMsg: (dur) => `Please wait ${dur} before opening the next box.`,
         boxClosedMsg: "Ad was not completed or no ad available. Box did not open.",
         boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
-        wheelTitle: "Daily Lucky Roll",
+        wheelTitle: "❄️ Daily Lucky Roll",
         wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 rolls.`,
         wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
         wheelHubLabel: "ROLL",
@@ -1472,14 +1537,14 @@
         wheelCdMsg: (dur) => `Please wait ${dur} before the next roll.`,
         wheelClosedMsg: "Ad was not completed or no ad available. Roll not granted.",
         wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
-        inviteTitle: "Invite Friends",
+        inviteTitle: "🎄 Invite Friends",
         inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
         shareInviteBtn: "Share Invite Link",
         copyInviteBtn: "Copy Link",
         shareOpening: "Opening Telegram share menu...",
         linkCopied: "Invite link copied to clipboard.",
         copyManual: "Copy the link manually from the box above.",
-        walletTitle: "TON Wallet Address",
+        walletTitle: "✨ TON Wallet Address",
         walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
         savedWalletLabel: "Saved Wallet Address",
         walletNotSet: "Not pasted yet",
@@ -1540,7 +1605,7 @@
         navDaily: "Ежедневно",
         navInvite: "Друзья",
         navWallet: "Кошелёк",
-        miningTitle: "Автомайнинг ($10.00)",
+        miningTitle: "🎄 Автомайнинг ($10.00)",
         miningDesc: "Нажмите «Старт майнинга» для автоматического майнинга. Добытые очки идут на основной баланс при получении.",
         miningIdleBadge: "Пауза",
         miningActiveBadge: "Майнинг",
@@ -1554,12 +1619,12 @@
         miningAlreadyActiveMsg: "Майнинг уже запущен.",
         miningNothingToClaimMsg: "Пока нет добытых очков для зачисления.",
         miningClaimedMsg: (ptsStr, usdStr) => `Зачислено +${ptsStr} очков ($${usdStr}) прямо на основной баланс!`,
-        usd10BoxTitle: "Бокс награды $10.00",
+        usd10BoxTitle: "$10.00 Бокс награды",
         usd10BoxDesc: "Прогресс растёт за просмотр рекламы в Тапах, Боксе, Рулетке и Входе X2.",
         usd10ProgLabel: "Прогресс бокса ($10.00)",
         usd10ProgressBtn: (pctStr) => `Прогресс бокса: ${pctStr}%`,
         usd10ClaimBtn: "Забрать $10.00 (+15,000 очк.)",
-        usd10ClaimedMsg: (ptsStr) => `Поздравляем! Бокс $10.00 открыт и +${ptsStr} очков добавлено на баланс!`,
+        usd10ClaimedMsg: (ptsStr) => `С Рождеством! Бокс $10.00 открыт и +${ptsStr} очков добавлено на баланс!`,
         cycleTapLabel: "Цикл тапов",
         totalTapLabel: "Всего тапов",
         cycleBarLabel: "Прогресс до видеорекламы",
@@ -1574,7 +1639,7 @@
         lockLimitDesc: (maxAds, dur) => `Вы посмотрели все ${maxAds}/${maxAds} видео за сегодня. Сброс через <strong>${dur}</strong>.`,
         openClickAdBtn: (bonus) => `Смотреть видео (+${bonus} очк.) и сбросить на 0`,
         clickAdLimitBtn: (dur) => `Сброс через ${dur}`,
-        dailyTitle: "Ежедневный вход (7 дней)",
+        dailyTitle: "🎅 Ежедневный вход (7 дней)",
         dailyDesc: "Заберите X1 без рекламы или посмотрите 1 рекламу для награды X2!",
         dayLabel: (d) => `День ${d}`,
         claimX1Btn: (pts) => `Забрать X1 (+${pts} очк.)`,
@@ -1583,7 +1648,7 @@
         dailyNotReady: "Ежедневный бонус пока недоступен.",
         dailyClosedMsg: "Реклама не досмотрена или недоступна. Награда X2 не начислена.",
         dailySuccessMsg: (d, pts, mult) => `День ${d} (${mult}) получен! Начислено +${pts} очков.`,
-        boxTitle: "Открыть бокс",
+        boxTitle: "🎁 Открыть бокс",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 боксов (+${pts} очк.).`,
         boxQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
         boxRewardTag: (pts) => `НАГРАДА: +${pts} ОЧК.`,
@@ -1599,7 +1664,7 @@
         boxCdMsg: (dur) => `Подождите ${dur} перед открытием следующего бокса.`,
         boxClosedMsg: "Реклама не досмотрена или недоступна. Бокс не открыт.",
         boxSuccessMsg: (pts) => `Бокс открыт! Начислено +${pts} очков.`,
-        wheelTitle: "Ежедневная рулетка",
+        wheelTitle: "❄️ Ежедневная рулетка",
         wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 круток.`,
         wheelQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
         wheelHubLabel: "КРУТИТЬ",
@@ -1614,14 +1679,14 @@
         wheelCdMsg: (dur) => `Подождите ${dur} перед следующим вращением.`,
         wheelClosedMsg: "Реклама не досмотрена или недоступна. Вращение не начислено.",
         wheelWinMsg: (pts) => `Выигрыш в рулетке: +${pts} очков!`,
-        inviteTitle: "Пригласить друзей",
+        inviteTitle: "🎄 Пригласить друзей",
         inviteDesc: (pct) => `Поделитесь ссылкой Telegram с друзьями, чтобы получать <strong>${pct}% бонусных очков</strong> от их активности.`,
         shareInviteBtn: "Поделиться ссылкой",
         copyInviteBtn: "Копировать ссылку",
         shareOpening: "Открытие меню отправки Telegram...",
         linkCopied: "Ссылка скопирована в буфер обмена.",
         copyManual: "Скопируйте ссылку вручную из поля выше.",
-        walletTitle: "Адрес кошелька TON",
+        walletTitle: "✨ Адрес кошелька TON",
         walletDesc: "Вставьте адрес кошелька TON для вывода средств (например, Tonkeeper или Кошелёк Telegram).",
         savedWalletLabel: "Сохранённый адрес кошелька",
         walletNotSet: "Не указан",
@@ -1682,7 +1747,7 @@
         navDaily: "Harian",
         navInvite: "Undang",
         navWallet: "Dompet",
-        miningTitle: "Mining Otomatis ($10.00)",
+        miningTitle: "🎄 Mining Otomatis ($10.00)",
         miningDesc: "Tekan Mulai Mining agar mining berjalan otomatis. Hasilnya langsung masuk ke saldo utama saat diklaim.",
         miningIdleBadge: "Siap",
         miningActiveBadge: "Berjalan",
@@ -1696,12 +1761,12 @@
         miningAlreadyActiveMsg: "Mining sudah berjalan.",
         miningNothingToClaimMsg: "Belum ada hasil mining yang bisa diklaim.",
         miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} poin ($${usdStr}) berhasil masuk langsung ke saldo utama!`,
-        usd10BoxTitle: "Box Hadiah $10.00",
+        usd10BoxTitle: "Box Hadiah Natal $10.00",
         usd10BoxDesc: "Persen bertambah dari iklan yang ditonton di Tap-Tap, Box Harian, Spin & Absen X2.",
         usd10ProgLabel: "Progres Box ($10.00)",
         usd10ProgressBtn: (pctStr) => `Progres Box: ${pctStr}%`,
         usd10ClaimBtn: "Klaim $10.00 (+15.000 Poin)",
-        usd10ClaimedMsg: (ptsStr) => `Selamat! Box $10.00 terbuka dan +${ptsStr} poin masuk ke saldo utama!`,
+        usd10ClaimedMsg: (ptsStr) => `Selamat Natal! Box $10.00 terbuka dan +${ptsStr} poin masuk ke saldo utama!`,
         cycleTapLabel: "Siklus Tap",
         totalTapLabel: "Total Tap",
         cycleBarLabel: "Progres ke Iklan Video",
@@ -1716,7 +1781,7 @@
         lockLimitDesc: (maxAds, dur) => `Kamu sudah menonton semua ${maxAds}/${maxAds} iklan video tap hari ini. Reset berikutnya dalam <strong>${dur}</strong>.`,
         openClickAdBtn: (bonus) => `Tonton Video (+${bonus} Poin) & Reset ke 0`,
         clickAdLimitBtn: (dur) => `Reset dalam ${dur}`,
-        dailyTitle: "Absen Harian (7 Hari)",
+        dailyTitle: "🎅 Absen Harian (7 Hari)",
         dailyDesc: "Klaim hadiah X1 tanpa iklan, atau tonton 1 iklan untuk hadiah X2!",
         dayLabel: (d) => `Hari ${d}`,
         claimX1Btn: (pts) => `Klaim X1 (+${pts} Poin)`,
@@ -1725,7 +1790,7 @@
         dailyNotReady: "Absen harian belum tersedia.",
         dailyClosedMsg: "Iklan tidak selesai atau tidak tersedia. Hadiah X2 tidak ditambahkan.",
         dailySuccessMsg: (d, pts, mult) => `Hari ${d} (${mult}) diklaim! +${pts} poin ditambahkan.`,
-        boxTitle: "Buka Kotak Hadiah",
+        boxTitle: "🎁 Buka Kotak Hadiah",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} iklan/hari • jeda ${cdSec}d per iklan • istirahat ${breakMin}m tiap 10 kotak (+${pts} Poin).`,
         boxQuotaLeft: (left, maxAds) => `Sisa ${left} / ${maxAds}`,
         boxRewardTag: (pts) => `HADIAH: +${pts} POIN`,
@@ -1741,7 +1806,7 @@
         boxCdMsg: (dur) => `Mohon tunggu ${dur} sebelum membuka kotak berikutnya.`,
         boxClosedMsg: "Iklan tidak selesai atau tidak tersedia. Kotak tidak terbuka.",
         boxSuccessMsg: (pts) => `Kotak terbuka! +${pts} poin ditambahkan.`,
-        wheelTitle: "Putar Keberuntungan Harian",
+        wheelTitle: "❄️ Putar Keberuntungan Harian",
         wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} iklan/hari • jeda ${cdSec}d per iklan • istirahat ${breakMin}m tiap 10 putaran.`,
         wheelQuotaLeft: (left, maxAds) => `Sisa ${left} / ${maxAds}`,
         wheelHubLabel: "PUTAR",
@@ -1756,14 +1821,14 @@
         wheelCdMsg: (dur) => `Mohon tunggu ${dur} sebelum putaran berikutnya.`,
         wheelClosedMsg: "Iklan tidak selesai atau tidak tersedia. Putaran tidak diberikan.",
         wheelWinMsg: (pts) => `Putaran beruntung menang +${pts} poin!`,
-        inviteTitle: "Undang Teman",
+        inviteTitle: "🎄 Undang Teman",
         inviteDesc: (pct) => `Bagikan tautan undangan Telegram ini ke teman untuk mendapatkan <strong>bonus ${pct}% poin</strong> dari aktivitas temanmu.`,
         shareInviteBtn: "Bagikan Tautan Undangan",
         copyInviteBtn: "Salin Tautan",
         shareOpening: "Membuka menu berbagi Telegram...",
         linkCopied: "Tautan undangan disalin ke papan klip.",
         copyManual: "Salin tautan secara manual dari kotak di atas.",
-        walletTitle: "Alamat Dompet TON",
+        walletTitle: "✨ Alamat Dompet TON",
         walletDesc: "Tempel alamat dompet TON tujuan (misalnya dari Tonkeeper atau Dompet Telegram).",
         savedWalletLabel: "Alamat Dompet Tersimpan",
         walletNotSet: "Belum ditempel",
@@ -1824,7 +1889,7 @@
         navDaily: "दैनिक",
         navInvite: "आमंत्रण",
         navWallet: "वॉलेट",
-        miningTitle: "ऑटो माइनिंग ($10.00)",
+        miningTitle: "🎄 ऑटो माइनिंग ($10.00)",
         miningDesc: "स्वतः माइनिंग के लिए स्टार्ट माइनिंग दबाएं। क्लेम करने पर अंक सीधे मुख्य बैलेंस में जाते हैं।",
         miningIdleBadge: "तैयार",
         miningActiveBadge: "सक्रिय",
@@ -1858,7 +1923,7 @@
         lockLimitDesc: (maxAds, dur) => `आपने आज सभी ${maxAds}/${maxAds} टैप वीडियो विज्ञापन देख लिए हैं। अगली रीसेट <strong>${dur}</strong> में।`,
         openClickAdBtn: (bonus) => `वीडियो देखें (+${bonus} अंक) और 0 पर रीसेट करें`,
         clickAdLimitBtn: (dur) => `${dur} में रीसेट`,
-        dailyTitle: "दैनिक चेक-इन (7 दिन)",
+        dailyTitle: "🎅 दैनिक चेक-इन (7 दिन)",
         dailyDesc: "बिना विज्ञापन X1 इनाम लें, या X2 इनाम के लिए 1 विज्ञापन देखें!",
         dayLabel: (d) => `दिन ${d}`,
         claimX1Btn: (pts) => `X1 लें (+${pts} अंक)`,
@@ -1867,7 +1932,7 @@
         dailyNotReady: "दैनिक चेक-इन अभी उपलब्ध नहीं है।",
         dailyClosedMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। X2 इनाम नहीं जोड़ा गया।",
         dailySuccessMsg: (d, pts, mult) => `दिन ${d} (${mult}) प्राप्त! +${pts} अंक जोड़े गए।`,
-        boxTitle: "गिफ़्ट बॉक्स खोलें",
+        boxTitle: "🎁 गिफ़्ट बॉक्स खोलें",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} विज्ञापन/दिन • प्रति विज्ञापन ${cdSec}से कूलडाउन • हर 10 बॉक्स पर ${breakMin}मिन ब्रेक (+${pts} अंक)।`,
         boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} शेष`,
         boxRewardTag: (pts) => `इनाम: +${pts} अंक`,
@@ -1883,7 +1948,7 @@
         boxCdMsg: (dur) => `अगला बॉक्स खोलने से पहले कृपया ${dur} प्रतीक्षा करें।`,
         boxClosedMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। बॉक्स नहीं खुला।",
         boxSuccessMsg: (pts) => `बॉक्स खुल गया! +${pts} अंक जोड़े गए।`,
-        wheelTitle: "दैनिक लकी रोल",
+        wheelTitle: "❄️ दैनिक लकी रोल",
         wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} विज्ञापन/दिन • प्रति विज्ञापन ${cdSec}से कूलडाउन • हर 10 स्पिन पर ${breakMin}मिन ब्रेक।`,
         wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} शेष`,
         wheelHubLabel: "स्पिन",
@@ -1898,14 +1963,14 @@
         wheelCdMsg: (dur) => `अगले स्पिन से पहले कृपया ${dur} प्रतीक्षा करें।`,
         wheelClosedMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। स्पिन नहीं मिला।",
         wheelWinMsg: (pts) => `लकी रोल में +${pts} अंक जीते!`,
-        inviteTitle: "दोस्तों को आमंत्रित करें",
+        inviteTitle: "🎄 दोस्तों को आमंत्रित करें",
         inviteDesc: (pct) => `दोस्तों की गतिविधि से <strong>${pct}% अतिरिक्त अंक बोनस</strong> पाने के लिए यह Telegram आमंत्रण लिंक साझा करें।`,
         shareInviteBtn: "आमंत्रण लिंक साझा करें",
         copyInviteBtn: "लिंक कॉपी करें",
         shareOpening: "Telegram शेयर मेनू खुल रहा है...",
         linkCopied: "आमंत्रण लिंक क्लिपबोर्ड पर कॉपी हो गया।",
         copyManual: "ऊपर दिए बॉक्स से लिंक मैन्युअल रूप से कॉपी करें।",
-        walletTitle: "TON वॉलेट पता",
+        walletTitle: "✨ TON वॉलेट पता",
         walletDesc: "अपना गंतव्य TON वॉलेट पता पेस्ट करें (जैसे Tonkeeper या Telegram वॉलेट)।",
         savedWalletLabel: "सहेजा गया वॉलेट पता",
         walletNotSet: "अभी पेस्ट नहीं किया गया",
@@ -1966,7 +2031,7 @@
         navDaily: "Diário",
         navInvite: "Convidar",
         navWallet: "Carteira",
-        miningTitle: "Mineração Automática ($10.00)",
+        miningTitle: "🎄 Mineração Automática ($10.00)",
         miningDesc: "Toque em Iniciar Mineração para minerar automaticamente. Os pontos vão direto ao saldo principal ao resgatar.",
         miningIdleBadge: "Pronto",
         miningActiveBadge: "Minerando",
@@ -1985,7 +2050,7 @@
         usd10ProgLabel: "Progresso da Caixa ($10.00)",
         usd10ProgressBtn: (pctStr) => `Progresso da Caixa: ${pctStr}%`,
         usd10ClaimBtn: "Resgatar $10.00 (+15.000 Pts)",
-        usd10ClaimedMsg: (ptsStr) => `Parabéns! Caixa de $10.00 aberta e +${ptsStr} pontos adicionados ao saldo!`,
+        usd10ClaimedMsg: (ptsStr) => `Feliz Natal! Caixa de $10.00 aberta e +${ptsStr} pontos adicionados ao saldo!`,
         cycleTapLabel: "Ciclo de Toques",
         totalTapLabel: "Total de Toques",
         cycleBarLabel: "Progresso para o Anúncio em Vídeo",
@@ -2000,7 +2065,7 @@
         lockLimitDesc: (maxAds, dur) => `Você assistiu a todos os ${maxAds}/${maxAds} vídeos de toque hoje. Próximo reset em <strong>${dur}</strong>.`,
         openClickAdBtn: (bonus) => `Ver Vídeo (+${bonus} Pts) e Zerar para 0`,
         clickAdLimitBtn: (dur) => `Reseta em ${dur}`,
-        dailyTitle: "Check-In Diário (7 Dias)",
+        dailyTitle: "🎅 Check-In Diário (7 Dias)",
         dailyDesc: "Resgate X1 sem anúncio ou assista 1 anúncio para ganhar X2!",
         dayLabel: (d) => `Dia ${d}`,
         claimX1Btn: (pts) => `Resgatar X1 (+${pts} Pts)`,
@@ -2009,7 +2074,7 @@
         dailyNotReady: "O check-in diário ainda não está disponível.",
         dailyClosedMsg: "O anúncio não foi concluído ou não está disponível. A recompensa X2 não foi adicionada.",
         dailySuccessMsg: (d, pts, mult) => `Dia ${d} (${mult}) resgatado! +${pts} pontos adicionados.`,
-        boxTitle: "Abrir Caixa de Presente",
+        boxTitle: "🎁 Abrir Caixa de Presente",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} anúncios/dia • espera de ${cdSec}s por anúncio • pausa de ${breakMin}m a cada 10 caixas (+${pts} Pts).`,
         boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Restantes`,
         boxRewardTag: (pts) => `RECOMPENSA: +${pts} PTS`,
@@ -2025,7 +2090,7 @@
         boxCdMsg: (dur) => `Aguarde ${dur} antes de abrir a próxima caixa.`,
         boxClosedMsg: "O anúncio não foi concluído ou não está disponível. A caixa não abriu.",
         boxSuccessMsg: (pts) => `Caixa aberta! +${pts} pontos adicionados.`,
-        wheelTitle: "Roleta da Sorte Diária",
+        wheelTitle: "❄️ Roleta da Sorte Diária",
         wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} anúncios/dia • espera de ${cdSec}s por anúncio • pausa de ${breakMin}m a cada 10 giros.`,
         wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Restantes`,
         wheelHubLabel: "GIRAR",
@@ -2040,14 +2105,14 @@
         wheelCdMsg: (dur) => `Aguarde ${dur} antes do próximo giro.`,
         wheelClosedMsg: "O anúncio não foi concluído ou não está disponível. Giro não concedido.",
         wheelWinMsg: (pts) => `A Roleta da Sorte premiou com +${pts} pontos!`,
-        inviteTitle: "Convidar Amigos",
+        inviteTitle: "🎄 Convidar Amigos",
         inviteDesc: (pct) => `Compartilhe este link de convite do Telegram com amigos para ganhar um <strong>bônus de ${pct}% dos pontos</strong> da atividade deles.`,
         shareInviteBtn: "Compartilhar Link de Convite",
         copyInviteBtn: "Copiar Link",
         shareOpening: "Abrindo menu de compartilhamento do Telegram...",
         linkCopied: "Link de convite copiado para a área de transferência.",
         copyManual: "Copie o link manualmente da caixa acima.",
-        walletTitle: "Endereço da Carteira TON",
+        walletTitle: "✨ Endereço da Carteira TON",
         walletDesc: "Cole o endereço da sua carteira TON de destino (ex.: Tonkeeper ou Carteira do Telegram).",
         savedWalletLabel: "Endereço da Carteira Salvo",
         walletNotSet: "Ainda não colado",
@@ -2108,7 +2173,7 @@
         navDaily: "روزانہ",
         navInvite: "دعوت",
         navWallet: "والیٹ",
-        miningTitle: "آٹو مائننگ ($10.00)",
+        miningTitle: "🎄 آٹو مائننگ ($10.00)",
         miningDesc: "خودکار مائننگ کے لیے اسٹارٹ مائننگ دبائیں۔ کلیم کرنے پر پوائنٹس براہ راست مین بیلنس میں جاتے ہیں۔",
         miningIdleBadge: "تیار",
         miningActiveBadge: "جاری",
@@ -2142,7 +2207,7 @@
         lockLimitDesc: (maxAds, dur) => `آپ نے آج تمام ${maxAds}/${maxAds} ٹیپ ویڈیو اشتہارات دیکھ لیے ہیں۔ اگلی ری سیٹ <strong>${dur}</strong> میں ہوگی۔`,
         openClickAdBtn: (bonus) => `ویڈیو دیکھیں (+${bonus} پوائنٹس) اور 0 پر ری سیٹ کریں`,
         clickAdLimitBtn: (dur) => `${dur} میں ری سیٹ`,
-        dailyTitle: "روزانہ چیک ان (7 دن)",
+        dailyTitle: "🎅 روزانہ چیک ان (7 دن)",
         dailyDesc: "بغیر اشتہار X1 انعام لیں، یا X2 انعام کے لیے 1 اشتہار دیکھیں!",
         dayLabel: (d) => `دن ${d}`,
         claimX1Btn: (pts) => `X1 حاصل کریں (+${pts} پوائنٹس)`,
@@ -2151,7 +2216,7 @@
         dailyNotReady: "روزانہ چیک ان ابھی دستیاب نہیں ہے۔",
         dailyClosedMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ X2 انعام شامل نہیں کیا گیا۔",
         dailySuccessMsg: (d, pts, mult) => `دن ${d} (${mult}) حاصل ہو گیا! +${pts} پوائنٹس شامل کیے گئے۔`,
-        boxTitle: "گفٹ باکس کھولیں",
+        boxTitle: "🎁 گفٹ باکس کھولیں",
         boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} اشتہار/دن • فی اشتہار ${cdSec}س وقفہ • ہر 10 باکسز پر ${breakMin}م بریک (+${pts} پوائنٹس)۔`,
         boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} باقی`,
         boxRewardTag: (pts) => `انعام: +${pts} پوائنٹس`,
@@ -2167,7 +2232,7 @@
         boxCdMsg: (dur) => `اگلا باکس کھولنے سے پہلے براہ کرم ${dur} انتظار کریں۔`,
         boxClosedMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ باکس نہیں کھلا۔",
         boxSuccessMsg: (pts) => `باکس کھل گیا! +${pts} پوائنٹس شامل کیے گئے۔`,
-        wheelTitle: "روزانہ لکی رول",
+        wheelTitle: "❄️ روزانہ لکی رول",
         wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} اشتہار/دن • فی اشتہار ${cdSec}س وقفہ • ہر 10 رولز پر ${breakMin}م بریک۔`,
         wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} باقی`,
         wheelHubLabel: "رول",
@@ -2182,14 +2247,14 @@
         wheelCdMsg: (dur) => `اگلے رول سے پہلے براہ کرم ${dur} انتظار کریں۔`,
         wheelClosedMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ رول نہیں ملا۔",
         wheelWinMsg: (pts) => `لکی رول میں +${pts} پوائنٹس جیتے!`,
-        inviteTitle: "دوستوں کو مدعو کریں",
+        inviteTitle: "🎄 دوستوں کو مدعو کریں",
         inviteDesc: (pct) => `دوستوں کی سرگرمی سے <strong>${pct}% اضافی پوائنٹس بونس</strong> حاصل کرنے کے لیے یہ ٹیلیگرام دعوتی لنک شیئر کریں۔`,
         shareInviteBtn: "دعوتی لنک شیئر کریں",
         copyInviteBtn: "لنک کاپی کریں",
         shareOpening: "ٹیلیگرام شیئر مینو کھل رہا ہے...",
         linkCopied: "دعوتی لنک کلپ بورڈ پر کاپی ہو گیا۔",
         copyManual: "اوپر دیے گئے باکس سے لنک دستی طور پر کاپی کریں۔",
-        walletTitle: "TON والیٹ ایڈریس",
+        walletTitle: "✨ TON والیٹ ایڈریس",
         walletDesc: "اپنا مطلوبہ TON والیٹ ایڈریس پیسٹ کریں (مثلاً Tonkeeper یا Telegram والیٹ)۔",
         savedWalletLabel: "محفوظ شدہ والیٹ ایڈریس",
         walletNotSet: "ابھی پیسٹ نہیں کیا گیا",
@@ -2884,7 +2949,7 @@
       const pct = getUsd10BoxProgressPct(ads);
       const isComplete = ads >= USD10_TOTAL_ADS || pct >= 100;
 
-      usd10BoxIconEl.textContent = isComplete ? "💎" : "🧰";
+      usd10BoxIconEl.textContent = isComplete ? "🎄" : "🎁";
       usd10BoxTitleEl.textContent = tr.usd10BoxTitle;
       usd10BoxDescEl.textContent = tr.usd10BoxDesc;
       usd10ProgLabelEl.textContent = tr.usd10ProgLabel;
@@ -3159,7 +3224,7 @@
 
       const dur = formatDuration(avail.remainingMs);
       if (avail.reason === "limit") {
-        boxVisualIconEl.textContent = "📦";
+        boxVisualIconEl.textContent = "🎄";
         boxSubTextEl.textContent = tr.boxSubWait(dur);
         openBoxBtn.disabled = true;
         openBoxBtn.textContent = tr.boxLimitBtn(dur);
@@ -3169,7 +3234,7 @@
         openBoxBtn.disabled = true;
         openBoxBtn.textContent = tr.boxBreakBtn(dur);
       } else {
-        boxVisualIconEl.textContent = "📦";
+        boxVisualIconEl.textContent = "🎁";
         boxSubTextEl.textContent = tr.boxSubWait(dur);
         openBoxBtn.disabled = true;
         openBoxBtn.textContent = tr.boxWaitBtn(dur);
